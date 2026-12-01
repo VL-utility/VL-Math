@@ -181,13 +181,17 @@ VL-Math/
 │   │   ├── Structure.lean
 │   │   ├── Representation.lean
 │   │   ├── RepresentationTransformation.lean
-│   │   └── Observer.lean
+│   │   ├── Observer.lean
+│   │   └── Prediction.lean
 │   └── Examples/
-│       └── Finite.lean
+│       ├── Finite.lean
+│       └── Prediction.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
+│   ├── PREDICTION.md
 │   └── DECISIONS/
-│       └── 0001-carrier-level-core.md
+│       ├── 0001-carrier-level-core.md
+│       └── 0002-observer-relative-prediction.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -294,23 +298,22 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Initial formal environment established; carrier-level representation and observation kernel implemented.**
+**Carrier-level representation and observer kernel established; the first observer-relative prediction theorem family is now formalized.**
 
-The repository now contains a Lean 4 project pinned to **Lean 4.36.0** and **Mathlib 4.36.0**, with resolved dependency revisions recorded in `lake-manifest.json`. GitHub Actions builds the Lean library on pushes and pull requests to `main`.
+The repository contains a Lean 4 project pinned to **Lean 4.36.0** and **Mathlib 4.36.0**, with resolved dependency revisions recorded in `lake-manifest.json`. GitHub Actions builds the Lean library on pushes and pull requests to `main`.
 
-The initial kernel distinguishes an underlying carrier, an encoding into representation codes, and an observer map from codes into an observer-specific view. It deliberately does not yet model prediction or inference.
+The core distinguishes an underlying carrier, an encoding into representation codes, and an observer map from codes into an observer-specific view. Its established theorem families show that:
+- an encoding is injective exactly when every unrestricted source predicate can be represented over codes;
+- equal representation codes necessarily induce equal observer views;
+- an injective, encoding-compatible code transformation preserves faithfulness.
 
-The first formal results state that:
-- an encoding is injective exactly when every predicate on the source carrier can be represented by a predicate on its codes;
-- a non-faithful encoding cannot make all source predicates expressible;
-- equal representation codes always produce equal observer views, while an injective observer preserves all distinctions between codes;
-- an injective, encoding-compatible code transformation carries faithfulness from a source representation to its target.
+The new `VLMath.Core.Prediction` module separates a task's target, the observer's actually realized views, and a predictor. Its central theorem proves that a perfect predictor exists exactly when the task target is constant on every fiber of the combined representation-and-observation map. A single collision with different target answers is a formal impossibility witness.
 
-Finite Boolean examples exercise both representation-level and observer-level information loss. The mathematical interpretation, scope limitations, and proof-audit instructions are documented in [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md).
+Boolean examples distinguish three cases: a wrong predictor despite an adequate observer; information erased by an observer after a faithful encoding; and information erased by the encoding itself. See [docs/PREDICTION.md](docs/PREDICTION.md) for the definitions, theorem interpretation, proof boundary, and next questions.
 
-These are foundational results, not a claim that the larger research questions have been solved. The current model is carrier-level and the property-expressibility theorem is extensional; computability, restricted languages, prediction, and richer mathematical signatures remain open work.
+The new theorem is an extensional existence result. Its reverse direction uses classical representative choice; it does not claim that a predictor can be computed, learned, calibrated, or efficiently constructed. Restricted predictor languages, stochastic tasks, richer structures, and task-directed observer refinement remain open work.
 
----
+
 
 ## 12. Working standard
 

@@ -1,8 +1,8 @@
-# Initial formal foundations
+# Formal foundations
 
-**Status:** Initial core definitions and theorem statements are committed. The first CI build is the verification gate for this revision.
+**Status:** Carrier-level representation/observer results and the first task-relative prediction theorem family are formalized. CI remains the verification gate for each revision.
 
-This note explains the mathematical interpretation of the first Lean modules. It is deliberately narrower than the full research program: the present development is about information carried by representations and observations, not yet about prediction, inference, or a complete model of an observer.
+This note explains the mathematical interpretation of the Lean kernel. The present development separates source structure, representation, observation, and task-relative prediction. It remains a foundation rather than a complete theory of inference or adaptive observers.
 
 ## 1. The carrier-level starting point
 
@@ -119,20 +119,71 @@ This is intentionally stated as a sufficient condition, not an equivalence. We s
 
 These are Lean theorems, not numerical experiments. The module is included by the library root so that the ordinary project build checks the examples alongside the definitions.
 
-## 6. What this foundation does not yet model
+## 6. Observer-relative prediction
 
-The current core does **not** define:
+A prediction task assigns a correct answer to each source object:
 
-- a prediction task, prediction rule, or epistemic error;
-- an inference system or observer beliefs;
-- computational or resource-bounded expressibility;
+~~~lean
+structure PredictionTask (S : Structure.{u}) where
+  Answer : Type z
+  target : S.Carrier → Answer
+~~~
+
+For an observer `O`, `ObservedView O` is the subtype of view values actually produced by source objects. This keeps unreachable elements of the observer codomain outside the predictor's input domain.
+
+A predictor maps an observed view to an answer. The predicate `correctAt` states that a particular predictor agrees with the task target at a source object; `epistemicErrorAt` states that its answer differs from the target.
+
+### Third theorem: exact task-relative prediction criterion
+
+`Observer.predicts_iff_fiber_consistent` proves:
+
+~~~text
+A perfect predictor exists on observed views
+    ↔
+the task target is constant on every observer fiber
+~~~
+
+Equivalently, for the composite source-to-view map (q) and task target (f):
+
+[
+\exists g : \operatorname{Im}(q) \to Y,\quad
+  \forall x,\ g(q(x)) = f(x)
+\quad\Longleftrightarrow\quad
+\forall x,y,\ q(x)=q(y) \Rightarrow f(x)=f(y).
+]
+
+This is weaker than requiring the entire representation to be injective. An observer may discard distinctions that are irrelevant to a particular task and still be perfectly adequate for that task.
+
+The companion theorem `Observer.not_predicts_of_fiber_conflict` turns a collision into an impossibility witness: equal observer views paired with unequal target answers rule out every perfect predictor using that observer.
+
+### Epistemic error versus representational insufficiency
+
+These are now different formal objects:
+
+- **Epistemic error:** a specified predictor returns an answer different from the task target at a source object.
+- **Observer-relative insufficiency:** no predictor over the current observed views can solve the task everywhere. By the theorem, this is equivalent to a target conflict inside at least one observer fiber.
+
+The finite Boolean examples establish three boundaries:
+1. The identity observer admits a correct predictor, while an intentionally bad predictor still errs at `true`.
+2. The existing unit observer collapses two codes even though the underlying identity representation is faithful.
+3. The constant representation erases the Boolean distinction before observation, so no downstream predictor can recover it.
+
+The existence proof uses classical choice to select a representative source object from each observed fiber. This proves extensional existence; it does not construct a computable or learnable predictor. Further details are in [docs/PREDICTION.md](PREDICTION.md).
+
+## 7. What this foundation does not yet model
+
+The current core does **not** yet define:
+
+- restricted predictor languages, resource-bounded computation, or learnability from finite samples;
+- probabilistic prediction, uncertainty, calibration, or partial/ambiguous targets;
+- action-valued policies and their fiber-intersection sufficiency condition;
+- an inference system with beliefs, revisions, or explicit epistemic state;
 - a general signature of operations and relations on structures;
 - topological, metric, geometric, probabilistic, or categorical structure;
-- a universal reconstruction procedure.
+- a universal reconstruction or adaptive observer-refinement procedure.
 
-In particular, the distinction between a wrong prediction and an inadequate representation is not yet formalized as a theorem. The present code establishes the representation/observation side needed to ask that question precisely.
-
-## 7. Verification and audit
+The deterministic task-relative theorem is a necessary foundation, not a complete account of intelligence, inference, or observation.
+## 8. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -147,9 +198,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 8. Next formal questions
+## 9. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
-3. Formalize predictors and prediction tasks separately from representations, so epistemic error cannot be mistaken for representational insufficiency.
+3. Extend the deterministic fiber theorem to restricted predictors, stochastic tasks, and action-valued sufficiency.
 4. Study when a family of partial representations jointly determines a source object or a chosen class of its properties.

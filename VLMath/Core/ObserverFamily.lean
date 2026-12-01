@@ -119,7 +119,7 @@ theorem predicts_iff_fiber_consistent
   rw [Observer.predicts_iff_fiber_consistent]
   constructor
   · intro h x y hComponents
-    exact h x y (view_eq_iff_component_views_eq (family := family) (x := x) (y := y)).2 hComponents
+    exact h x y ((view_eq_iff_component_views_eq (family := family) (x := x) (y := y)).2 hComponents)
   · intro h x y hJoint
     exact h x y ((view_eq_iff_component_views_eq (family := family) (x := x) (y := y)).1 hJoint)
 
@@ -142,7 +142,7 @@ theorem hasSafePolicy_iff_fiber_action_sufficient
   rw [Observer.hasSafePolicy_iff_fiber_action_sufficient]
   constructor
   · intro h x
-    obtain ⟨action, hAction⟩ := h (Observer.indexedProduct family).observedView x
+    obtain ⟨action, hAction⟩ := h ((Observer.indexedProduct family).observedView x)
     refine ⟨action, ?_⟩
     intro y hComponents
     apply hAction y

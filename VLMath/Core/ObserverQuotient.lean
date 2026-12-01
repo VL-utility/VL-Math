@@ -146,6 +146,51 @@ def commonCoarseningLifted
     Observer.{u, max v w, v} R :=
   liftObserver (Observer.commonCoarsening O₁ O₂)
 
+/-- Common coarsening respects equivalence of each component. -/
+theorem commonCoarsening_equivalent
+    {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R} [Nonempty R.Code]
+    (h₁ : Observer.equivalent O₁ O₁')
+    (h₂ : Observer.equivalent O₂ O₂') :
+    Observer.equivalent
+      (Observer.commonCoarsening O₁ O₂)
+      (Observer.commonCoarsening O₁' O₂') := by
+  rcases h₁.1 with ⟨r₁₁'⟩
+  rcases h₁.2 with ⟨r₁'₁⟩
+  rcases h₂.1 with ⟨r₂₂'⟩
+  rcases h₂.2 with ⟨r₂'₂⟩
+  have h₁_to_coarse' :
+      Observer.Refinement.refines O₁ (Observer.commonCoarsening O₁' O₂') :=
+    Observer.refines_trans ⟨r₁₁'⟩
+      ⟨Observer.CommonCoarsening.firstRefines O₁' O₂'⟩
+  have h₂_to_coarse' :
+      Observer.Refinement.refines O₂ (Observer.commonCoarsening O₁' O₂') :=
+    Observer.refines_trans ⟨r₂₂'⟩
+      ⟨Observer.CommonCoarsening.secondRefines O₁' O₂'⟩
+  have h_coarse_to_coarse' :
+      Observer.Refinement.refines
+        (Observer.commonCoarsening O₁ O₂)
+        (Observer.commonCoarsening O₁' O₂') := by
+    rcases Observer.CommonCoarsening.greatest_common_coarsening
+        (O₁ := O₁) (O₂ := O₂) with ⟨_, _, hGreatest⟩
+    exact hGreatest _ h₁_to_coarse' h₂_to_coarse'
+  have h₁'_to_coarse :
+      Observer.Refinement.refines O₁' (Observer.commonCoarsening O₁ O₂) :=
+    Observer.refines_trans ⟨r₁'₁⟩
+      ⟨Observer.CommonCoarsening.firstRefines O₁ O₂⟩
+  have h₂'_to_coarse :
+      Observer.Refinement.refines O₂' (Observer.commonCoarsening O₁ O₂) :=
+    Observer.refines_trans ⟨r₂'₂⟩
+      ⟨Observer.CommonCoarsening.secondRefines O₁ O₂⟩
+  have h_coarse'_to_coarse :
+      Observer.Refinement.refines
+        (Observer.commonCoarsening O₁' O₂')
+        (Observer.commonCoarsening O₁ O₂) := by
+    rcases Observer.CommonCoarsening.greatest_common_coarsening
+        (O₁ := O₁') (O₂ := O₂') with ⟨_, _, hGreatest⟩
+    exact hGreatest _ h₁'_to_coarse h₂'_to_coarse
+  exact ⟨h_coarse_to_coarse', h_coarse'_to_coarse⟩
+
+
 /-- The lifted common coarsening respects equivalence of its inputs. -/
 theorem commonCoarseningLifted_equivalent
     {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R} [Nonempty R.Code]
@@ -205,50 +250,6 @@ theorem product_equivalent
   exact
     ⟨⟨Observer.Product.monotone r₁₁' r₂₂'⟩,
       ⟨Observer.Product.monotone r₁'₁ r₂'₂⟩⟩
-
-/-- Common coarsening respects equivalence of each component. -/
-theorem commonCoarsening_equivalent
-    {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R} [Nonempty R.Code]
-    (h₁ : Observer.equivalent O₁ O₁')
-    (h₂ : Observer.equivalent O₂ O₂') :
-    Observer.equivalent
-      (Observer.commonCoarsening O₁ O₂)
-      (Observer.commonCoarsening O₁' O₂') := by
-  rcases h₁.1 with ⟨r₁₁'⟩
-  rcases h₁.2 with ⟨r₁'₁⟩
-  rcases h₂.1 with ⟨r₂₂'⟩
-  rcases h₂.2 with ⟨r₂'₂⟩
-  have h₁_to_coarse' :
-      Observer.Refinement.refines O₁ (Observer.commonCoarsening O₁' O₂') :=
-    Observer.refines_trans ⟨r₁₁'⟩
-      ⟨Observer.CommonCoarsening.firstRefines O₁' O₂'⟩
-  have h₂_to_coarse' :
-      Observer.Refinement.refines O₂ (Observer.commonCoarsening O₁' O₂') :=
-    Observer.refines_trans ⟨r₂₂'⟩
-      ⟨Observer.CommonCoarsening.secondRefines O₁' O₂'⟩
-  have h_coarse_to_coarse' :
-      Observer.Refinement.refines
-        (Observer.commonCoarsening O₁ O₂)
-        (Observer.commonCoarsening O₁' O₂') := by
-    rcases Observer.CommonCoarsening.greatest_common_coarsening
-        (O₁ := O₁) (O₂ := O₂) with ⟨_, _, hGreatest⟩
-    exact hGreatest _ h₁_to_coarse' h₂_to_coarse'
-  have h₁'_to_coarse :
-      Observer.Refinement.refines O₁' (Observer.commonCoarsening O₁ O₂) :=
-    Observer.refines_trans ⟨r₁'₁⟩
-      ⟨Observer.CommonCoarsening.firstRefines O₁ O₂⟩
-  have h₂'_to_coarse :
-      Observer.Refinement.refines O₂' (Observer.commonCoarsening O₁ O₂) :=
-    Observer.refines_trans ⟨r₂'₂⟩
-      ⟨Observer.CommonCoarsening.secondRefines O₁ O₂⟩
-  have h_coarse'_to_coarse :
-      Observer.Refinement.refines
-        (Observer.commonCoarsening O₁' O₂')
-        (Observer.commonCoarsening O₁ O₂) := by
-    rcases Observer.CommonCoarsening.greatest_common_coarsening
-        (O₁ := O₁') (O₂ := O₂') with ⟨_, _, hGreatest⟩
-    exact hGreatest _ h₁'_to_coarse h₂'_to_coarse
-  exact ⟨h_coarse_to_coarse', h_coarse'_to_coarse⟩
 
 /-- The join of two observer classes, represented by their product observer. -/
 def sup (a b : Class R) : Class R :=

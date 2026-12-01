@@ -182,16 +182,20 @@ VL-Math/
 │   │   ├── Representation.lean
 │   │   ├── RepresentationTransformation.lean
 │   │   ├── Observer.lean
-│   │   └── Prediction.lean
+│   │   ├── Prediction.lean
+│   │   └── Action.lean
 │   └── Examples/
 │       ├── Finite.lean
-│       └── Prediction.lean
+│       ├── Prediction.lean
+│       └── Action.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
 │   ├── PREDICTION.md
+│   ├── ACTIONS.md
 │   └── DECISIONS/
 │       ├── 0001-carrier-level-core.md
-│       └── 0002-observer-relative-prediction.md
+│       ├── 0002-observer-relative-prediction.md
+│       └── 0003-observer-action-sufficiency.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -298,21 +302,20 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation and observer kernel established; the first observer-relative prediction theorem family is now formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, and deterministic observer-relative action sufficiency are formalized.**
 
-The repository contains a Lean 4 project pinned to **Lean 4.36.0** and **Mathlib 4.36.0**, with resolved dependency revisions recorded in `lake-manifest.json`. GitHub Actions builds the Lean library on pushes and pull requests to `main`.
+The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
-The core distinguishes an underlying carrier, an encoding into representation codes, and an observer map from codes into an observer-specific view. Its established theorem families show that:
-- an encoding is injective exactly when every unrestricted source predicate can be represented over codes;
-- equal representation codes necessarily induce equal observer views;
-- an injective, encoding-compatible code transformation preserves faithfulness.
+The core distinguishes source carriers, encodings, observer views, and task semantics. Its theorem families now establish:
+- faithfulness exactly characterizes unrestricted predicate expressibility over representation codes;
+- equal representation codes induce equal observer views;
+- compatible injective code transformations preserve faithfulness;
+- a perfect predictor exists exactly when the task target is constant on observer fibers;
+- a globally safe observation-based policy exists exactly when each observed fiber has a common valid action.
 
-The new `VLMath.Core.Prediction` module separates a task's target, the observer's actually realized views, and a predictor. Its central theorem proves that a perfect predictor exists exactly when the task target is constant on every fiber of the combined representation-and-observation map. A single collision with different target answers is a formal impossibility witness.
+The prediction and action theorems are task-relative. A lossy observer may still suffice when it preserves the distinctions required by a task, or when all hidden states in a fiber share a safe fallback action. Conversely, one conflicting fiber gives a formal obstruction witness.
 
-Boolean examples distinguish three cases: a wrong predictor despite an adequate observer; information erased by an observer after a faithful encoding; and information erased by the encoding itself. See [docs/PREDICTION.md](docs/PREDICTION.md) for the definitions, theorem interpretation, proof boundary, and next questions.
-
-The new theorem is an extensional existence result. Its reverse direction uses classical representative choice; it does not claim that a predictor can be computed, learned, calibrated, or efficiently constructed. Restricted predictor languages, stochastic tasks, richer structures, and task-directed observer refinement remain open work.
-
+See [docs/PREDICTION.md](docs/PREDICTION.md) and [docs/ACTIONS.md](docs/ACTIONS.md). The existence constructions use classical choice and do not claim computable learning or cost-optimal policy synthesis.
 
 
 ## 12. Working standard

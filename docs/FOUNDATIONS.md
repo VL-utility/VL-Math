@@ -169,20 +169,61 @@ The finite Boolean examples establish three boundaries:
 
 The existence proof uses classical choice to select a representative source object from each observed fiber. This proves extensional existence; it does not construct a computable or learnable predictor. Further details are in [docs/PREDICTION.md](PREDICTION.md).
 
-## 7. What this foundation does not yet model
+## 7. Observer-relative action sufficiency
+
+An action task assigns a validity relation between source states and actions:
+
+~~~lean
+structure ActionTask (S : Structure.{u}) where
+  Action : Type z
+  valid : S.Carrier → Action → Prop
+~~~
+
+A deterministic policy chooses an action from an actually observed view. It is
+safe when its selected action is valid at every source state.
+
+### Fourth theorem: safe policies and fiber intersections
+
+`Observer.hasSafePolicy_iff_fiber_action_sufficient` proves:
+
+~~~text
+A safe observation-based policy exists
+    ↔
+every realized observer fiber has a common valid action
+~~~
+
+The theorem is the action-valued counterpart of the prediction factorization
+criterion. A prediction task has one target answer per source state; an
+action task has a set of valid actions. The right condition is therefore
+intersection non-emptiness, not equality of target values.
+
+The policy domain is `ObservedView O`, so no default action is required for
+unreachable observer values. The existence construction uses classical
+choice and does not provide an executable action optimizer.
+
+The companion theorem
+`Observer.not_hasSafePolicy_of_no_common_action` packages a two-state
+obstruction: equal observer views and disjoint valid-action sets rule out
+every globally safe policy.
+
+See [docs/ACTIONS.md](ACTIONS.md) for the mathematical interpretation,
+Boolean examples, runtime correspondence, and open questions.
+
+## 8. What this foundation does not yet model
 
 The current core does **not** yet define:
 
-- restricted predictor languages, resource-bounded computation, or learnability from finite samples;
-- probabilistic prediction, uncertainty, calibration, or partial/ambiguous targets;
-- action-valued policies and their fiber-intersection sufficiency condition;
-- an inference system with beliefs, revisions, or explicit epistemic state;
+- restricted predictor/policy languages, resource-bounded computation, or
+  learnability from finite samples;
+- probabilistic prediction, uncertainty, calibration, stochastic validity,
+  or partial/ambiguous targets;
 - a general signature of operations and relations on structures;
 - topological, metric, geometric, probabilistic, or categorical structure;
 - a universal reconstruction or adaptive observer-refinement procedure.
 
-The deterministic task-relative theorem is a necessary foundation, not a complete account of intelligence, inference, or observation.
-## 8. Verification and audit
+The deterministic task-relative results are foundations, not a complete
+account of intelligence, inference, or safety.
+## 9. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -197,9 +238,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 9. Next formal questions
+## 10. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
-3. Extend the deterministic fiber theorem to restricted predictors, stochastic tasks, and action-valued sufficiency.
+3. Extend deterministic prediction and action sufficiency to restricted and stochastic policy classes.
 4. Study when a family of partial representations jointly determines a source object or a chosen class of its properties.

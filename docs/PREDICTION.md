@@ -116,8 +116,8 @@ observer view. It does not establish:
 - that the target itself is correct or complete;
 - that the current observer is optimal for every possible task;
 - that finite experimental agreement proves an infinite or unbounded claim;
-- that stochastic prediction, uncertainty, calibration, or action selection
-  have already been formalized.
+- that stochastic prediction, uncertainty, or calibration have already been
+  formalized.
 
 These are distinct research questions. In particular, the existence proof
 uses classical representative choice and must not be presented as a runnable
@@ -136,14 +136,21 @@ representation/observer vocabulary. The runtime check remains a finite,
 data-dependent procedure; it is not substituted for the universal Lean
 theorem. The two artifacts cover complementary layers of the same contract.
 
-## 7. Next questions
+## 7. Relationship to action sufficiency
+
+Prediction is target-valued; action selection is validity-valued. The
+companion theorem in [docs/ACTIONS.md](ACTIONS.md) replaces equality of target
+answers with nonempty intersections of valid-action sets on observer fibers.
+An observer can fail to predict a hidden state while still selecting a shared
+safe action for every state in that fiber.
+
+## 8. Next questions
 
 1. Replace unrestricted predictors with explicitly restricted languages or
    evaluators and characterize effective factorization.
 2. Generalize equality of views to observer-specific equivalence relations and
    prove composition laws for observer refinement.
-3. Formalize action sufficiency: whether one action can be selected per view
-   while remaining valid for every source object in that fiber.
+3. Explore restricted predictor classes and effective factorization.
 4. Study multiple partial observers jointly, including when their combined
    views recover task-relevant distinctions absent from each observer alone.
 5. Connect counterexample-guided observer refinement to constructive basis

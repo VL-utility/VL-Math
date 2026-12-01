@@ -15,10 +15,10 @@ union of their observation kernels.
 -/
 inductive GeneratedRelation (O₁ O₂ : Observer R) :
     R.Code → R.Code → Prop where
-  | first {left right : R.Code} :
+  | first (left right : R.Code) :
       O₁.observe left = O₁.observe right →
       GeneratedRelation O₁ O₂ left right
-  | second {left right : R.Code} :
+  | second (left right : R.Code) :
       O₂.observe left = O₂.observe right →
       GeneratedRelation O₁ O₂ left right
   | refl (code : R.Code) :
@@ -97,10 +97,11 @@ noncomputable def Observer.CommonCoarsening.firstRefines
   preserves := by
     intro code
     apply Quotient.sound
-    exact Observer.CommonCoarsening.GeneratedRelation.symm
-      (Observer.CommonCoarsening.GeneratedRelation.first
-        (O₁ := O₁) (O₂ := O₂)
-        (Observer.CommonCoarsening.representative_observes O₁ code))
+    exact Observer.CommonCoarsening.GeneratedRelation.first
+      (O₁ := O₁) (O₂ := O₂)
+      code
+      (Observer.CommonCoarsening.representative O₁ (O₁.observe code))
+      (Observer.CommonCoarsening.representative_observes O₁ code).symm
 
 /-- The second observer also refines the common coarsening. -/
 noncomputable def Observer.CommonCoarsening.secondRefines
@@ -113,10 +114,11 @@ noncomputable def Observer.CommonCoarsening.secondRefines
   preserves := by
     intro code
     apply Quotient.sound
-    exact Observer.CommonCoarsening.GeneratedRelation.symm
-      (Observer.CommonCoarsening.GeneratedRelation.second
-        (O₁ := O₁) (O₂ := O₂)
-        (Observer.CommonCoarsening.representative_observes O₂ code))
+    exact Observer.CommonCoarsening.GeneratedRelation.second
+      (O₁ := O₁) (O₂ := O₂)
+      code
+      (Observer.CommonCoarsening.representative O₂ (O₂.observe code))
+      (Observer.CommonCoarsening.representative_observes O₂ code).symm
 
 namespace Observer.CommonCoarsening
 
@@ -140,12 +142,22 @@ def factorThrough
         intro left right relation
         change GeneratedRelation O₁ O₂ left right at relation
         induction relation with
-        | first equal =>
-            exact (first.preserves _).trans
-              ((congrArg first.mapView equal).trans (first.preserves _).symm)
-        | second equal =>
-            exact (second.preserves _).trans
-              ((congrArg second.mapView equal).trans (second.preserves _).symm)
+        | first left right equal =>
+            calc
+              D.observe left = first.mapView (O₁.observe left) :=
+                first.preserves left
+              _ = first.mapView (O₁.observe right) :=
+                congrArg first.mapView equal
+              _ = D.observe right :=
+                (first.preserves right).symm
+        | second left right equal =>
+            calc
+              D.observe left = second.mapView (O₂.observe left) :=
+                second.preserves left
+              _ = second.mapView (O₂.observe right) :=
+                congrArg second.mapView equal
+              _ = D.observe right :=
+                (second.preserves right).symm
         | refl code =>
             rfl
         | symm _ inductionHypothesis =>

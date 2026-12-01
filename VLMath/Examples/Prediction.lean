@@ -37,6 +37,7 @@ def alwaysFalsePredictor :
 
 theorem alwaysFalsePredictor_has_epistemic_error :
     Observer.Predictor.epistemicErrorAt alwaysFalsePredictor true := by
+  change false ≠ true
   decide
 
 /--
@@ -47,7 +48,9 @@ theorem unitObserver_cannot_predict_boolean_identity :
     ¬ Observer.predicts unitObserver booleanIdentityTask := by
   exact Observer.not_predicts_of_fiber_conflict
     unitObserver booleanIdentityTask
-    (x := true) (y := false) rfl (by decide)
+    (x := true) (y := false) rfl (by
+      change true ≠ false
+      decide)
 
 /--
 The constant representation erases the distinction before observation.

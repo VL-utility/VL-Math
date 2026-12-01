@@ -62,4 +62,36 @@ def boolPairIndexedUniversalFactor
       · exact first
       · exact second)
 
+/-- Component-wise view equality is sufficient to recover the pair. -/
+theorem boolPair_family_fiber_consistent :
+    Observer.IndexedProduct.fiberConsistent
+      boolPairObserverFamily boolPairIdentityTask := by
+  intro x y hViews
+  exact Prod.ext (hViews false) (hViews true)
+
+/-- The family-level prediction criterion recovers the Boolean pair. -/
+theorem indexed_product_recovers_pair_by_family_criterion :
+    Observer.predicts
+      (Observer.indexedProduct boolPairObserverFamily)
+      boolPairIdentityTask :=
+  (Observer.IndexedProduct.predicts_iff_fiber_consistent
+    boolPairObserverFamily boolPairIdentityTask).2
+    boolPair_family_fiber_consistent
+
+/-- The same joint family admits an exact safe action policy. -/
+def boolPairExactActionTask : ActionTask boolPairDomain where
+  Action := Bool × Bool
+  valid := fun state action => action = state
+
+theorem indexed_product_has_safe_pair_action :
+    Observer.hasSafePolicy
+      (Observer.indexedProduct boolPairObserverFamily)
+      boolPairExactActionTask := by
+  apply (Observer.IndexedProduct.hasSafePolicy_iff_fiber_action_sufficient
+    boolPairObserverFamily boolPairExactActionTask).2
+  intro state
+  refine ⟨state, ?_⟩
+  intro other hViews
+  exact (Prod.ext (hViews false) (hViews true)).symm
+
 end VLMath.Examples

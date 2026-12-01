@@ -58,7 +58,39 @@ The indexed predictor reads each coordinate from its corresponding index
 and reconstructs the complete pair. This preserves the earlier synergy
 result while testing the general family construction.
 
-## 5. What remains open
+## 5. Task sufficiency across a family
+
+The indexed product has an exact fiber characterization:
+
+```text
+joint_view(x) = joint_view(y)
+iff
+every family member has equal views of x and y.
+```
+
+The module formalizes this as
+`Observer.IndexedProduct.view_eq_iff_component_views_eq`.
+
+For prediction, define family fiber consistency as equality of the task target
+whenever all component views agree. The theorem
+`Observer.IndexedProduct.predicts_iff_fiber_consistent` proves that this is
+necessary and sufficient for a perfect predictor over the indexed product.
+
+For action tasks, every joint fiber must have one action valid at all its
+members. The theorem
+`Observer.IndexedProduct.hasSafePolicy_iff_fiber_action_sufficient` proves
+that this family-wide common-action condition is necessary and sufficient
+for a globally safe policy.
+
+Both criteria are task-relative. The full source state need not be
+reconstructed: the family only needs to preserve task-relevant distinctions
+or admit a common valid action over each joint fiber.
+
+Finally, `predicts_of_component` and `hasSafePolicy_of_component` make
+monotonicity explicit: adequacy of any one family member is inherited by the
+whole product through its projection refinement.
+
+## 6. What remains open
 
 - Products across heterogeneous source representations or Grounds.
 - Asynchronous or time-stamped observer families and synchronization laws.

@@ -85,6 +85,99 @@ theorem joint_indistinguishable_implies_each
   intro index
   exact congrFun hJoint index
 
+/--
+Equality of indexed-product views is exactly component-wise equality across
+the whole observer family.
+-/
+theorem view_eq_iff_component_views_eq
+    {x y : S.Carrier} :
+    (Observer.indexedProduct family).view x =
+      (Observer.indexedProduct family).view y ↔
+      ∀ index, (family index).view x = (family index).view y := by
+  constructor
+  · intro hJoint
+    exact joint_indistinguishable_implies_each hJoint
+  · intro hComponents
+    funext index
+    exact hComponents index
+
+/-- A prediction target is consistent with an observer family when any two
+source objects that agree in every component view have the same answer. -/
+def fiberConsistent (task : PredictionTask S) : Prop :=
+  ∀ x y,
+    (∀ index, (family index).view x = (family index).view y) →
+      task.target x = task.target y
+
+/--
+A perfect predictor from an indexed product exists exactly when the task
+target is constant on states agreeing under every family member.
+-/
+theorem predicts_iff_fiber_consistent
+    (task : PredictionTask S) :
+    Observer.predicts (Observer.indexedProduct family) task ↔
+      fiberConsistent family task := by
+  rw [Observer.predicts_iff_fiber_consistent]
+  constructor
+  · intro h x y hComponents
+    exact h x y (view_eq_iff_component_views_eq family (x := x) (y := y)).2 hComponents
+  · intro h x y hJoint
+    exact h x y ((view_eq_iff_component_views_eq family (x := x) (y := y)).1 hJoint)
+
+/-- An action task is family-sufficient when every set of states agreeing
+under all component observers has one action valid throughout that set. -/
+def fiberActionSufficient (task : ActionTask S) : Prop :=
+  ∀ x, ∃ action : task.Action,
+    ∀ y,
+      (∀ index, (family index).view y = (family index).view x) →
+        task.valid y action
+
+/--
+A globally safe policy over an indexed observer product exists exactly when
+every joint family fiber has a common valid action.
+-/
+theorem hasSafePolicy_iff_fiber_action_sufficient
+    (task : ActionTask S) :
+    Observer.hasSafePolicy (Observer.indexedProduct family) task ↔
+      fiberActionSufficient family task := by
+  rw [Observer.hasSafePolicy_iff_fiber_action_sufficient]
+  constructor
+  · intro h x
+    obtain ⟨action, hAction⟩ := h (Observer.indexedProduct family).observedView x
+    refine ⟨action, ?_⟩
+    intro y hComponents
+    apply hAction y
+    apply Subtype.ext
+    exact (view_eq_iff_component_views_eq family (x := y) (y := x)).2 hComponents
+  · intro h view
+    rcases view.property with ⟨x, hx⟩
+    obtain ⟨action, hAction⟩ := h x
+    refine ⟨action, ?_⟩
+    intro y hObserved
+    have hY : (Observer.indexedProduct family).view y = view.val :=
+      congrArg Subtype.val hObserved
+    have hJoint :
+        (Observer.indexedProduct family).view y =
+          (Observer.indexedProduct family).view x :=
+      hY.trans hx.symm
+    exact hAction y
+      ((view_eq_iff_component_views_eq family (x := y) (y := x)).1 hJoint)
+
+/-- Adequacy under any one family member is inherited by the full product. -/
+theorem predicts_of_component
+    (index : Index) (task : PredictionTask S) :
+    Observer.predicts (family index) task →
+      Observer.predicts (Observer.indexedProduct family) task :=
+  Observer.Refinement.predicts_preserved
+    (Observer.IndexedProduct.projection (family := family) index) task
+
+/-- A safe policy for any one family member lifts to the full product. -/
+theorem hasSafePolicy_of_component
+    (index : Index) (task : ActionTask S) :
+    Observer.hasSafePolicy (family index) task →
+      Observer.hasSafePolicy (Observer.indexedProduct family) task :=
+  Observer.Refinement.safePolicy_preserved
+    (Observer.IndexedProduct.projection (family := family) index) task
+
 end IndexedProduct
 end Observer
 end VLMath

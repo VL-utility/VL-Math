@@ -76,8 +76,7 @@ channels, asynchronous sensor composition, or restricted observer languages.
 
 1. Formalize common coarsenings and determine when observer configurations
    form a lattice rather than only a preorder with binary products.
-2. Extend products to finite and indexed observer families.
-3. Add costs to refinement arrows and study Pareto-minimal representatives
+2. Add costs to refinement arrows and study Pareto-minimal representatives
    of an observer-equivalence class.
-4. Connect structural observer products to source-authenticated runtime
+3. Connect structural observer products to source-authenticated runtime
    certificates and synchronized multi-model observations.

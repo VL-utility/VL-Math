@@ -324,8 +324,27 @@ The construction handles finite sensor families such as `Fin n`, arbitrary
 role-indexed families, and infinite mathematical families. Its operational
 meaning remains subject to finite acquisition and resource constraints.
 
-The Boolean-pair example indexes its two coordinate observers by `Bool` and
-reconstructs the complete pair from the dependent-function product. See
+### Seventh theorem: family-level task sufficiency
+
+The family product also admits direct task-relative criteria:
+
+- `Observer.IndexedProduct.view_eq_iff_component_views_eq`: two source
+  objects have the same joint view exactly when every component view agrees;
+- `Observer.IndexedProduct.predicts_iff_fiber_consistent`: a perfect
+  family-product predictor exists exactly when the task target agrees on
+  every pair of states that all component observers identify;
+- `Observer.IndexedProduct.hasSafePolicy_iff_fiber_action_sufficient`: a
+  safe policy exists exactly when every joint family fiber has a common
+  action valid at all its source states.
+
+A policy or predictor already adequate under one family member can be lifted
+to the product by the projection refinements. Conversely, the family-level
+criteria identify when the *combination* supplies enough information even
+though no individual observer does.
+
+The Boolean-pair example formalizes both sides: component-wise equality
+forces equality of the complete pair, and the indexed product supports both
+exact prediction and an exact safe action policy. See
 [docs/OBSERVER_FAMILIES.md](OBSERVER_FAMILIES.md).
 
 ## 12. What this foundation does not yet model

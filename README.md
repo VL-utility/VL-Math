@@ -317,7 +317,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, and indexed observer families are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, and indexed-family task sufficiency are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
@@ -329,9 +329,10 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
 - observer refinement includes the coarse observer's distinctions and preserves prediction and safe-policy existence;
 - binary products are universal common refinements and satisfy algebraic laws up to observer equivalence;
-- arbitrary indexed observer families admit a dependent-function product with projections and a unique common factorization.
+- arbitrary indexed observer families admit dependent-function products with a unique common factorization;
+- family-level prediction and action sufficiency are characterized exactly by component-wise view agreement.
 
-Joint observer examples demonstrate synergy: two partial observers that cannot individually predict a complete source pair become sufficient when their views are combined. See [docs/OBSERVER_PRODUCTS.md](docs/OBSERVER_PRODUCTS.md), [docs/OBSERVER_ALGEBRA.md](docs/OBSERVER_ALGEBRA.md), and [docs/OBSERVER_FAMILIES.md](docs/OBSERVER_FAMILIES.md).
+The indexed-family criterion is task-relative: the family need only preserve distinctions relevant to the target or leave a common action valid across each joint fiber. See [docs/OBSERVER_FAMILIES.md](docs/OBSERVER_FAMILIES.md).
 
 The existence constructions for perfect predictors and policies use classical choice; observer factor maps, products, and lift operations are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

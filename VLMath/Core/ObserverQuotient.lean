@@ -230,8 +230,8 @@ theorem commonCoarsening_is_meet
       ⟨liftRefinement (Observer.CommonCoarsening.secondRefines O₁ O₂)⟩
   · intro D h₁ h₂
     apply (ofObserver_le_iff D (commonCoarseningLifted O₁ O₂)).2
-    obtain ⟨r₁⟩ := (ofObserver_le_iff O₁ D).1 h₁
-    obtain ⟨r₂⟩ := (ofObserver_le_iff O₂ D).1 h₂
+    obtain ⟨r₁⟩ := (ofObserver_le_iff D O₁).1 h₁
+    obtain ⟨r₂⟩ := (ofObserver_le_iff D O₂).1 h₂
     exact
       ⟨Observer.Refinement.compose
         (liftObserverDownRefinement (Observer.commonCoarsening O₁ O₂))

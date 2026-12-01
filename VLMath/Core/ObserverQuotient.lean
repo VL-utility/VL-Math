@@ -1,4 +1,4 @@
-import Mathlib.Order.Defs.PartialOrder
+import Mathlib.Order.Defs.Lattice
 import VLMath.Core.ObserverCoarsening
 
 universe u v w
@@ -122,6 +122,150 @@ theorem commonCoarsening_is_meet
         (O₁ := O₁) (O₂ := O₂)).2.2 D
         ((ofObserver_le_iff D O₁).1 h₁)
         ((ofObserver_le_iff D O₂).1 h₂)
+
+/-- Product observers respect equivalence of each component. -/
+theorem product_equivalent
+    {O₁ O₁' O₂ O₂' : Observer R}
+    (h₁ : Observer.equivalent O₁ O₁')
+    (h₂ : Observer.equivalent O₂ O₂') :
+    Observer.equivalent
+      (Observer.product O₁ O₂)
+      (Observer.product O₁' O₂') := by
+  rcases h₁.1 with ⟨r₁₁'⟩
+  rcases h₁.2 with ⟨r₁'₁⟩
+  rcases h₂.1 with ⟨r₂₂'⟩
+  rcases h₂.2 with ⟨r₂'₂⟩
+  exact
+    ⟨⟨Observer.Product.monotone r₁₁' r₂₂'⟩,
+      ⟨Observer.Product.monotone r₁'₁ r₂'₂⟩⟩
+
+/-- Common coarsening respects equivalence of each component. -/
+theorem commonCoarsening_equivalent
+    {O₁ O₁' O₂ O₂' : Observer R} [Nonempty R.Code]
+    (h₁ : Observer.equivalent O₁ O₁')
+    (h₂ : Observer.equivalent O₂ O₂') :
+    Observer.equivalent
+      (Observer.commonCoarsening O₁ O₂)
+      (Observer.commonCoarsening O₁' O₂') := by
+  rcases h₁.1 with ⟨r₁₁'⟩
+  rcases h₁.2 with ⟨r₁'₁⟩
+  rcases h₂.1 with ⟨r₂₂'⟩
+  rcases h₂.2 with ⟨r₂'₂⟩
+  have h₁_to_coarse' :
+      Observer.Refinement.refines O₁ (Observer.commonCoarsening O₁' O₂') :=
+    Observer.refines_trans ⟨r₁₁'⟩
+      ⟨Observer.CommonCoarsening.firstRefines O₁' O₂'⟩
+  have h₂_to_coarse' :
+      Observer.Refinement.refines O₂ (Observer.commonCoarsening O₁' O₂') :=
+    Observer.refines_trans ⟨r₂₂'⟩
+      ⟨Observer.CommonCoarsening.secondRefines O₁' O₂'⟩
+  have h_coarse_to_coarse' :
+      Observer.Refinement.refines
+        (Observer.commonCoarsening O₁ O₂)
+        (Observer.commonCoarsening O₁' O₂') := by
+    rcases Observer.CommonCoarsening.greatest_common_coarsening
+        (O₁ := O₁) (O₂ := O₂) with ⟨_, _, hGreatest⟩
+    exact hGreatest _ h₁_to_coarse' h₂_to_coarse'
+  have h₁'_to_coarse :
+      Observer.Refinement.refines O₁' (Observer.commonCoarsening O₁ O₂) :=
+    Observer.refines_trans ⟨r₁'₁⟩
+      ⟨Observer.CommonCoarsening.firstRefines O₁ O₂⟩
+  have h₂'_to_coarse :
+      Observer.Refinement.refines O₂' (Observer.commonCoarsening O₁ O₂) :=
+    Observer.refines_trans ⟨r₂'₂⟩
+      ⟨Observer.CommonCoarsening.secondRefines O₁ O₂⟩
+  have h_coarse'_to_coarse :
+      Observer.Refinement.refines
+        (Observer.commonCoarsening O₁' O₂')
+        (Observer.commonCoarsening O₁ O₂) := by
+    rcases Observer.CommonCoarsening.greatest_common_coarsening
+        (O₁ := O₁') (O₂ := O₂') with ⟨_, _, hGreatest⟩
+    exact hGreatest _ h₁'_to_coarse h₂'_to_coarse
+  exact ⟨h_coarse_to_coarse', h_coarse'_to_coarse⟩
+
+/-- The join of two observer classes, represented by their product observer. -/
+def sup (a b : Class R) : Class R :=
+  Quotient.liftOn₂ a b
+    (fun O₁ O₂ => ofObserver (Observer.product O₁ O₂))
+    (by
+      intro O₁ O₂ O₁' O₂' h₁ h₂
+      apply Quotient.sound
+      exact product_equivalent h₁ h₂)
+
+/-- The meet of two observer classes, represented by their common coarsening. -/
+def inf [Nonempty R.Code] (a b : Class R) : Class R :=
+  Quotient.liftOn₂ a b
+    (fun O₁ O₂ => ofObserver (Observer.commonCoarsening O₁ O₂))
+    (by
+      intro O₁ O₂ O₁' O₂' h₁ h₂
+      apply Quotient.sound
+      exact commonCoarsening_equivalent h₁ h₂)
+
+/-- The product class is the quotient-level supremum. -/
+@[simp] theorem ofObserver_sup (O₁ O₂ : Observer R) :
+    ofObserver O₁ ⊔ ofObserver O₂ =
+      ofObserver (Observer.product O₁ O₂) := rfl
+
+/-- The common-coarsening class is the quotient-level infimum. -/
+@[simp] theorem ofObserver_inf
+    (O₁ O₂ : Observer R) [Nonempty R.Code] :
+    ofObserver O₁ ⊓ ofObserver O₂ =
+      ofObserver (Observer.commonCoarsening O₁ O₂) := rfl
+
+/-- Quotient observer classes form a join-semilattice. -/
+instance : SemilatticeSup (Class R) where
+  toPartialOrder := inferInstance
+  sup := sup
+  le_sup_left := by
+    intro a b
+    induction a using Quotient.inductionOn with
+    | _ O₁ =>
+      induction b using Quotient.inductionOn with
+      | _ O₂ => exact (product_is_join O₁ O₂).1
+  le_sup_right := by
+    intro a b
+    induction a using Quotient.inductionOn with
+    | _ O₁ =>
+      induction b using Quotient.inductionOn with
+      | _ O₂ => exact (product_is_join O₁ O₂).2.1
+  sup_le := by
+    intro a b c hab hbc
+    induction a using Quotient.inductionOn with
+    | _ O₁ =>
+      induction b using Quotient.inductionOn with
+      | _ O₂ =>
+        induction c using Quotient.inductionOn with
+        | _ D => exact (product_is_join O₁ O₂).2.2 D hab hbc
+
+/-- Quotient observer classes form a meet-semilattice when codes are inhabited. -/
+instance [Nonempty R.Code] : SemilatticeInf (Class R) where
+  toPartialOrder := inferInstance
+  inf := inf
+  inf_le_left := by
+    intro a b
+    induction a using Quotient.inductionOn with
+    | _ O₁ =>
+      induction b using Quotient.inductionOn with
+      | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).1
+  inf_le_right := by
+    intro a b
+    induction a using Quotient.inductionOn with
+    | _ O₁ =>
+      induction b using Quotient.inductionOn with
+      | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.1
+  le_inf := by
+    intro a b c hab hac
+    induction a using Quotient.inductionOn with
+    | _ D =>
+      induction b using Quotient.inductionOn with
+      | _ O₁ =>
+        induction c using Quotient.inductionOn with
+        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
+
+/-- With inhabited representation codes, observer classes form a lattice. -/
+instance [Nonempty R.Code] : Lattice (Class R) where
+  toSemilatticeSup := inferInstance
+  toSemilatticeInf := inferInstance
 
 end Class
 end Observer

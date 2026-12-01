@@ -204,14 +204,14 @@ theorem commonCoarseningLifted_equivalent
   rcases backward with ⟨backward⟩
   exact
     ⟨
-      Observer.Refinement.compose
+      ⟨Observer.Refinement.compose
         (liftObserverDownRefinement (Observer.commonCoarsening O₁ O₂))
         (Observer.Refinement.compose forward
-          (liftObserverUpRefinement (Observer.commonCoarsening O₁' O₂'))),
-      Observer.Refinement.compose
+          (liftObserverUpRefinement (Observer.commonCoarsening O₁' O₂')))⟩,
+      ⟨Observer.Refinement.compose
         (liftObserverDownRefinement (Observer.commonCoarsening O₁' O₂'))
         (Observer.Refinement.compose backward
-          (liftObserverUpRefinement (Observer.commonCoarsening O₁ O₂)))
+          (liftObserverUpRefinement (Observer.commonCoarsening O₁ O₂)))⟩
     ⟩
 
 /-- The lifted common coarsening is the meet in the information order. -/
@@ -277,24 +277,19 @@ instance : SemilatticeSup (Class R) where
   sup := sup
   le_sup_left := by
     intro a b
-    induction a using Quotient.inductionOn with
-    | _ O₁ =>
-      induction b using Quotient.inductionOn with
-      | _ O₂ => exact (product_is_join O₁ O₂).1
+    refine Quotient.inductionOn₂ a b ?_
+    intro O₁ O₂
+    exact (product_is_join O₁ O₂).1
   le_sup_right := by
     intro a b
-    induction a using Quotient.inductionOn with
-    | _ O₁ =>
-      induction b using Quotient.inductionOn with
-      | _ O₂ => exact (product_is_join O₁ O₂).2.1
+    refine Quotient.inductionOn₂ a b ?_
+    intro O₁ O₂
+    exact (product_is_join O₁ O₂).2.1
   sup_le := by
     intro a b c hab hbc
-    induction a using Quotient.inductionOn with
-    | _ O₁ =>
-      induction b using Quotient.inductionOn with
-      | _ O₂ =>
-        induction c using Quotient.inductionOn with
-        | _ D => exact (product_is_join O₁ O₂).2.2 D hab hbc
+    refine Quotient.inductionOn₃ a b c ?_
+    intro O₁ O₂ D
+    exact (product_is_join O₁ O₂).2.2 D hab hbc
 
 /-- With inhabited representation codes, observer classes form a lattice. -/
 noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
@@ -302,36 +297,33 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
     inf := inf
     inf_le_left := by
       intro a b
-      induction a using Quotient.inductionOn with
-      | _ O₁ =>
-        induction b using Quotient.inductionOn with
-        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).1
+      refine Quotient.inductionOn₂ a b ?_
+      intro O₁ O₂
+      exact (commonCoarsening_is_meet O₁ O₂).1
     inf_le_right := by
       intro a b
-      induction a using Quotient.inductionOn with
-      | _ O₁ =>
-        induction b using Quotient.inductionOn with
-        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.1
+      refine Quotient.inductionOn₂ a b ?_
+      intro O₁ O₂
+      exact (commonCoarsening_is_meet O₁ O₂).2.1
     le_inf := by
       intro a b c hab hac
-      induction a using Quotient.inductionOn with
-      | _ D =>
-        induction b using Quotient.inductionOn with
-        | _ O₁ =>
-          induction c using Quotient.inductionOn with
-          | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
+      refine Quotient.inductionOn₃ a b c ?_
+      intro D O₁ O₂
+      exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
   }
 
 /-- The product class is the quotient-level supremum. -/
 @[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, max v w, v} R) :
     ofObserver O₁ ⊔ ofObserver O₂ =
-      ofObserver (Observer.product O₁ O₂) := rfl
+      ofObserver (Observer.product O₁ O₂) := by
+  simp [sup, ofObserver]
 
 /-- The common-coarsening class is the quotient-level infimum. -/
 @[simp] theorem ofObserver_inf
     (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
     ofObserver O₁ ⊓ ofObserver O₂ =
-      ofObserver (commonCoarseningLifted O₁ O₂) := rfl
+      ofObserver (commonCoarseningLifted O₁ O₂) := by
+  simp [inf, ofObserver]
 
 end Class
 end Observer

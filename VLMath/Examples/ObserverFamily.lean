@@ -38,13 +38,13 @@ def indexedProductFirstProjection :
     Observer.Refinement
       (Observer.indexedProduct boolPairObserverFamily)
       firstCoordinateObserver :=
-  Observer.IndexedProduct.projection boolPairObserverFamily false
+  Observer.IndexedProduct.projection (family := boolPairObserverFamily) false
 
 def indexedProductSecondProjection :
     Observer.Refinement
       (Observer.indexedProduct boolPairObserverFamily)
       secondCoordinateObserver :=
-  Observer.IndexedProduct.projection boolPairObserverFamily true
+  Observer.IndexedProduct.projection (family := boolPairObserverFamily) true
 
 /--
 Any fine observer refining both indexed components factors into the

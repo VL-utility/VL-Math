@@ -143,14 +143,13 @@ A perfect predictor exists on observed views
 the task target is constant on every observer fiber
 ~~~
 
-Equivalently, for the composite source-to-view map (q) and task target (f):
+Equivalently, for the composite source-to-view map q and task target f:
 
-[
-\exists g : \operatorname{Im}(q) \to Y,\quad
-  \forall x,\ g(q(x)) = f(x)
-\quad\Longleftrightarrow\quad
-\forall x,y,\ q(x)=q(y) \Rightarrow f(x)=f(y).
-]
+```text
+A predictor g exists with g(q(x)) = f(x) for every x
+iff
+q(x) = q(y) implies f(x) = f(y) for every x and y.
+```
 
 This is weaker than requiring the entire representation to be injective. An observer may discard distinctions that are irrelevant to a particular task and still be perfectly adequate for that task.
 

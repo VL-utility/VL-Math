@@ -43,15 +43,14 @@ separate parameters. No inference rule is built into the representation.
 Observer.predicts_iff_fiber_consistent
 ```
 
-Mathematically, for source objects (x,y), observer map (q), and target
-(f):
+Mathematically, for source objects x and y, observer map q, and task
+target f:
 
-[
-\exists g : \operatorname{Im}(q) \to Y,\quad
-  \forall x,\ g(q(x)) = f(x)
-\quad\Longleftrightarrow\quad
-\forall x,y,\ q(x)=q(y) \Rightarrow f(x)=f(y).
-]
+```text
+A predictor g exists with g(q(x)) = f(x) for every x
+iff
+q(x) = q(y) implies f(x) = f(y) for every x and y.
+```
 
 This is a task-relative sufficiency result. The observer need not distinguish
 every pair of source objects. It must distinguish only pairs whose target

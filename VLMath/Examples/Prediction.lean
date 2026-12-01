@@ -64,6 +64,8 @@ theorem constantRepresentation_cannot_predict_boolean_identity :
     ¬ Observer.predicts constantCodeObserver booleanIdentityTask := by
   exact Observer.not_predicts_of_fiber_conflict
     constantCodeObserver booleanIdentityTask
-    (x := true) (y := false) rfl (by decide)
+    (x := true) (y := false) rfl (by
+      change true ≠ false
+      decide)
 
 end VLMath.Examples

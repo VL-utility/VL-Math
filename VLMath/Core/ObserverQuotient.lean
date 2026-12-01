@@ -136,12 +136,12 @@ theorem product_is_join (O₁ O₂ : Observer.{u, max v w, v} R) :
       ⟨Observer.productRefinesSecond O₁ O₂⟩
   · intro D h₁ h₂
     apply (ofObserver_le_iff (Observer.product O₁ O₂) D).2
-    obtain ⟨r₁⟩ := (ofObserver_le_iff O₁ D).1 h₁
-    obtain ⟨r₂⟩ := (ofObserver_le_iff O₂ D).1 h₂
+    obtain ⟨r₁⟩ := (ofObserver_le_iff D O₁).1 h₁
+    obtain ⟨r₂⟩ := (ofObserver_le_iff D O₂).1 h₂
     exact ⟨Observer.Product.combineRefinements r₁ r₂⟩
 
 /-- The lifted common coarsening is the meet in the information order. -/
-def commonCoarseningLifted
+noncomputable def commonCoarseningLifted
     (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
     Observer.{u, max v w, v} R :=
   liftObserver (Observer.commonCoarsening O₁ O₂)

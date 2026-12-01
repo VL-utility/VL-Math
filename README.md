@@ -186,13 +186,15 @@ VL-Math/
 │   │   ├── Action.lean
 │   │   ├── ObserverRefinement.lean
 │   │   ├── ObserverProduct.lean
-│   │   └── ObserverAlgebra.lean
+│   │   ├── ObserverAlgebra.lean
+│   │   └── ObserverFamily.lean
 │   └── Examples/
 │       ├── Finite.lean
 │       ├── Prediction.lean
 │       ├── Action.lean
 │       ├── Refinement.lean
-│       └── ObserverProduct.lean
+│       ├── ObserverProduct.lean
+│       └── ObserverFamily.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
 │   ├── PREDICTION.md
@@ -200,13 +202,15 @@ VL-Math/
 │   ├── REFINEMENT.md
 │   ├── OBSERVER_PRODUCTS.md
 │   ├── OBSERVER_ALGEBRA.md
+│   ├── OBSERVER_FAMILIES.md
 │   └── DECISIONS/
 │       ├── 0001-carrier-level-core.md
 │       ├── 0002-observer-relative-prediction.md
 │       ├── 0003-observer-action-sufficiency.md
 │       ├── 0004-observer-refinement-monotonicity.md
 │       ├── 0005-observer-products.md
-│       └── 0006-observer-algebra-laws.md
+│       ├── 0006-observer-algebra-laws.md
+│       └── 0007-indexed-observer-families.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -313,7 +317,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, joint observer products, and observer algebra laws are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, and indexed observer families are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
@@ -324,10 +328,10 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
 - observer refinement includes the coarse observer's distinctions and preserves prediction and safe-policy existence;
-- products of observers have a universal common-refinement property and compose monotonically;
-- refinement forms a preorder, while products are commutative, associative, and idempotent up to observer equivalence.
+- binary products are universal common refinements and satisfy algebraic laws up to observer equivalence;
+- arbitrary indexed observer families admit a dependent-function product with projections and a unique common factorization.
 
-Joint observer examples demonstrate synergy: two partial observers that cannot individually predict a complete source pair become sufficient when their views are combined. See [docs/OBSERVER_PRODUCTS.md](docs/OBSERVER_PRODUCTS.md) and [docs/OBSERVER_ALGEBRA.md](docs/OBSERVER_ALGEBRA.md).
+Joint observer examples demonstrate synergy: two partial observers that cannot individually predict a complete source pair become sufficient when their views are combined. See [docs/OBSERVER_PRODUCTS.md](docs/OBSERVER_PRODUCTS.md), [docs/OBSERVER_ALGEBRA.md](docs/OBSERVER_ALGEBRA.md), and [docs/OBSERVER_FAMILIES.md](docs/OBSERVER_FAMILIES.md).
 
 The existence constructions for perfect predictors and policies use classical choice; observer factor maps, products, and lift operations are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

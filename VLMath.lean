@@ -12,3 +12,5 @@ import VLMath.Examples.Refinement
 import VLMath.Core.ObserverProduct
 import VLMath.Examples.ObserverProduct
 import VLMath.Core.ObserverAlgebra
+import VLMath.Core.ObserverFamily
+import VLMath.Examples.ObserverFamily

@@ -303,7 +303,32 @@ information loss, the interpretation reverses.
 See [docs/OBSERVER_ALGEBRA.md](OBSERVER_ALGEBRA.md) for the proof inventory,
 interpretation, and remaining lattice questions.
 
-## 11. What this foundation does not yet model
+## 11. Indexed observer families
+
+The binary product extends to an arbitrary observer family indexed by a type
+I. Its joint view is the dependent function `(i : I) → (O i).View`.
+
+The module `VLMath.Core.ObserverFamily` defines:
+- `Observer.indexedProduct`: joint observation of every family member;
+- `Observer.IndexedProduct.projection`: projection to one selected member;
+- `Observer.IndexedProduct.combineRefinements`: combine one factor map per
+  family member into a joint factor map;
+- `Observer.IndexedProduct.exists_factorization`: the universal common
+  refinement property;
+- `Observer.IndexedProduct.factorization_unique`: uniqueness when all
+  component projections are fixed;
+- `Observer.IndexedProduct.joint_indistinguishable_implies_each`: equality
+  of joint views entails equality in every component view.
+
+The construction handles finite sensor families such as `Fin n`, arbitrary
+role-indexed families, and infinite mathematical families. Its operational
+meaning remains subject to finite acquisition and resource constraints.
+
+The Boolean-pair example indexes its two coordinate observers by `Bool` and
+reconstructs the complete pair from the dependent-function product. See
+[docs/OBSERVER_FAMILIES.md](OBSERVER_FAMILIES.md).
+
+## 12. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -319,7 +344,7 @@ The current core does **not** yet define:
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 12. Verification and audit
+## 13. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -334,9 +359,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 13. Next formal questions
+## 14. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Formalize common coarsenings and extend binary products to finite and indexed observer families.
+4. Formalize common coarsenings and determine when observer configurations form a lattice.

@@ -10,19 +10,21 @@ namespace Observer
 variable {S : Structure.{u}}
 
 /-- Mutual refinement identifies observers with the same information content. -/
-def equivalenceSetoid (R : Representation S) : Setoid (Observer R) where
+def equivalenceSetoid (R : Representation S) :
+    Setoid (Observer.{u, v, w} R) where
   r := Observer.equivalent
   iseqv := ⟨Observer.equivalent_refl, Observer.equivalent_symm, Observer.equivalent_trans⟩
 
 /-- Observers modulo lossless changes of view coordinates. -/
-abbrev Class (R : Representation S) := Quotient (equivalenceSetoid R)
+abbrev Class (R : Representation S) :=
+  Quotient (equivalenceSetoid (R := R))
 
 namespace Class
 
 variable {R : Representation S}
 
 /-- The equivalence class of a concrete observer. -/
-def ofObserver (O : Observer R) : Class R :=
+def ofObserver (O : Observer.{u, v, w} R) : Class R :=
   Quotient.mk (equivalenceSetoid R) O
 
 /-- Refinement is invariant under replacing either observer by an equivalent representative. -/
@@ -193,7 +195,7 @@ def sup (a b : Class R) : Class R :=
       exact product_equivalent h₁ h₂)
 
 /-- The meet of two observer classes, represented by their common coarsening. -/
-def inf [Nonempty R.Code] (a b : Class R) : Class R :=
+noncomputable def inf [Nonempty R.Code] (a b : Class R) : Class R :=
   Quotient.liftOn₂ a b
     (fun O₁ O₂ => ofObserver (Observer.commonCoarsening O₁ O₂))
     (by
@@ -226,35 +228,31 @@ instance : SemilatticeSup (Class R) where
         induction c using Quotient.inductionOn with
         | _ D => exact (product_is_join O₁ O₂).2.2 D hab hbc
 
-/-- Quotient observer classes form a meet-semilattice when codes are inhabited. -/
-instance [Nonempty R.Code] : SemilatticeInf (Class R) where
-  toPartialOrder := inferInstance
-  inf := inf
-  inf_le_left := by
-    intro a b
-    induction a using Quotient.inductionOn with
-    | _ O₁ =>
-      induction b using Quotient.inductionOn with
-      | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).1
-  inf_le_right := by
-    intro a b
-    induction a using Quotient.inductionOn with
-    | _ O₁ =>
-      induction b using Quotient.inductionOn with
-      | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.1
-  le_inf := by
-    intro a b c hab hac
-    induction a using Quotient.inductionOn with
-    | _ D =>
-      induction b using Quotient.inductionOn with
-      | _ O₁ =>
-        induction c using Quotient.inductionOn with
-        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
-
 /-- With inhabited representation codes, observer classes form a lattice. -/
-instance [Nonempty R.Code] : Lattice (Class R) where
-  toSemilatticeSup := inferInstance
-  toSemilatticeInf := inferInstance
+noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
+  { (inferInstance : SemilatticeSup (Class R)) with
+    inf := inf
+    inf_le_left := by
+      intro a b
+      induction a using Quotient.inductionOn with
+      | _ O₁ =>
+        induction b using Quotient.inductionOn with
+        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).1
+    inf_le_right := by
+      intro a b
+      induction a using Quotient.inductionOn with
+      | _ O₁ =>
+        induction b using Quotient.inductionOn with
+        | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.1
+    le_inf := by
+      intro a b c hab hac
+      induction a using Quotient.inductionOn with
+      | _ D =>
+        induction b using Quotient.inductionOn with
+        | _ O₁ =>
+          induction c using Quotient.inductionOn with
+          | _ O₂ => exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
+  }
 
 /-- The product class is the quotient-level supremum. -/
 @[simp] theorem ofObserver_sup (O₁ O₂ : Observer R) :

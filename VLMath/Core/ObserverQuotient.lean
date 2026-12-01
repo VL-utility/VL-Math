@@ -1,4 +1,4 @@
-import Mathlib.Order.Basic
+import Mathlib.Order.Defs.PartialOrder
 import VLMath.Core.ObserverCoarsening
 
 universe u v w

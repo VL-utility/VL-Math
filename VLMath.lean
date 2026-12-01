@@ -16,3 +16,5 @@ import VLMath.Core.ObserverFamily
 import VLMath.Examples.ObserverFamily
 import VLMath.Core.ObserverCoarsening
 import VLMath.Examples.ObserverCoarsening
+import VLMath.Core.ObserverQuotient
+import VLMath.Examples.ObserverQuotient

@@ -376,7 +376,36 @@ Together with binary products, common coarsenings provide binary meet and
 join operations in the observer information order on a fixed representation.
 See [docs/OBSERVER_COARSENINGS.md](OBSERVER_COARSENINGS.md).
 
-## 13. What this foundation does not yet model
+## 13. The observer information poset
+
+Observer refinement is a preorder on concrete observer structures. Mutual
+refinement identifies observers whose view-coordinate types may differ but
+whose information content is equivalent.
+
+Observer.Class R is the quotient by this equivalence relation. Its order
+is oriented by information:
+
+    [O₁] ≤ [O₂]  iff  O₂ refines O₁
+
+The quotient order is a partial order:
+- reflexivity is induced by identity refinement;
+- transitivity is induced by composition;
+- antisymmetry holds because comparisons in both directions are exactly
+  observer equivalence, the quotient relation.
+
+The product universal property descends to observer classes:
+Observer.Class.product_is_join proves the product class is the least
+upper bound of the component classes.
+
+The common-coarsening property also descends:
+Observer.Class.commonCoarsening_is_meet proves the quotient class is
+the greatest lower bound, under the existing nonempty-code assumption.
+
+This provides binary lattice operations at the level of information classes,
+without yet installing quotient-level sup and inf operators or a Mathlib
+Lattice instance. See docs/OBSERVER_QUOTIENT.md.
+
+## 14. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -392,7 +421,7 @@ The current core does **not** yet define:
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 14. Verification and audit
+## 15. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -407,9 +436,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 15. Next formal questions
+## 16. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Extend common coarsenings to indexed families and quotient the refinement preorder by mutual refinement to obtain a set-level observer lattice.
+4. Install quotient-level sup/inf operations and extend meets to indexed observer families.

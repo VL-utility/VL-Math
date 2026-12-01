@@ -61,7 +61,7 @@ def liftRefinement
     exact congrArg ULift.up (refinement.preserves code)
 
 /-- The equivalence class of a concrete observer. -/
-def ofObserver (O : Observer.{u, max v w, v} R) : Class R :=
+def ofObserver (O : Observer.{u, max v w, v} R) : Class.{u, v, w} R :=
   Quotient.mk (equivalenceSetoid R) O
 
 /-- Refinement is invariant under replacing either observer by an equivalent representative. -/
@@ -81,18 +81,18 @@ theorem refines_congr
 The information order is oriented so that more informative observers are
 larger: [O₁] ≤ [O₂] iff O₂ refines O₁.
 -/
-def le (coarse fine : Class R) : Prop :=
+def le (coarse fine : Class.{u, v, w} R) : Prop :=
   Quotient.liftOn₂ coarse fine
     (fun OCoarse OFine => Observer.Refinement.refines OFine OCoarse)
     (by
       intro OCoarse OFine OCoarse' OFine' hCoarse hFine
       exact propext (refines_congr hCoarse hFine))
 
-instance : LE (Class R) where
+instance : LE (Class.{u, v, w} R) where
   le := le
 
 /-- The quotient order is reflexive, transitive, and antisymmetric. -/
-instance : PartialOrder (Class R) where
+instance : PartialOrder (Class.{u, v, w} R) where
   le := le
   le_refl := by
     intro observerClass
@@ -136,8 +136,8 @@ theorem product_is_join (O₁ O₂ : Observer.{u, max v w, v} R) :
       ⟨Observer.productRefinesSecond O₁ O₂⟩
   · intro D h₁ h₂
     apply (ofObserver_le_iff (Observer.product O₁ O₂) D).2
-    obtain ⟨r₁⟩ := (ofObserver_le_iff D O₁).1 h₁
-    obtain ⟨r₂⟩ := (ofObserver_le_iff D O₂).1 h₂
+    obtain ⟨r₁⟩ := (ofObserver_le_iff O₁ D).1 h₁
+    obtain ⟨r₂⟩ := (ofObserver_le_iff O₂ D).1 h₂
     exact ⟨Observer.Product.combineRefinements r₁ r₂⟩
 
 /-- The lifted common coarsening is the meet in the information order. -/
@@ -254,7 +254,7 @@ theorem product_equivalent
       ⟨Observer.Product.monotone r₁'₁ r₂'₂⟩⟩
 
 /-- The join of two observer classes, represented by their product observer. -/
-def sup (a b : Class R) : Class R :=
+def sup (a b : Class.{u, v, w} R) : Class.{u, v, w} R :=
   Quotient.liftOn₂ a b
     (fun O₁ O₂ => ofObserver (Observer.product O₁ O₂))
     (by
@@ -263,7 +263,7 @@ def sup (a b : Class R) : Class R :=
       exact product_equivalent h₁ h₂)
 
 /-- The meet of two observer classes, represented by their common coarsening. -/
-noncomputable def inf [Nonempty R.Code] (a b : Class R) : Class R :=
+noncomputable def inf [Nonempty R.Code] (a b : Class.{u, v, w} R) : Class.{u, v, w} R :=
   Quotient.liftOn₂ a b
     (fun O₁ O₂ => ofObserver (commonCoarseningLifted O₁ O₂))
     (by
@@ -272,7 +272,7 @@ noncomputable def inf [Nonempty R.Code] (a b : Class R) : Class R :=
       exact commonCoarseningLifted_equivalent h₁ h₂)
 
 /-- Quotient observer classes form a join-semilattice. -/
-instance : SemilatticeSup (Class R) where
+instance : SemilatticeSup (Class.{u, v, w} R) where
   toPartialOrder := inferInstance
   sup := sup
   le_sup_left := by
@@ -292,8 +292,8 @@ instance : SemilatticeSup (Class R) where
     exact (product_is_join O₁ O₂).2.2 D hab hbc
 
 /-- With inhabited representation codes, observer classes form a lattice. -/
-noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
-  { (inferInstance : SemilatticeSup (Class R)) with
+noncomputable instance [Nonempty R.Code] : Lattice (Class.{u, v, w} R) :=
+  { (inferInstance : SemilatticeSup (Class.{u, v, w} R)) with
     inf := inf
     inf_le_left := by
       intro a b

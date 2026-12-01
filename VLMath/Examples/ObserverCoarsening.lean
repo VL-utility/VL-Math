@@ -34,6 +34,23 @@ theorem common_coarsening_with_identity_is_first_coordinate :
       boolPairIdentityObserver firstCoordinateObserver⟩
 
 /--
+A transitive chain can connect codes even when neither observer directly
+identifies the two endpoints: the first observer identifies the first edge,
+and the second observer identifies the second edge.
+-/ 
+theorem generated_relation_uses_both_kernels_transitively :
+    Observer.CommonCoarsening.GeneratedRelation
+      firstCoordinateObserver secondCoordinateObserver
+      (false, false) (true, true) := by
+  exact Observer.CommonCoarsening.GeneratedRelation.trans
+    (Observer.CommonCoarsening.GeneratedRelation.first
+      (O₁ := firstCoordinateObserver) (O₂ := secondCoordinateObserver)
+      (false, false) (false, true) rfl)
+    (Observer.CommonCoarsening.GeneratedRelation.second
+      (O₁ := firstCoordinateObserver) (O₂ := secondCoordinateObserver)
+      (false, true) (true, true) rfl)
+
+/--
 The generated equivalence closure matters: common coarsening is derived from
 the two full observation kernels, not from a hand-selected sensor.
 -/

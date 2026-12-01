@@ -46,7 +46,7 @@ def le (coarse fine : Class R) : Prop :=
   Quotient.liftOn₂ coarse fine
     (fun OCoarse OFine => Observer.Refinement.refines OFine OCoarse)
     (by
-      intro OCoarse OCoarse' hCoarse OFine OFine' hFine
+      intro OCoarse OFine OCoarse' OFine' hCoarse hFine
       exact propext (refines_congr hCoarse hFine))
 
 instance : LE (Class R) where

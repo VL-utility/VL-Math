@@ -11,7 +11,7 @@ variable {S : Structure.{u}}
 
 /-- Mutual refinement identifies observers with the same information content. -/
 def equivalenceSetoid (R : Representation.{u, v} S) :
-    Setoid (Observer.{u, w, v} R) where
+    Setoid (Observer.{u, max v w, v} R) where
   r := Observer.equivalent
   iseqv := ⟨Observer.equivalent_refl, Observer.equivalent_symm, Observer.equivalent_trans⟩
 
@@ -23,13 +23,50 @@ namespace Class
 
 variable {R : Representation.{u, v} S}
 
+/--
+Lift an observer whose view lives at the representation-code universe into
+the fixed ambient observer universe used by the quotient. This is needed
+because common coarsenings are quotient observers over representation codes.
+-/
+def liftObserver (O : Observer.{u, v, v} R) :
+    Observer.{u, max v w, v} R where
+  View := ULift.{max v w, v} O.View
+  observe := fun code => ULift.up (O.observe code)
+
+/-- The lifted observer refines back to its original view by ULift.down. -/
+def liftObserverDownRefinement (O : Observer.{u, v, v} R) :
+    Observer.Refinement (liftObserver O) O where
+  mapView := ULift.down
+  preserves := by
+    intro code
+    rfl
+
+/-- The original observer refines to its lifted view by ULift.up. -/
+def liftObserverUpRefinement (O : Observer.{u, v, v} R) :
+    Observer.Refinement O (liftObserver O) where
+  mapView := ULift.up
+  preserves := by
+    intro code
+    rfl
+
+/-- Lift a refinement whose coarse observer has the smaller code universe. -/
+def liftRefinement
+    {Fine : Observer.{u, max v w, v} R}
+    {Coarse : Observer.{u, v, v} R}
+    (refinement : Observer.Refinement Fine Coarse) :
+    Observer.Refinement Fine (liftObserver Coarse) where
+  mapView := fun view => ULift.up (refinement.mapView view)
+  preserves := by
+    intro code
+    exact congrArg ULift.up (refinement.preserves code)
+
 /-- The equivalence class of a concrete observer. -/
-def ofObserver (O : Observer.{u, w, v} R) : Class R :=
+def ofObserver (O : Observer.{u, max v w, v} R) : Class R :=
   Quotient.mk (equivalenceSetoid R) O
 
 /-- Refinement is invariant under replacing either observer by an equivalent representative. -/
 theorem refines_congr
-    {Coarse Coarse' Fine Fine' : Observer.{u, w, v} R}
+    {Coarse Coarse' Fine Fine' : Observer.{u, max v w, v} R}
     (hCoarse : Observer.equivalent Coarse Coarse')
     (hFine : Observer.equivalent Fine Fine') :
     Observer.Refinement.refines Fine Coarse ↔
@@ -79,16 +116,16 @@ instance : PartialOrder (Class R) where
         exact ⟨hba, hab⟩
 
 /-- A class-level comparison reduces to the corresponding refinement arrow. -/
-theorem ofObserver_le_iff (O₁ O₂ : Observer.{u, w, v} R) :
+theorem ofObserver_le_iff (O₁ O₂ : Observer.{u, max v w, v} R) :
     ofObserver O₁ ≤ ofObserver O₂ ↔
       Observer.Refinement.refines O₂ O₁ := by
   rfl
 
 /-- The product observer is the join in the information order. -/
-theorem product_is_join (O₁ O₂ : Observer.{u, w, v} R) :
+theorem product_is_join (O₁ O₂ : Observer.{u, max v w, v} R) :
     ofObserver O₁ ≤ ofObserver (Observer.product O₁ O₂) ∧
     ofObserver O₂ ≤ ofObserver (Observer.product O₁ O₂) ∧
-    (∀ D : Observer.{u, w, v} R,
+    (∀ D : Observer.{u, max v w, v} R,
       ofObserver O₁ ≤ ofObserver D →
       ofObserver O₂ ≤ ofObserver D →
       ofObserver (Observer.product O₁ O₂) ≤ ofObserver D) := by
@@ -103,31 +140,59 @@ theorem product_is_join (O₁ O₂ : Observer.{u, w, v} R) :
     obtain ⟨r₂⟩ := (ofObserver_le_iff O₂ D).1 h₂
     exact ⟨Observer.Product.combineRefinements r₁ r₂⟩
 
-/-- The common coarsening is the meet in the information order. -/
+/-- The lifted common coarsening is the meet in the information order. -/
+def commonCoarseningLifted
+    (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
+    Observer.{u, max v w, v} R :=
+  liftObserver (Observer.commonCoarsening O₁ O₂)
+
+/-- The lifted common coarsening respects equivalence of its inputs. -/
+theorem commonCoarseningLifted_equivalent
+    {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R} [Nonempty R.Code]
+    (h₁ : Observer.equivalent O₁ O₁')
+    (h₂ : Observer.equivalent O₂ O₂') :
+    Observer.equivalent
+      (commonCoarseningLifted O₁ O₂)
+      (commonCoarseningLifted O₁' O₂') := by
+  obtain ⟨forward, backward⟩ := commonCoarsening_equivalent h₁ h₂
+  exact
+    ⟨
+      Observer.Refinement.compose
+        (liftObserverDownRefinement (Observer.commonCoarsening O₁ O₂))
+        (Observer.Refinement.compose forward
+          (liftObserverUpRefinement (Observer.commonCoarsening O₁' O₂'))),
+      Observer.Refinement.compose
+        (liftObserverDownRefinement (Observer.commonCoarsening O₁' O₂'))
+        (Observer.Refinement.compose backward
+          (liftObserverUpRefinement (Observer.commonCoarsening O₁ O₂)))
+    ⟩
+
+/-- The lifted common coarsening is the meet in the information order. -/
 theorem commonCoarsening_is_meet
-    (O₁ O₂ : Observer.{u, w, v} R) [Nonempty R.Code] :
-    ofObserver (Observer.commonCoarsening O₁ O₂) ≤ ofObserver O₁ ∧
-    ofObserver (Observer.commonCoarsening O₁ O₂) ≤ ofObserver O₂ ∧
-    (∀ D : Observer.{u, w, v} R,
+    (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
+    ofObserver (commonCoarseningLifted O₁ O₂) ≤ ofObserver O₁ ∧
+    ofObserver (commonCoarseningLifted O₁ O₂) ≤ ofObserver O₂ ∧
+    (∀ D : Observer.{u, max v w, v} R,
       ofObserver D ≤ ofObserver O₁ →
       ofObserver D ≤ ofObserver O₂ →
-      ofObserver D ≤ ofObserver (Observer.commonCoarsening O₁ O₂)) := by
+      ofObserver D ≤ ofObserver (commonCoarseningLifted O₁ O₂)) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact (ofObserver_le_iff (Observer.commonCoarsening O₁ O₂) O₁).2
-      ⟨Observer.CommonCoarsening.firstRefines O₁ O₂⟩
-  · exact (ofObserver_le_iff (Observer.commonCoarsening O₁ O₂) O₂).2
-      ⟨Observer.CommonCoarsening.secondRefines O₁ O₂⟩
+  · exact (ofObserver_le_iff (commonCoarseningLifted O₁ O₂) O₁).2
+      ⟨liftRefinement (Observer.CommonCoarsening.firstRefines O₁ O₂)⟩
+  · exact (ofObserver_le_iff (commonCoarseningLifted O₁ O₂) O₂).2
+      ⟨liftRefinement (Observer.CommonCoarsening.secondRefines O₁ O₂)⟩
   · intro D h₁ h₂
-    apply (ofObserver_le_iff D (Observer.commonCoarsening O₁ O₂)).2
+    apply (ofObserver_le_iff D (commonCoarseningLifted O₁ O₂)).2
+    obtain ⟨r₁⟩ := (ofObserver_le_iff O₁ D).1 h₁
+    obtain ⟨r₂⟩ := (ofObserver_le_iff O₂ D).1 h₂
     exact
-      (Observer.CommonCoarsening.greatest_common_coarsening
-        (O₁ := O₁) (O₂ := O₂)).2.2 D
-        ((ofObserver_le_iff D O₁).1 h₁)
-        ((ofObserver_le_iff D O₂).1 h₂)
+      ⟨Observer.Refinement.compose
+        (liftObserverDownRefinement (Observer.commonCoarsening O₁ O₂))
+        (Observer.CommonCoarsening.factorThrough r₁ r₂)⟩
 
 /-- Product observers respect equivalence of each component. -/
 theorem product_equivalent
-    {O₁ O₁' O₂ O₂' : Observer.{u, w, v} R}
+    {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R}
     (h₁ : Observer.equivalent O₁ O₁')
     (h₂ : Observer.equivalent O₂ O₂') :
     Observer.equivalent
@@ -143,7 +208,7 @@ theorem product_equivalent
 
 /-- Common coarsening respects equivalence of each component. -/
 theorem commonCoarsening_equivalent
-    {O₁ O₁' O₂ O₂' : Observer.{u, w, v} R} [Nonempty R.Code]
+    {O₁ O₁' O₂ O₂' : Observer.{u, max v w, v} R} [Nonempty R.Code]
     (h₁ : Observer.equivalent O₁ O₁')
     (h₂ : Observer.equivalent O₂ O₂') :
     Observer.equivalent
@@ -197,11 +262,11 @@ def sup (a b : Class R) : Class R :=
 /-- The meet of two observer classes, represented by their common coarsening. -/
 noncomputable def inf [Nonempty R.Code] (a b : Class R) : Class R :=
   Quotient.liftOn₂ a b
-    (fun O₁ O₂ => ofObserver (Observer.commonCoarsening O₁ O₂))
+    (fun O₁ O₂ => ofObserver (commonCoarseningLifted O₁ O₂))
     (by
       intro O₁ O₂ O₁' O₂' h₁ h₂
       apply Quotient.sound
-      exact commonCoarsening_equivalent h₁ h₂)
+      exact commonCoarseningLifted_equivalent h₁ h₂)
 
 /-- Quotient observer classes form a join-semilattice. -/
 instance : SemilatticeSup (Class R) where
@@ -255,15 +320,15 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
   }
 
 /-- The product class is the quotient-level supremum. -/
-@[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, w, v} R) :
+@[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, max v w, v} R) :
     ofObserver O₁ ⊔ ofObserver O₂ =
       ofObserver (Observer.product O₁ O₂) := rfl
 
 /-- The common-coarsening class is the quotient-level infimum. -/
 @[simp] theorem ofObserver_inf
-    (O₁ O₂ : Observer.{u, w, v} R) [Nonempty R.Code] :
+    (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
     ofObserver O₁ ⊓ ofObserver O₂ =
-      ofObserver (Observer.commonCoarsening O₁ O₂) := rfl
+      ofObserver (commonCoarseningLifted O₁ O₂) := rfl
 
 end Class
 end Observer

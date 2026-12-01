@@ -187,14 +187,16 @@ VL-Math/
 │   │   ├── ObserverRefinement.lean
 │   │   ├── ObserverProduct.lean
 │   │   ├── ObserverAlgebra.lean
-│   │   └── ObserverFamily.lean
+│   │   ├── ObserverFamily.lean
+│   │   └── ObserverCoarsening.lean
 │   └── Examples/
 │       ├── Finite.lean
 │       ├── Prediction.lean
 │       ├── Action.lean
 │       ├── Refinement.lean
 │       ├── ObserverProduct.lean
-│       └── ObserverFamily.lean
+│       ├── ObserverFamily.lean
+│       └── ObserverCoarsening.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
 │   ├── PREDICTION.md
@@ -203,6 +205,7 @@ VL-Math/
 │   ├── OBSERVER_PRODUCTS.md
 │   ├── OBSERVER_ALGEBRA.md
 │   ├── OBSERVER_FAMILIES.md
+│   ├── OBSERVER_COARSENINGS.md
 │   └── DECISIONS/
 │       ├── 0001-carrier-level-core.md
 │       ├── 0002-observer-relative-prediction.md
@@ -210,7 +213,8 @@ VL-Math/
 │       ├── 0004-observer-refinement-monotonicity.md
 │       ├── 0005-observer-products.md
 │       ├── 0006-observer-algebra-laws.md
-│       └── 0007-indexed-observer-families.md
+│       ├── 0007-indexed-observer-families.md
+│       └── 0009-common-observer-coarsenings.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -317,7 +321,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, and indexed-family task sufficiency are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, and greatest common coarsenings are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
@@ -330,11 +334,12 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - observer refinement includes the coarse observer's distinctions and preserves prediction and safe-policy existence;
 - binary products are universal common refinements and satisfy algebraic laws up to observer equivalence;
 - arbitrary indexed observer families admit dependent-function products with a unique common factorization;
-- family-level prediction and action sufficiency are characterized exactly by component-wise view agreement.
+- family-level prediction and action sufficiency are characterized exactly by component-wise view agreement;
+- the quotient by the equivalence closure of both observer kernels is their greatest common coarsening, dual to the product construction.
 
-The indexed-family criterion is task-relative: the family need only preserve distinctions relevant to the target or leave a common action valid across each joint fiber. See [docs/OBSERVER_FAMILIES.md](docs/OBSERVER_FAMILIES.md).
+The observer configurations over a fixed representation now have both binary joins and meets in the refinement information order, with the common-coarsening construction carrying an explicit nonempty-code hypothesis. See [docs/OBSERVER_COARSENINGS.md](docs/OBSERVER_COARSENINGS.md).
 
-The existence constructions for perfect predictors and policies use classical choice; observer factor maps, products, and lift operations are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
+The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 
 
 ## 12. Working standard

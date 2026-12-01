@@ -347,7 +347,36 @@ forces equality of the complete pair, and the indexed product supports both
 exact prediction and an exact safe action policy. See
 [docs/OBSERVER_FAMILIES.md](OBSERVER_FAMILIES.md).
 
-## 12. What this foundation does not yet model
+## 12. Greatest common coarsenings
+
+The dual to an observer product is a common coarsening. For two observers
+O₁ and O₂ over the same representation, start with the union of their
+indistinguishability relations on representation codes and close it under
+reflexivity, symmetry, and transitivity.
+
+`Observer.commonCoarsening O₁ O₂` is the quotient observer over this
+generated equivalence relation. This is necessary because the union of two
+equivalence relations need not itself be transitive.
+
+The development proves:
+- `Observer.CommonCoarsening.firstRefines` and `secondRefines`: both
+  inputs factor through the quotient;
+- `Observer.CommonCoarsening.factorThrough`: any other observer coarser
+  than both inputs receives a factor map from the quotient;
+- `factorThrough_unique`: the factor map is unique;
+- `greatest_common_coarsening`: the complete universal property.
+
+Because `Observer.Refinement` maps total declared view types, including
+unreachable values, the representative map uses a default code when an
+input view is never observed. The construction therefore carries the
+explicit hypothesis `Nonempty R.Code`. The commuting law is exact on all
+source-generated observations.
+
+Together with binary products, common coarsenings provide binary meet and
+join operations in the observer information order on a fixed representation.
+See [docs/OBSERVER_COARSENINGS.md](OBSERVER_COARSENINGS.md).
+
+## 13. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -363,7 +392,7 @@ The current core does **not** yet define:
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 13. Verification and audit
+## 14. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -378,9 +407,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 14. Next formal questions
+## 15. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Formalize common coarsenings and determine when observer configurations form a lattice.
+4. Extend common coarsenings to indexed families and quotient the refinement preorder by mutual refinement to obtain a set-level observer lattice.

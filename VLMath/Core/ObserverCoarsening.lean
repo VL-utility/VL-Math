@@ -141,21 +141,11 @@ def factorThrough
         change GeneratedRelation O₁ O₂ left right at relation
         induction relation with
         | first equal =>
-            calc
-              D.observe left = first.mapView (O₁.observe left) :=
-                first.preserves left
-              _ = first.mapView (O₁.observe right) :=
-                congrArg first.mapView equal
-              _ = D.observe right :=
-                (first.preserves right).symm
+            exact (first.preserves _).trans
+              ((congrArg first.mapView equal).trans (first.preserves _).symm)
         | second equal =>
-            calc
-              D.observe left = second.mapView (O₂.observe left) :=
-                second.preserves left
-              _ = second.mapView (O₂.observe right) :=
-                congrArg second.mapView equal
-              _ = D.observe right :=
-                (second.preserves right).symm
+            exact (second.preserves _).trans
+              ((congrArg second.mapView equal).trans (second.preserves _).symm)
         | refl code =>
             rfl
         | symm _ inductionHypothesis =>

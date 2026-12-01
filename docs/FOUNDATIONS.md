@@ -279,7 +279,31 @@ synergy, not a change to the underlying source representation.
 See [docs/OBSERVER_PRODUCTS.md](OBSERVER_PRODUCTS.md) for the universal
 property, examples, assumptions, and open questions.
 
-## 10. What this foundation does not yet model
+## 10. The algebra of observers
+
+Refinement arrows compose and have identities. The relation
+`Observer.Refinement.refines` is therefore a preorder on observers of one
+fixed representation. Observers that refine each other are equivalent up to
+a lossless change of view coordinates.
+
+The product construction is monotone: refining either component refines the
+joint product. It is also:
+- commutative up to observer equivalence;
+- associative up to observer equivalence;
+- idempotent up to observer equivalence.
+
+The laws use explicit factor maps, not definitional equality of view types.
+This is the correct notion of algebraic equivalence for observers with
+different coordinate types.
+
+In the information ordering where finer observers carry more distinctions,
+the binary product is a join. If the ordering is instead written in terms of
+information loss, the interpretation reverses.
+
+See [docs/OBSERVER_ALGEBRA.md](OBSERVER_ALGEBRA.md) for the proof inventory,
+interpretation, and remaining lattice questions.
+
+## 11. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -287,15 +311,15 @@ The current core does **not** yet define:
   learnability from finite samples;
 - probabilistic prediction, uncertainty, calibration, stochastic validity,
   or partial/ambiguous targets;
-- a general signature of operations and relations on structures;
-- topological, metric, geometric, probabilistic, or categorical structure;
+- common coarsenings and a complete lattice of observer configurations;
 - products across heterogeneous representations or asynchronous observers;
+- topological, metric, geometric, probabilistic, or categorical structure;
 - a universal reconstruction or adaptive observer-refinement procedure
   for noisy, changing, or resource-constrained observers.
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 11. Verification and audit
+## 12. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -310,9 +334,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 12. Next formal questions
+## 13. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Extend binary observer products to finite and indexed families, then study common coarsenings and the observer lattice.
+4. Formalize common coarsenings and extend binary products to finite and indexed observer families.

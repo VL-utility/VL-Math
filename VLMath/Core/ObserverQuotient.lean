@@ -289,6 +289,8 @@ instance : SemilatticeSup (Class.{u, v, w} R) where
     intro a b c hab hbc
     refine Quotient.inductionOn₃ a b c ?_
     intro O₁ O₂ D
+    change ofObserver O₁ ≤ ofObserver D at hab
+    change ofObserver O₂ ≤ ofObserver D at hbc
     exact (product_is_join O₁ O₂).2.2 D hab hbc
 
 /-- With inhabited representation codes, observer classes form a lattice. -/
@@ -309,6 +311,8 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class.{u, v, w} R) :=
       intro a b c hab hac
       refine Quotient.inductionOn₃ a b c ?_
       intro D O₁ O₂
+      change ofObserver D ≤ ofObserver O₁ at hab
+      change ofObserver D ≤ ofObserver O₂ at hac
       exact (commonCoarsening_is_meet O₁ O₂).2.2 D hab hac
   }
 
@@ -316,6 +320,8 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class.{u, v, w} R) :=
 @[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, max v w, v} R) :
     ofObserver O₁ ⊔ ofObserver O₂ =
       ofObserver (Observer.product O₁ O₂) := by
+  change sup (ofObserver O₁) (ofObserver O₂) =
+    ofObserver (Observer.product O₁ O₂)
   simp [sup, ofObserver]
 
 /-- The common-coarsening class is the quotient-level infimum. -/
@@ -323,6 +329,8 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class.{u, v, w} R) :=
     (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
     ofObserver O₁ ⊓ ofObserver O₂ =
       ofObserver (commonCoarseningLifted O₁ O₂) := by
+  change inf (ofObserver O₁) (ofObserver O₂) =
+    ofObserver (commonCoarseningLifted O₁ O₂)
   simp [inf, ofObserver]
 
 end Class

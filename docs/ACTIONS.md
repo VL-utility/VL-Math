@@ -108,6 +108,11 @@ routine is a finite data-dependent checker. A runtime result is exact for
 the supplied finite state list and action sets, not automatically for an
 unrepresented or unbounded source space.
 
+The companion factor-map theorem in [docs/REFINEMENT.md](REFINEMENT.md)
+proves that a policy safe under an existing observer can be lifted to any
+refinement that retains its old observations. The exact runtime search then
+looks for a low-cost refinement that resolves the remaining conflicting fibers.
+
 The Virtual Layer's receiver-owned hypervisor and effect ledger remain
 separate execution-authority mechanisms. A mathematically safe policy does
 not by itself grant permission to perform an external effect.

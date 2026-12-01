@@ -183,19 +183,23 @@ VL-Math/
 │   │   ├── RepresentationTransformation.lean
 │   │   ├── Observer.lean
 │   │   ├── Prediction.lean
-│   │   └── Action.lean
+│   │   ├── Action.lean
+│   │   └── ObserverRefinement.lean
 │   └── Examples/
 │       ├── Finite.lean
 │       ├── Prediction.lean
-│       └── Action.lean
+│       ├── Action.lean
+│       └── Refinement.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
 │   ├── PREDICTION.md
 │   ├── ACTIONS.md
+│   ├── REFINEMENT.md
 │   └── DECISIONS/
 │       ├── 0001-carrier-level-core.md
 │       ├── 0002-observer-relative-prediction.md
-│       └── 0003-observer-action-sufficiency.md
+│       ├── 0003-observer-action-sufficiency.md
+│       └── 0004-observer-refinement-monotonicity.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -302,7 +306,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, and deterministic observer-relative action sufficiency are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, and observer-refinement monotonicity are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
@@ -311,11 +315,12 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - equal representation codes induce equal observer views;
 - compatible injective code transformations preserve faithfulness;
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
-- a globally safe observation-based policy exists exactly when each observed fiber has a common valid action.
+- a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
+- observer refinement includes the coarse observer's distinctions and preserves both prediction and safe-policy existence.
 
-The prediction and action theorems are task-relative. A lossy observer may still suffice when it preserves the distinctions required by a task, or when all hidden states in a fiber share a safe fallback action. Conversely, one conflicting fiber gives a formal obstruction witness.
+An observer refinement is a factor map from fine views to coarse views. Existing predictors and safe policies lift by composition, while the refined observer may also resolve distinctions the coarse observer could not. See [docs/REFINEMENT.md](docs/REFINEMENT.md).
 
-See [docs/PREDICTION.md](docs/PREDICTION.md) and [docs/ACTIONS.md](docs/ACTIONS.md). The existence constructions use classical choice and do not claim computable learning or cost-optimal policy synthesis.
+The existence constructions for perfect predictors and policies use classical choice; the refinement maps and lift operations themselves are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 
 
 ## 12. Working standard

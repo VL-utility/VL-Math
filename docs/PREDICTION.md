@@ -144,7 +144,15 @@ answers with nonempty intersections of valid-action sets on observer fibers.
 An observer can fail to predict a hidden state while still selecting a shared
 safe action for every state in that fiber.
 
-## 8. Next questions
+## 8. Relationship to observer refinement
+
+A finer observer retains every old distinction when the coarse view factors
+through the fine view. The Lean results in [docs/REFINEMENT.md](REFINEMENT.md)
+show that any existing perfect predictor lifts to the finer observer. This
+separates a safe information increase from the separate questions of sensor
+cost, authenticity, and policy implementability.
+
+## 9. Next questions
 
 1. Replace unrestricted predictors with explicitly restricted languages or
    evaluators and characterize effective factorization.

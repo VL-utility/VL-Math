@@ -209,7 +209,44 @@ every globally safe policy.
 See [docs/ACTIONS.md](ACTIONS.md) for the mathematical interpretation,
 Boolean examples, runtime correspondence, and open questions.
 
-## 8. What this foundation does not yet model
+## 8. Observer refinement and monotonicity
+
+An observer `Fine` refines `Coarse` when there is a total map from fine
+views to coarse views that reconstructs every coarse observation:
+
+~~~text
+Coarse.view(x) = mapView(Fine.view(x))
+~~~
+
+This factorization means the fine view retains every distinction available
+to the coarse view. The fine observer may carry more information; the map
+from fine to coarse need not be injective.
+
+### Fifth theorem: refinement preserves task sufficiency
+
+`Observer.Refinement.coarse_indistinguishable_of_fine` proves that equal
+fine views imply equal coarse views. Thus the fine observer's equivalence
+classes are contained in the coarse observer's classes.
+
+The induced map over `ObservedView` transports the source witness already
+carried by each subtype. This construction is explicit and uses no choice.
+
+Two lifting theorems then follow by composition:
+
+- `Observer.Refinement.predicts_preserved`: every perfect coarse-observer
+  predictor lifts to the refined observer.
+- `Observer.Refinement.safePolicy_preserved`: every coarse-observer safe
+  policy lifts to the refined observer.
+
+These are monotonicity results for unrestricted deterministic predictors and
+policies. Additional observations cannot remove an existing mathematical
+solution when the task semantics remain fixed. A finer observer may also
+be strictly more capable, as the Boolean identity-versus-unit example shows.
+
+See [docs/REFINEMENT.md](REFINEMENT.md) for the factorization condition,
+proof sketch, runtime relationship, and limitations.
+
+## 9. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -219,11 +256,12 @@ The current core does **not** yet define:
   or partial/ambiguous targets;
 - a general signature of operations and relations on structures;
 - topological, metric, geometric, probabilistic, or categorical structure;
-- a universal reconstruction or adaptive observer-refinement procedure.
+- a universal reconstruction or adaptive observer-refinement procedure
+  for noisy, changing, or resource-constrained observers.
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 9. Verification and audit
+## 10. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -238,9 +276,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 10. Next formal questions
+## 11. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
-3. Extend deterministic prediction and action sufficiency to restricted and stochastic policy classes.
+3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
 4. Study when a family of partial representations jointly determines a source object or a chosen class of its properties.

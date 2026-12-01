@@ -7,3 +7,5 @@ import VLMath.Core.Prediction
 import VLMath.Examples.Prediction
 import VLMath.Core.Action
 import VLMath.Examples.Action
+import VLMath.Core.ObserverRefinement
+import VLMath.Examples.Refinement

@@ -42,7 +42,7 @@ theorem boolPair_common_coarsening_is_meet_lower_bound :
 /-- Equivalent observers with different view types denote the same quotient class. -/
 theorem equivalent_observers_have_equal_classes :
     Observer.Class.ofObserver
-      (Observer.Class.commonCoarseningLifted
+      (Observer.commonCoarsening
         boolPairIdentityObserver firstCoordinateObserver) =
       Observer.Class.ofObserver firstCoordinateObserver := by
   apply Quotient.sound

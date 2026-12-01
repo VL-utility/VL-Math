@@ -9,3 +9,5 @@ import VLMath.Core.Action
 import VLMath.Examples.Action
 import VLMath.Core.ObserverRefinement
 import VLMath.Examples.Refinement
+import VLMath.Core.ObserverProduct
+import VLMath.Examples.ObserverProduct

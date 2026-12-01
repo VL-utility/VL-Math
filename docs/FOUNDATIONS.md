@@ -246,7 +246,40 @@ be strictly more capable, as the Boolean identity-versus-unit example shows.
 See [docs/REFINEMENT.md](REFINEMENT.md) for the factorization condition,
 proof sketch, runtime relationship, and limitations.
 
-## 9. What this foundation does not yet model
+## 9. Joint observer products
+
+For two observers over the same representation, the product observer has
+view type (O_1.View \times O_2.View) and observes a code by applying both
+component observation maps.
+
+`Observer.productRefinesFirst` and `Observer.productRefinesSecond` show
+that the joint observer refines each component by projection.
+
+### Sixth theorem: the universal property of observer products
+
+Given any observer `Fine` refining both components, pair the two refinement
+maps to obtain a map into the product. The Lean development proves:
+
+- `Observer.Product.exists_factorization`: a common refinement factors
+  through the product;
+- `Observer.Product.factorization_unique`: this factor map is unique once
+  both component projections are fixed.
+
+The theorem
+`Observer.Product.joint_indistinguishable_implies_both` additionally shows
+that equal joint views imply equal views under both component observers.
+The product therefore cannot erase a distinction already visible to either
+component.
+
+The Boolean-pair example demonstrates joint sufficiency: one observer sees
+only the first coordinate, another sees only the second. Neither predicts
+the full pair, but their product predicts it exactly. This is observer
+synergy, not a change to the underlying source representation.
+
+See [docs/OBSERVER_PRODUCTS.md](OBSERVER_PRODUCTS.md) for the universal
+property, examples, assumptions, and open questions.
+
+## 10. What this foundation does not yet model
 
 The current core does **not** yet define:
 
@@ -256,12 +289,13 @@ The current core does **not** yet define:
   or partial/ambiguous targets;
 - a general signature of operations and relations on structures;
 - topological, metric, geometric, probabilistic, or categorical structure;
+- products across heterogeneous representations or asynchronous observers;
 - a universal reconstruction or adaptive observer-refinement procedure
   for noisy, changing, or resource-constrained observers.
 
 The deterministic task-relative results are foundations, not a complete
 account of intelligence, inference, or safety.
-## 10. Verification and audit
+## 11. Verification and audit
 
 The project pins Lean 4.36.0 and Mathlib 4.36.0. The dependency manifest records exact revisions. CI runs the Lean project build on pushes and pull requests to `main`.
 
@@ -276,9 +310,9 @@ After a local build, inspect theorem dependencies with commands such as:
 
 Any later use of project-specific axioms must be isolated, justified, and documented. A theorem's Lean proof and its mathematical interpretation must both be reviewed.
 
-## 11. Next formal questions
+## 12. Next formal questions
 
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Study when a family of partial representations jointly determines a source object or a chosen class of its properties.
+4. Extend binary observer products to finite and indexed families, then study common coarsenings and the observer lattice.

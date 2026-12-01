@@ -184,22 +184,26 @@ VL-Math/
 │   │   ├── Observer.lean
 │   │   ├── Prediction.lean
 │   │   ├── Action.lean
-│   │   └── ObserverRefinement.lean
+│   │   ├── ObserverRefinement.lean
+│   │   └── ObserverProduct.lean
 │   └── Examples/
 │       ├── Finite.lean
 │       ├── Prediction.lean
 │       ├── Action.lean
-│       └── Refinement.lean
+│       ├── Refinement.lean
+│       └── ObserverProduct.lean
 ├── docs/
 │   ├── FOUNDATIONS.md
 │   ├── PREDICTION.md
 │   ├── ACTIONS.md
 │   ├── REFINEMENT.md
+│   ├── OBSERVER_PRODUCTS.md
 │   └── DECISIONS/
 │       ├── 0001-carrier-level-core.md
 │       ├── 0002-observer-relative-prediction.md
 │       ├── 0003-observer-action-sufficiency.md
-│       └── 0004-observer-refinement-monotonicity.md
+│       ├── 0004-observer-refinement-monotonicity.md
+│       └── 0005-observer-products.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -306,7 +310,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, and observer-refinement monotonicity are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, and joint observer products are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to `main`.
 
@@ -316,11 +320,12 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - compatible injective code transformations preserve faithfulness;
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
-- observer refinement includes the coarse observer's distinctions and preserves both prediction and safe-policy existence.
+- observer refinement includes the coarse observer's distinctions and preserves both prediction and safe-policy existence;
+- the product of two observers is their universal common refinement, and its joint view retains both component distinctions.
 
-An observer refinement is a factor map from fine views to coarse views. Existing predictors and safe policies lift by composition, while the refined observer may also resolve distinctions the coarse observer could not. See [docs/REFINEMENT.md](docs/REFINEMENT.md).
+The joint observer examples demonstrate synergy: two partial observers, each unable to predict a complete source pair, become sufficient when their views are combined. See [docs/OBSERVER_PRODUCTS.md](docs/OBSERVER_PRODUCTS.md).
 
-The existence constructions for perfect predictors and policies use classical choice; the refinement maps and lift operations themselves are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
+The existence constructions for perfect predictors and policies use classical choice; observer factor maps, products, and lift operations are constructive. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 
 
 ## 12. Working standard

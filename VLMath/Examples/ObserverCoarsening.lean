@@ -5,6 +5,8 @@ namespace VLMath.Examples
 
 open VLMath
 
+local instance : Nonempty boolPairIdentity.Code := ⟨(false, false)⟩
+
 /-- The complete Boolean-pair observer, before discarding a coordinate. -/
 def boolPairIdentityObserver : Observer boolPairIdentity where
   View := Bool × Bool

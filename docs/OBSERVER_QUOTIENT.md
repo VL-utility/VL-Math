@@ -1,4 +1,4 @@
-# The observer information poset
+# The observer information lattice
 
 **Status:** Formalized in Lean; the pinned Lean CI build is the verification gate.
 
@@ -60,6 +60,13 @@ Together, binary products and common coarsenings give binary joins and meets
 on observer-equivalence classes for every fixed representation with
 nonempty code type.
 
+The module installs Mathlib `SemilatticeSup`, `SemilatticeInf`, and
+`Lattice` instances on `Observer.Class R` when `R.Code` is nonempty.
+Consequently, ordinary `⊔` and `⊓` notation computes the product and
+common-coarsening classes. The simp theorems `ofObserver_sup` and
+`ofObserver_inf` expose these reduction rules, and the Boolean examples
+exercise the standard `sup_le` and `le_inf` laws.
+
 ## 5. What is and is not claimed
 
 - The quotient removes dependence on arbitrary view-coordinate encodings.
@@ -75,8 +82,8 @@ nonempty code type.
 
 ## 6. Next frontier
 
-1. Introduce quotient-level sup and inf operations and a reusable lattice
-   interface rather than only universal-property theorems.
-2. Extend the meet construction to indexed observer families.
+1. Extend the meet construction to indexed observer families.
+2. Determine whether the information lattice is distributive and characterize
+   the observer conditions under which distributivity holds.
 3. Add resource/cost labels to refinement arrows and study Pareto frontiers
-   in the information poset.
+   in the information lattice.

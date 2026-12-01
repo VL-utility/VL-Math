@@ -40,8 +40,8 @@ nonempty representation-code hypothesis).
   type is nonempty.
 - Resource costs, implementation complexity, authentication, and
   heterogeneous representations are not encoded in this poset.
-- The current module proves the universal properties but does not yet
-  install a Lattice instance with quotient-level sup and inf operations.
+- Quotient-level sup/inf operators and Mathlib lattice instances are added
+  by Decision 0011.
 
 ## Revisit when
 

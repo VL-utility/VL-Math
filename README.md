@@ -218,7 +218,8 @@ VL-Math/
 │       ├── 0006-observer-algebra-laws.md
 │       ├── 0007-indexed-observer-families.md
 │       ├── 0009-common-observer-coarsenings.md
-│       └── 0010-observer-poset-quotient.md
+│       ├── 0010-observer-poset-quotient.md
+│       └── 0011-observer-lattice-operators.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -325,7 +326,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information poset are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.**
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
@@ -338,9 +339,9 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - observer refinement preserves prediction and safe-policy existence;
 - binary and indexed products provide universal common refinements;
 - the quotient by generated observer kernels provides greatest common coarsenings;
-- mutual refinement classes form a partial order, with binary products as joins and common coarsenings as meets.
+- mutual refinement classes form a partial order and, for nonempty representation codes, a Mathlib lattice with products as joins and common coarsenings as meets.
 
-The observer information poset removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. See docs/OBSERVER_QUOTIENT.md.
+The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. Standard join and meet notation computes the product and common-coarsening classes. See docs/OBSERVER_QUOTIENT.md.
 
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

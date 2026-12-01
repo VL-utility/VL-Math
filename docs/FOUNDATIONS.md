@@ -401,9 +401,16 @@ The common-coarsening property also descends:
 Observer.Class.commonCoarsening_is_meet proves the quotient class is
 the greatest lower bound, under the existing nonempty-code assumption.
 
-This provides binary lattice operations at the level of information classes,
-without yet installing quotient-level sup and inf operators or a Mathlib
-Lattice instance. See docs/OBSERVER_QUOTIENT.md.
+The quotient module installs Mathlib `SemilatticeSup`, `SemilatticeInf`,
+and `Lattice` instances for nonempty representation-code types. The operations
+are exposed through ordinary `⊔` and `⊓` notation:
+- the join is represented by the product observer;
+- the meet is represented by the greatest common coarsening.
+
+The join is available even when the code type is empty. The meet and full
+lattice instance retain the explicit nonempty-code assumption. The lattice
+is not yet claimed to be distributive or complete. See
+[docs/OBSERVER_QUOTIENT.md](OBSERVER_QUOTIENT.md).
 
 ## 14. What this foundation does not yet model
 
@@ -441,4 +448,4 @@ Any later use of project-specific axioms must be isolated, justified, and docume
 1. Introduce a distinction between unrestricted predicates and predicates expressible in a specified language or computable by a specified evaluator.
 2. Define observation equivalence and information ordering between observers in a way that composes cleanly.
 3. Extend refinement monotonicity to restricted and stochastic policy classes, including resource budgets.
-4. Install quotient-level sup/inf operations and extend meets to indexed observer families.
+4. Extend meets to indexed observer families and determine when the observer lattice is distributive or complete.

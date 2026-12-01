@@ -201,17 +201,6 @@ def inf [Nonempty R.Code] (a b : Class R) : Class R :=
       apply Quotient.sound
       exact commonCoarsening_equivalent h₁ h₂)
 
-/-- The product class is the quotient-level supremum. -/
-@[simp] theorem ofObserver_sup (O₁ O₂ : Observer R) :
-    ofObserver O₁ ⊔ ofObserver O₂ =
-      ofObserver (Observer.product O₁ O₂) := rfl
-
-/-- The common-coarsening class is the quotient-level infimum. -/
-@[simp] theorem ofObserver_inf
-    (O₁ O₂ : Observer R) [Nonempty R.Code] :
-    ofObserver O₁ ⊓ ofObserver O₂ =
-      ofObserver (Observer.commonCoarsening O₁ O₂) := rfl
-
 /-- Quotient observer classes form a join-semilattice. -/
 instance : SemilatticeSup (Class R) where
   toPartialOrder := inferInstance
@@ -266,6 +255,17 @@ instance [Nonempty R.Code] : SemilatticeInf (Class R) where
 instance [Nonempty R.Code] : Lattice (Class R) where
   toSemilatticeSup := inferInstance
   toSemilatticeInf := inferInstance
+
+/-- The product class is the quotient-level supremum. -/
+@[simp] theorem ofObserver_sup (O₁ O₂ : Observer R) :
+    ofObserver O₁ ⊔ ofObserver O₂ =
+      ofObserver (Observer.product O₁ O₂) := rfl
+
+/-- The common-coarsening class is the quotient-level infimum. -/
+@[simp] theorem ofObserver_inf
+    (O₁ O₂ : Observer R) [Nonempty R.Code] :
+    ofObserver O₁ ⊓ ofObserver O₂ =
+      ofObserver (Observer.commonCoarsening O₁ O₂) := rfl
 
 end Class
 end Observer

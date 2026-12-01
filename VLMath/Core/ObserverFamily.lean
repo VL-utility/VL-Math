@@ -115,13 +115,13 @@ target is constant on states agreeing under every family member.
 theorem predicts_iff_fiber_consistent
     (task : PredictionTask S) :
     Observer.predicts (Observer.indexedProduct family) task ↔
-      fiberConsistent family task := by
+      fiberConsistent (family := family) task := by
   rw [Observer.predicts_iff_fiber_consistent]
   constructor
   · intro h x y hComponents
-    exact h x y (view_eq_iff_component_views_eq family (x := x) (y := y)).2 hComponents
+    exact h x y (view_eq_iff_component_views_eq (family := family) (x := x) (y := y)).2 hComponents
   · intro h x y hJoint
-    exact h x y ((view_eq_iff_component_views_eq family (x := x) (y := y)).1 hJoint)
+    exact h x y ((view_eq_iff_component_views_eq (family := family) (x := x) (y := y)).1 hJoint)
 
 /-- An action task is family-sufficient when every set of states agreeing
 under all component observers has one action valid throughout that set. -/
@@ -138,7 +138,7 @@ every joint family fiber has a common valid action.
 theorem hasSafePolicy_iff_fiber_action_sufficient
     (task : ActionTask S) :
     Observer.hasSafePolicy (Observer.indexedProduct family) task ↔
-      fiberActionSufficient family task := by
+      fiberActionSufficient (family := family) task := by
   rw [Observer.hasSafePolicy_iff_fiber_action_sufficient]
   constructor
   · intro h x
@@ -147,7 +147,7 @@ theorem hasSafePolicy_iff_fiber_action_sufficient
     intro y hComponents
     apply hAction y
     apply Subtype.ext
-    exact (view_eq_iff_component_views_eq family (x := y) (y := x)).2 hComponents
+    exact (view_eq_iff_component_views_eq (family := family) (x := y) (y := x)).2 hComponents
   · intro h view
     rcases view.property with ⟨x, hx⟩
     obtain ⟨action, hAction⟩ := h x
@@ -160,7 +160,7 @@ theorem hasSafePolicy_iff_fiber_action_sufficient
           (Observer.indexedProduct family).view x :=
       hY.trans hx.symm
     exact hAction y
-      ((view_eq_iff_component_views_eq family (x := y) (y := x)).1 hJoint)
+      ((view_eq_iff_component_views_eq (family := family) (x := y) (y := x)).1 hJoint)
 
 /-- Adequacy under any one family member is inherited by the full product. -/
 theorem predicts_of_component

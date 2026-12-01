@@ -65,7 +65,7 @@ def boolPairIndexedUniversalFactor
 /-- Component-wise view equality is sufficient to recover the pair. -/
 theorem boolPair_family_fiber_consistent :
     Observer.IndexedProduct.fiberConsistent
-      boolPairObserverFamily boolPairIdentityTask := by
+      (family := boolPairObserverFamily) boolPairIdentityTask := by
   intro x y hViews
   exact Prod.ext (hViews false) (hViews true)
 
@@ -75,7 +75,7 @@ theorem indexed_product_recovers_pair_by_family_criterion :
       (Observer.indexedProduct boolPairObserverFamily)
       boolPairIdentityTask :=
   (Observer.IndexedProduct.predicts_iff_fiber_consistent
-    boolPairObserverFamily boolPairIdentityTask).2
+    (family := boolPairObserverFamily) boolPairIdentityTask).2
     boolPair_family_fiber_consistent
 
 /-- The same joint family admits an exact safe action policy. -/
@@ -88,7 +88,7 @@ theorem indexed_product_has_safe_pair_action :
       (Observer.indexedProduct boolPairObserverFamily)
       boolPairExactActionTask := by
   apply (Observer.IndexedProduct.hasSafePolicy_iff_fiber_action_sufficient
-    boolPairObserverFamily boolPairExactActionTask).2
+    (family := boolPairObserverFamily) boolPairExactActionTask).2
   intro state
   refine ⟨state, ?_⟩
   intro other hViews

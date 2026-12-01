@@ -39,8 +39,8 @@ instance under the same nonempty-code assumption.
 
 - For inhabited representation codes, observer information classes form a
   Mathlib lattice.
-- `a ⊔ b` is represented by the product observer class.
-- `a ⊓ b` is represented by the greatest common-coarsening class.
+- `a ⊔ b` is constructed by lifting the product observer to the quotient.
+- `a ⊓ b` is constructed by lifting the greatest common-coarsening observer to the quotient.
 - The join remains available when the representation code type is empty.
 - This lattice is not yet claimed distributive or complete.
 

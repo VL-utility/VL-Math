@@ -62,10 +62,10 @@ nonempty code type.
 
 The module installs Mathlib `SemilatticeSup`, `SemilatticeInf`, and
 `Lattice` instances on `Observer.Class R` when `R.Code` is nonempty.
-Consequently, ordinary `⊔` and `⊓` notation computes the product and
-common-coarsening classes. The simp theorems `ofObserver_sup` and
-`ofObserver_inf` expose these reduction rules, and the Boolean examples
-exercise the standard `sup_le` and `le_inf` laws.
+The quotient-level supremum is constructed by lifting the product observer
+to equivalence classes; the infimum similarly lifts the common-coarsening
+observer. Ordinary `⊔` and `⊓` notation exposes these operations, while
+the Boolean examples exercise the standard `sup_le` and `le_inf` laws.
 
 ## 5. What is and is not claimed
 

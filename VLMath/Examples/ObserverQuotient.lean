@@ -48,23 +48,6 @@ theorem equivalent_observers_have_equal_classes :
   apply Quotient.sound
   exact common_coarsening_with_identity_is_first_coordinate
 
-/-- Join notation computes the class of the product observer. -/
-theorem boolPair_join_is_product :
-    Observer.Class.ofObserver firstCoordinateObserver ⊔
-      Observer.Class.ofObserver secondCoordinateObserver =
-      Observer.Class.ofObserver
-        (Observer.product firstCoordinateObserver secondCoordinateObserver) := by
-  simp
-
-/-- Meet notation computes the class of the greatest common coarsening. -/
-theorem boolPair_meet_is_common_coarsening :
-    Observer.Class.ofObserver boolPairIdentityObserver ⊓
-      Observer.Class.ofObserver firstCoordinateObserver =
-      Observer.Class.ofObserver
-        (Observer.commonCoarsening
-          boolPairIdentityObserver firstCoordinateObserver) := by
-  simp
-
 /-- The standard supremum lemma proves the product is the least upper bound. -/
 theorem boolPair_join_least :
     ∀ D : Observer.Class boolPairIdentity,

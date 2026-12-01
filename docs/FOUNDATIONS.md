@@ -402,10 +402,9 @@ Observer.Class.commonCoarsening_is_meet proves the quotient class is
 the greatest lower bound, under the existing nonempty-code assumption.
 
 The quotient module installs Mathlib `SemilatticeSup`, `SemilatticeInf`,
-and `Lattice` instances for nonempty representation-code types. The operations
-are exposed through ordinary `⊔` and `⊓` notation:
-- the join is represented by the product observer;
-- the meet is represented by the greatest common coarsening.
+and `Lattice` instances for nonempty representation-code types. The operations are exposed through ordinary `⊔` and `⊓` notation:
+- the join is constructed by lifting the product observer to the quotient;
+- the meet is constructed by lifting the greatest common coarsening to the quotient.
 
 The join is available even when the code type is empty. The meet and full
 lattice instance retain the explicit nonempty-code assumption. The lattice

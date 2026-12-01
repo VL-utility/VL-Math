@@ -341,7 +341,7 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - the quotient by generated observer kernels provides greatest common coarsenings;
 - mutual refinement classes form a partial order and, for nonempty representation codes, a Mathlib lattice with products as joins and common coarsenings as meets.
 
-The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. Standard join and meet notation computes the product and common-coarsening classes. See docs/OBSERVER_QUOTIENT.md.
+The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
 
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

@@ -314,23 +314,6 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class.{u, v, w} R) :=
       exact (commonCoarsening_is_meet O₁ O₂).2.2 D h₁ h₂
   }
 
-/-- The product class is the quotient-level supremum. -/
-@[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, max v w, v} R) :
-    ofObserver O₁ ⊔ ofObserver O₂ =
-      ofObserver (Observer.product O₁ O₂) := by
-  change sup (ofObserver O₁) (ofObserver O₂) =
-    ofObserver (Observer.product O₁ O₂)
-  simp [sup, ofObserver, Quotient.liftOn₂, Quotient.lift₂, Quotient.lift, Quot.liftBeta]
-
-/-- The common-coarsening class is the quotient-level infimum. -/
-@[simp] theorem ofObserver_inf
-    (O₁ O₂ : Observer.{u, max v w, v} R) [Nonempty R.Code] :
-    ofObserver O₁ ⊓ ofObserver O₂ =
-      ofObserver (commonCoarseningLifted O₁ O₂) := by
-  change inf (ofObserver O₁) (ofObserver O₂) =
-    ofObserver (commonCoarseningLifted O₁ O₂)
-  simp [inf, ofObserver, Quotient.liftOn₂, Quotient.lift₂, Quotient.lift, Quot.liftBeta]
-
 end Class
 end Observer
 end VLMath

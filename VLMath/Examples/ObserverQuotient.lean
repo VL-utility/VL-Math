@@ -25,11 +25,11 @@ theorem boolPair_product_is_join_upper_bound :
 /-- The common coarsening is a lower bound of the complete and first views. -/
 theorem boolPair_common_coarsening_is_meet_lower_bound :
     Observer.Class.ofObserver
-      (Observer.commonCoarsening
+      (Observer.Class.commonCoarseningLifted
         boolPairIdentityObserver firstCoordinateObserver) ≤
         Observer.Class.ofObserver boolPairIdentityObserver ∧
     Observer.Class.ofObserver
-      (Observer.commonCoarsening
+      (Observer.Class.commonCoarseningLifted
         boolPairIdentityObserver firstCoordinateObserver) ≤
         Observer.Class.ofObserver firstCoordinateObserver :=
   ⟨
@@ -42,7 +42,7 @@ theorem boolPair_common_coarsening_is_meet_lower_bound :
 /-- Equivalent observers with different view types denote the same quotient class. -/
 theorem equivalent_observers_have_equal_classes :
     Observer.Class.ofObserver
-      (Observer.commonCoarsening
+      (Observer.Class.commonCoarseningLifted
         boolPairIdentityObserver firstCoordinateObserver) =
       Observer.Class.ofObserver firstCoordinateObserver := by
   apply Quotient.sound

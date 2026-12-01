@@ -11,7 +11,7 @@ variable {S : Structure.{u}}
 
 /-- Mutual refinement identifies observers with the same information content. -/
 def equivalenceSetoid (R : Representation.{u, v} S) :
-    Setoid (Observer.{u, v, w} R) where
+    Setoid (Observer.{u, w, v} R) where
   r := Observer.equivalent
   iseqv := ⟨Observer.equivalent_refl, Observer.equivalent_symm, Observer.equivalent_trans⟩
 
@@ -24,12 +24,12 @@ namespace Class
 variable {R : Representation.{u, v} S}
 
 /-- The equivalence class of a concrete observer. -/
-def ofObserver (O : Observer.{u, v, w} R) : Class R :=
+def ofObserver (O : Observer.{u, w, v} R) : Class R :=
   Quotient.mk (equivalenceSetoid R) O
 
 /-- Refinement is invariant under replacing either observer by an equivalent representative. -/
 theorem refines_congr
-    {Coarse Coarse' Fine Fine' : Observer.{u, v, w} R}
+    {Coarse Coarse' Fine Fine' : Observer.{u, w, v} R}
     (hCoarse : Observer.equivalent Coarse Coarse')
     (hFine : Observer.equivalent Fine Fine') :
     Observer.Refinement.refines Fine Coarse ↔
@@ -79,16 +79,16 @@ instance : PartialOrder (Class R) where
         exact ⟨hba, hab⟩
 
 /-- A class-level comparison reduces to the corresponding refinement arrow. -/
-theorem ofObserver_le_iff (O₁ O₂ : Observer.{u, v, w} R) :
+theorem ofObserver_le_iff (O₁ O₂ : Observer.{u, w, v} R) :
     ofObserver O₁ ≤ ofObserver O₂ ↔
       Observer.Refinement.refines O₂ O₁ := by
   rfl
 
 /-- The product observer is the join in the information order. -/
-theorem product_is_join (O₁ O₂ : Observer.{u, v, w} R) :
+theorem product_is_join (O₁ O₂ : Observer.{u, w, v} R) :
     ofObserver O₁ ≤ ofObserver (Observer.product O₁ O₂) ∧
     ofObserver O₂ ≤ ofObserver (Observer.product O₁ O₂) ∧
-    (∀ D : Observer.{u, v, w} R,
+    (∀ D : Observer.{u, w, v} R,
       ofObserver O₁ ≤ ofObserver D →
       ofObserver O₂ ≤ ofObserver D →
       ofObserver (Observer.product O₁ O₂) ≤ ofObserver D) := by
@@ -105,10 +105,10 @@ theorem product_is_join (O₁ O₂ : Observer.{u, v, w} R) :
 
 /-- The common coarsening is the meet in the information order. -/
 theorem commonCoarsening_is_meet
-    (O₁ O₂ : Observer.{u, v, w} R) [Nonempty R.Code] :
+    (O₁ O₂ : Observer.{u, w, v} R) [Nonempty R.Code] :
     ofObserver (Observer.commonCoarsening O₁ O₂) ≤ ofObserver O₁ ∧
     ofObserver (Observer.commonCoarsening O₁ O₂) ≤ ofObserver O₂ ∧
-    (∀ D : Observer.{u, v, w} R,
+    (∀ D : Observer.{u, w, v} R,
       ofObserver D ≤ ofObserver O₁ →
       ofObserver D ≤ ofObserver O₂ →
       ofObserver D ≤ ofObserver (Observer.commonCoarsening O₁ O₂)) := by
@@ -127,7 +127,7 @@ theorem commonCoarsening_is_meet
 
 /-- Product observers respect equivalence of each component. -/
 theorem product_equivalent
-    {O₁ O₁' O₂ O₂' : Observer.{u, v, w} R}
+    {O₁ O₁' O₂ O₂' : Observer.{u, w, v} R}
     (h₁ : Observer.equivalent O₁ O₁')
     (h₂ : Observer.equivalent O₂ O₂') :
     Observer.equivalent
@@ -143,7 +143,7 @@ theorem product_equivalent
 
 /-- Common coarsening respects equivalence of each component. -/
 theorem commonCoarsening_equivalent
-    {O₁ O₁' O₂ O₂' : Observer.{u, v, w} R} [Nonempty R.Code]
+    {O₁ O₁' O₂ O₂' : Observer.{u, w, v} R} [Nonempty R.Code]
     (h₁ : Observer.equivalent O₁ O₁')
     (h₂ : Observer.equivalent O₂ O₂') :
     Observer.equivalent
@@ -255,13 +255,13 @@ noncomputable instance [Nonempty R.Code] : Lattice (Class R) :=
   }
 
 /-- The product class is the quotient-level supremum. -/
-@[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, v, w} R) :
+@[simp] theorem ofObserver_sup (O₁ O₂ : Observer.{u, w, v} R) :
     ofObserver O₁ ⊔ ofObserver O₂ =
       ofObserver (Observer.product O₁ O₂) := rfl
 
 /-- The common-coarsening class is the quotient-level infimum. -/
 @[simp] theorem ofObserver_inf
-    (O₁ O₂ : Observer.{u, v, w} R) [Nonempty R.Code] :
+    (O₁ O₂ : Observer.{u, w, v} R) [Nonempty R.Code] :
     ofObserver O₁ ⊓ ofObserver O₂ =
       ofObserver (Observer.commonCoarsening O₁ O₂) := rfl
 

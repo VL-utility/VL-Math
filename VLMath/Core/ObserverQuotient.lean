@@ -200,6 +200,8 @@ theorem commonCoarseningLifted_equivalent
       (commonCoarseningLifted O₁ O₂)
       (commonCoarseningLifted O₁' O₂') := by
   obtain ⟨forward, backward⟩ := commonCoarsening_equivalent h₁ h₂
+  rcases forward with ⟨forward⟩
+  rcases backward with ⟨backward⟩
   exact
     ⟨
       Observer.Refinement.compose

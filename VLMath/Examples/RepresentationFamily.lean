@@ -30,14 +30,14 @@ def boolPairRepresentationFamily :
 
 /-- The first projection is not faithful: changing the second bit is invisible. -/
 theorem boolPair_first_component_is_lossy :
-    ¬ (boolPairRepresentationFamily.at false).faithful := by
+    ¬ (boolPairRepresentationFamily.component false).faithful := by
   intro hFaithful
   have hEqual := hFaithful (false, false) (false, true) rfl
   cases hEqual
 
 /-- The second projection is not faithful: changing the first bit is invisible. -/
 theorem boolPair_second_component_is_lossy :
-    ¬ (boolPairRepresentationFamily.at true).faithful := by
+    ¬ (boolPairRepresentationFamily.component true).faithful := by
   intro hFaithful
   have hEqual := hFaithful (false, false) (true, false) rfl
   cases hEqual
@@ -61,8 +61,8 @@ code, as characterized by the indexed-family theorem.
 theorem boolPair_family_distinguishes_distinct_pairs :
     ∀ left right, left ≠ right →
       ∃ index,
-        (boolPairRepresentationFamily.at index).encode left ≠
-          (boolPairRepresentationFamily.at index).encode right :=
+        (boolPairRepresentationFamily.component index).encode left ≠
+          (boolPairRepresentationFamily.component index).encode right :=
   (RepresentationFamily.product_faithful_iff_pairwise_distinguished
     boolPairRepresentationFamily).1
     boolPair_family_product_is_faithful

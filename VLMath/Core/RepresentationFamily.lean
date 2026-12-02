@@ -85,16 +85,25 @@ theorem product_faithful_iff_pairwise_distinguished :
   rw [F.product_faithful_iff_jointly_faithful]
   constructor
   · intro hJoint x y hNe
-    by_contra hNoWitness
-    have hSame : F.indistinguishable x y := by
-      intro index
-      by_contra hDifferent
-      exact hNoWitness ⟨index, hDifferent⟩
-    exact hNe (hJoint x y hSame)
+    have hNotIndistinguishable : ¬ F.indistinguishable x y := by
+      intro hSame
+      exact hNe (hJoint x y hSame)
+    classical
+    by_cases hWitness :
+        ∃ index, (F.component index).encode x ≠ (F.component index).encode y
+    · exact hWitness
+    · have hSame : F.indistinguishable x y := by
+        intro index
+        by_cases hEqual : (F.component index).encode x =
+            (F.component index).encode y
+        · exact hEqual
+        · exact False.elim (hWitness ⟨index, hEqual⟩)
+      exact False.elim (hNotIndistinguishable hSame)
   · intro hSeparated x y hSame
-    by_contra hNe
-    obtain ⟨index, hDifferent⟩ := hSeparated x y hNe
-    exact hDifferent (hSame index)
+    by_cases hEqual : x = y
+    · exact hEqual
+    · obtain ⟨index, hDifferent⟩ := hSeparated x y hEqual
+      exact False.elim (hDifferent (hSame index))
 
 /--
 A single faithful component is sufficient to make the complete product

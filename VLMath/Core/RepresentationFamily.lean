@@ -14,7 +14,7 @@ is complete or faithful.
 -/
 structure RepresentationFamily
     (S : Structure.{u}) (Index : Type wIndex) where
-  at : Index → Representation.{u, v} S
+  component : Index → Representation.{u, v} S
 
 namespace RepresentationFamily
 
@@ -27,13 +27,13 @@ function. Its code universe accounts for both the component code universe
 and the index universe.
 -/
 def product : Representation.{u, max v wIndex} S where
-  Code := ∀ index, (F.at index).Code
-  encode := fun source index => (F.at index).encode source
+  Code := ∀ index, (F.component index).Code
+  encode := fun source index => (F.component index).encode source
 
 /-- Two source objects are indistinguishable to the whole family precisely
 when every component assigns them the same code. -/
 def indistinguishable (x y : S.Carrier) : Prop :=
-  ∀ index, (F.at index).encode x = (F.at index).encode y
+  ∀ index, (F.component index).encode x = (F.component index).encode y
 
 /--
 The family is jointly faithful when agreement under every component forces
@@ -81,7 +81,7 @@ every shard representation.
 theorem product_faithful_iff_pairwise_distinguished :
     F.product.faithful ↔
       ∀ x y, x ≠ y → ∃ index,
-        (F.at index).encode x ≠ (F.at index).encode y := by
+        (F.component index).encode x ≠ (F.component index).encode y := by
   rw [F.product_faithful_iff_jointly_faithful]
   constructor
   · intro hJoint x y hNe
@@ -103,7 +103,7 @@ can jointly preserve all distinctions.
 -/
 theorem product_faithful_of_component
     (index : Index)
-    (hComponent : (F.at index).faithful) :
+    (hComponent : (F.component index).faithful) :
     F.product.faithful := by
   intro x y hProduct
   apply hComponent
@@ -116,7 +116,7 @@ empty product code carries no component observations.
 -/
 theorem product_faithful_of_all_components
     [Nonempty Index]
-    (hComponents : ∀ index, (F.at index).faithful) :
+    (hComponents : ∀ index, (F.component index).faithful) :
     F.product.faithful := by
   classical
   let index : Index := Classical.choice (inferInstance : Nonempty Index)

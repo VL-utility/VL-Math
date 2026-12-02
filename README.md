@@ -181,6 +181,7 @@ VL-Math/
 │   │   ├── Structure.lean
 │   │   ├── Representation.lean
 │   │   ├── RepresentationTransformation.lean
+│   │   ├── RepresentationFamily.lean
 │   │   ├── Observer.lean
 │   │   ├── Prediction.lean
 │   │   ├── Action.lean
@@ -197,6 +198,7 @@ VL-Math/
 │       ├── Refinement.lean
 │       ├── ObserverProduct.lean
 │       ├── ObserverFamily.lean
+│       ├── RepresentationFamily.lean
 │       ├── ObserverCoarsening.lean
 │       └── ObserverQuotient.lean
 ├── docs/
@@ -207,6 +209,7 @@ VL-Math/
 │   ├── OBSERVER_PRODUCTS.md
 │   ├── OBSERVER_ALGEBRA.md
 │   ├── OBSERVER_FAMILIES.md
+│   ├── REPRESENTATION_FAMILIES.md
 │   ├── OBSERVER_COARSENINGS.md
 │   ├── OBSERVER_QUOTIENT.md
 │   └── DECISIONS/
@@ -219,7 +222,8 @@ VL-Math/
 │       ├── 0007-indexed-observer-families.md
 │       ├── 0009-common-observer-coarsenings.md
 │       ├── 0010-observer-poset-quotient.md
-│       └── 0011-observer-lattice-operators.md
+│       ├── 0011-observer-lattice-operators.md
+│       └── 0012-indexed-representation-families.md
 └── .github/
     └── workflows/
         └── lean.yml
@@ -326,7 +330,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.**
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The current research branch adds an indexed family of partial representations and the joint-faithfulness/product-faithfulness equivalence; that addition remains pending the pinned Lean build and review.
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
@@ -334,6 +338,8 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - faithfulness exactly characterizes unrestricted predicate expressibility over representation codes;
 - equal representation codes induce equal observer views;
 - compatible injective code transformations preserve faithfulness;
+- an indexed product of partial representations is faithful exactly when the family jointly distinguishes every pair of source objects;
+- complementary lossy representations can jointly be faithful even when no individual component is;
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
 - observer refinement preserves prediction and safe-policy existence;
@@ -341,7 +347,7 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - the quotient by generated observer kernels provides greatest common coarsenings;
 - mutual refinement classes form a partial order and, for nonempty representation codes, a Mathlib lattice with products as joins and common coarsenings as meets.
 
-The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
+The new indexed representation-family result is documented in [REPRESENTATION_FAMILIES.md](docs/REPRESENTATION_FAMILIES.md), with its design recorded in Decision 0012. It explicitly distinguishes complete index coverage from mathematical faithfulness and treats hash digests as identifiers rather than collision-free encodings. The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
 
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

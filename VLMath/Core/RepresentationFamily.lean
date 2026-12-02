@@ -119,9 +119,8 @@ theorem product_faithful_of_all_components
     (hComponents : ∀ index, (F.at index).faithful) :
     F.product.faithful := by
   classical
-  exact F.product_faithful_of_component
-    (Classical.choice (inferInstance : Nonempty Index))
-    (hComponents (Classical.choice (inferInstance : Nonempty Index)))
+  let index : Index := Classical.choice (inferInstance : Nonempty Index)
+  exact F.product_faithful_of_component index (hComponents index)
 
 end RepresentationFamily
 end VLMath

@@ -24,7 +24,7 @@ coordinate that each preserves.
 -/
 def boolPairRepresentationFamily :
     RepresentationFamily boolPairStructure Bool where
-  at
+  component := fun
     | false => boolPairFirstRepresentation
     | true => boolPairSecondRepresentation
 

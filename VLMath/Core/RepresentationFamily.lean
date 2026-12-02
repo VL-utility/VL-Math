@@ -1,0 +1,127 @@
+import VLMath.Core.Representation
+
+universe u v wIndex
+
+namespace VLMath
+
+/--
+An indexed family of representations of one source structure.
+
+Every component observes the same source carrier, but may use a different
+code type and retain a different set of distinctions. This models a
+multi-part representation without assuming that any individual component
+is complete or faithful.
+-/
+structure RepresentationFamily
+    (S : Structure.{u}) (Index : Type wIndex) where
+  at : Index → Representation.{u, v} S
+
+namespace RepresentationFamily
+
+variable {S : Structure.{u}} {Index : Type wIndex}
+variable (F : RepresentationFamily.{u, v, wIndex} S Index)
+
+/--
+The joint representation bundles every component code into one dependent
+function. Its code universe accounts for both the component code universe
+and the index universe.
+-/
+def product : Representation.{u, max v wIndex} S where
+  Code := ∀ index, (F.at index).Code
+  encode := fun source index => (F.at index).encode source
+
+/-- Two source objects are indistinguishable to the whole family precisely
+when every component assigns them the same code. -/
+def indistinguishable (x y : S.Carrier) : Prop :=
+  ∀ index, (F.at index).encode x = (F.at index).encode y
+
+/--
+The family is jointly faithful when agreement under every component forces
+equality of the represented source objects.
+-/
+def jointlyFaithful : Prop :=
+  ∀ x y, F.indistinguishable x y → x = y
+
+/--
+Two product codes are equal exactly when all of their component codes are
+equal. This is the coordinate-level identity law for model-set codes.
+-/
+theorem product_encode_eq_iff_componentwise
+    (x y : S.Carrier) :
+    (F.product.encode x = F.product.encode y) ↔
+      F.indistinguishable x y := by
+  constructor
+  · intro hProduct index
+    exact congrFun hProduct index
+  · intro hComponents
+    funext index
+    exact hComponents index
+
+/--
+The product representation is faithful exactly when the family is jointly
+faithful. No individual component needs to be faithful.
+-/
+theorem product_faithful_iff_jointly_faithful :
+    F.product.faithful ↔ F.jointlyFaithful := by
+  constructor
+  · intro hFaithful x y hComponents
+    apply hFaithful
+    exact (F.product_encode_eq_iff_componentwise x y).2 hComponents
+  · intro hJoint x y hProduct
+    apply hJoint
+    exact (F.product_encode_eq_iff_componentwise x y).1 hProduct
+
+/--
+The product is faithful exactly when every distinct pair of source objects
+is separated by at least one component.
+
+This is the useful shard-set criterion: no two distinct models may agree in
+every shard representation.
+-/
+theorem product_faithful_iff_pairwise_distinguished :
+    F.product.faithful ↔
+      ∀ x y, x ≠ y → ∃ index,
+        (F.at index).encode x ≠ (F.at index).encode y := by
+  rw [F.product_faithful_iff_jointly_faithful]
+  constructor
+  · intro hJoint x y hNe
+    by_contra hNoWitness
+    have hSame : F.indistinguishable x y := by
+      intro index
+      by_contra hDifferent
+      exact hNoWitness ⟨index, hDifferent⟩
+    exact hNe (hJoint x y hSame)
+  · intro hSeparated x y hSame
+    by_contra hNe
+    obtain ⟨index, hDifferent⟩ := hSeparated x y hNe
+    exact hDifferent (hSame index)
+
+/--
+A single faithful component is sufficient to make the complete product
+faithful. This is sufficient, not necessary: complementary lossy components
+can jointly preserve all distinctions.
+-/
+theorem product_faithful_of_component
+    (index : Index)
+    (hComponent : (F.at index).faithful) :
+    F.product.faithful := by
+  intro x y hProduct
+  apply hComponent
+  exact congrFun hProduct index
+
+/--
+If every component is faithful and the index type is inhabited, then the
+product is faithful. The nonempty-index assumption is necessary because an
+empty product code carries no component observations.
+-/
+theorem product_faithful_of_all_components
+    [Nonempty Index]
+    (hComponents : ∀ index, (F.at index).faithful) :
+    F.product.faithful := by
+  classical
+  exact F.product_faithful_of_component
+    (Classical.choice (inferInstance : Nonempty Index))
+    (hComponents (Classical.choice (inferInstance : Nonempty Index)))
+
+end RepresentationFamily
+end VLMath

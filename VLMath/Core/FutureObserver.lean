@@ -56,7 +56,7 @@ theorem futureIndistinguishable_iff
     (F.futureFamily step).indistinguishable x y ↔
       ∀ time index,
         (F.component index).encode (sourceIterate step time x) =
-          (F.component index).encode (sourceIterate step y) := by
+          (F.component index).encode (sourceIterate step time y) := by
   constructor
   · intro h time index
     exact h (time, index)

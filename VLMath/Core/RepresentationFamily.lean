@@ -205,9 +205,19 @@ def factorThrough
     (map : S.Carrier → Target)
     (preserves : ∀ x y, F.indistinguishable x y → map x = map y) :
     F.sourceQuotient → Target :=
-  Quotient.lift map (by
-    intro x y h
-    exact preserves x y h)
+  fun quotientCode =>
+    quotientCode.liftOn map (by
+      intro x y h
+      exact preserves x y h)
+
+/-- The canonical quotient factorization computes to the original map on representatives. -/
+theorem factorThrough_mk
+    {Target : Type w}
+    (map : S.Carrier → Target)
+    (preserves : ∀ x y, F.indistinguishable x y → map x = map y)
+    (source : S.Carrier) :
+    F.factorThrough map preserves (Quotient.mk F.setoid source) = map source := by
+  rfl
 
 /--
 The quotient factorization is unique: every map out of the quotient whose
@@ -225,7 +235,7 @@ theorem factorThrough_unique
   funext quotientCode
   induction quotientCode using Quotient.inductionOn with
   | _ source =>
-    simp only [factorThrough, Quotient.lift_mk]
+    rw [F.factorThrough_mk map preserves source]
     exact candidate_preserves source
 
 /-- Quotient equality is exactly joint indistinguishability. -/

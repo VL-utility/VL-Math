@@ -144,7 +144,41 @@ Navigable-Compute. The original single-step construction is retained for
 systems represented by one deterministic tick.
 
 
-## 4. The quotient remains observationally complete
+## 4. Future completion is an information closure
+
+Write (K_F) for the present indistinguishability kernel of a family and
+(C_A(K_F)) for the action-future kernel. The information order is oriented
+oppositely to relation inclusion: a smaller kernel retains more distinctions
+and therefore represents a more informative observer.
+
+The implementation now proves the three closure-operator laws at the
+kernel-relation level:
+
+1. **Extensive in information:** (C_A(K_F)\subseteq K_F). The completed
+   observer retains every distinction already present.
+2. **Monotone:** (K_F\subseteq K_G) implies
+   (C_A(K_F)\subseteq C_A(K_G)). The theorem is
+   `actionFuture_monotone`.
+3. **Idempotent:** (C_A(C_A(K_F))=C_A(K_F)). The theorem is
+   `actionFuture_idempotent`; its key lemma is
+   `actionWordIterate_append`, which identifies sequential execution of two
+   words with execution of their concatenation.
+
+The maximal-stable-subrelation result supplies the fourth operational
+characterization: (C_A(K_F)) is the greatest relation contained in (K_F)
+that is preserved by every action. Equivalently, it is the **least
+information refinement of the present observer that makes every declared
+action descend to the quotient**.
+
+This makes dynamically admissible observers the fixed points of a natural
+closure operation. The present Lean proofs establish the laws for
+indistinguishability relations induced by representation families. Packaging
+this operation directly as an endomorphism of the existing quotient
+`Observer.Class` lattice is a follow-on integration task; it should preserve
+the current requirement that observers are compared over one fixed
+representation.
+
+## 5. The quotient remains observationally complete
 
 For every time (n) and original observer index (i), the definition
 `futureObservation` factors that future observation through the future
@@ -158,7 +192,7 @@ The quotient is therefore not merely a stable state abstraction. It is an
 exact state space from which the entire declared finite-time observation
 trajectory can be recovered.
 
-## 5. Connections across VL-Utility
+## 6. Connections across VL-Utility
 
 This result joins several existing mathematical developments:
 
@@ -191,7 +225,7 @@ This result joins several existing mathematical developments:
    particular runtime, KV-cache, network path, or model implementation has
    already met it.
 
-## 6. What this result does not claim
+## 7. What this result does not claim
 
 - It does not infer (T) from finitely many observations.
 - It does not prove that an observed recurrence is the external system's
@@ -206,7 +240,7 @@ A finite implementation must declare its horizon, feature budget, and
 evidence scope. If a required distinction lies beyond that horizon, the
 result is a finite-horizon approximation, not this all-future quotient.
 
-## 7. Next formal questions
+## 8. Next formal questions
 
 - Prove finite-horizon quotient refinement and its stabilization bound for
   finite source carriers.

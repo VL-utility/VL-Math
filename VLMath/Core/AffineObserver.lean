@@ -265,7 +265,7 @@ theorem word_observation_sub
   | nil =>
       change G.observe index x - G.observe index y =
         G.observe index (x - y)
-      exact (G.observe index).map_sub x y
+      exact ((G.observe index).map_sub x y).symm
   | cons action rest ih =>
       change
         G.observe index (G.wordState rest (G.sourceStep action x)) -

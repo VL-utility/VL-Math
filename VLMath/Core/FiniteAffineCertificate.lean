@@ -7,11 +7,11 @@ namespace FiniteAffineCertificate
 
 variable {K : Type uScalar} [Field K] [Fintype K] [DecidableEq K]
 
-/-- A certificate over any declared finite field, not only characteristic two. -/
+/- A certificate over any declared finite field, not only characteristic two. -/
 variable {n : Nat} {Action : Type uAction} {Observer : Type uObserver}
 variable [Fintype Action] [Fintype Observer]
 
-/--
+/-
 A field-generic companion to the binary packet. Coefficients in the basis
 witnesses are genuine field scalars, so the same checker covers GF(p) without
 encoding every linear combination as an XOR set.

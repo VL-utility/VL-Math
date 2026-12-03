@@ -67,12 +67,7 @@ theorem coordinateMatrix_mulVec
     (code : G.FeatureCode) :
     G.coordinateMatrix B action *ᵥ G.coordinateEquiv B code =
       G.coordinateLinear B action (G.coordinateEquiv B code) := by
-  simp [coordinateMatrix, Pi.basisFun_repr] using
-    (LinearMap.toMatrix_mulVec_repr
-      (v₁ := Pi.basisFun K ι)
-      (v₂ := Pi.basisFun K ι)
-      (f := G.coordinateLinear B action)
-      (x := G.coordinateEquiv B code))
+  simp [coordinateMatrix]
 
 /-- The coordinate map commutes with the quotient's linear action. -/
 theorem coordinateEquiv_quotientLinear

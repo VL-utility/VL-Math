@@ -16,7 +16,9 @@ def threePointIdentity : Representation threePointDomain where
   encode := id
 
 local instance : Nonempty threePointIdentity.Code := ⟨(0 : Fin 3)⟩
-local instance : Fintype threePointIdentity.Code := inferInstance
+local instance : Fintype threePointIdentity.Code := by
+  change Fintype (Fin 3)
+  exact inferInstance
 
 /--
 A merges 0 and 1 while separating 2. Its kernel is the edge 0—1.

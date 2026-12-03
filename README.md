@@ -343,6 +343,8 @@ The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions build
 
 **Research programme — dynamic local-to-global observation.** VLD and VL-Buildout already contain exact cellular-sheaf/cohomology implementations, while the new future quotient supplies the temporal counterpart. [Dynamic local-to-globality](docs/DYNAMIC_LOCAL_GLOBALITY.md) proposes the chain-map condition under which observer compatibility complexes evolve, their (H^1) obstruction classes acquire dynamics, and the all-future quotient can be formed on the globally consistent state space. This is an agenda, not yet a Lean-verified theorem.
 
+The broader [VL-Utility mathematical landscape](docs/ECOSYSTEM_MATHEMATICS_MAP.md) maps the mathematics and implementations across all 14 repositories, distinguishes abstract theorem targets from finite algorithmic realizations and evidence-bearing runtimes, and records the next formalization priorities.
+
 The core distinguishes source carriers, encodings, observer views, and task semantics. Its theorem families now establish:
 - faithfulness exactly characterizes unrestricted predicate expressibility over representation codes;
 - equal representation codes induce equal observer views;

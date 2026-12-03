@@ -69,7 +69,7 @@ theorem movingFrame_quotientStep_bijective (phase : Bool) :
     swapFrameCoordinates_surjective
 
 /-- Package the moving-frame quotient transition as an equivalence. -/
-def movingFrameQuotientEquiv (phase : Bool) :
+noncomputable def movingFrameQuotientEquiv (phase : Bool) :
     (phaseFamily phase).sourceQuotient ≃
       (phaseFamily (!phase)).sourceQuotient :=
   movingFrameEvolution.quotientEquivOfKernelEquivalentAlongStep

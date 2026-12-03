@@ -22,13 +22,13 @@ def sourceIterate (step : S.Carrier → S.Carrier) :
 @[simp]
 theorem sourceIterate_zero
     (step : S.Carrier → S.Carrier) (source : S.Carrier) :
-    F.sourceIterate step 0 source = source := rfl
+    sourceIterate step 0 source = source := rfl
 
 @[simp]
 theorem sourceIterate_succ
     (step : S.Carrier → S.Carrier) (n : Nat) (source : S.Carrier) :
-    F.sourceIterate step (n + 1) source =
-      F.sourceIterate step n (step source) := rfl
+    sourceIterate step (n + 1) source =
+      sourceIterate step n (step source) := rfl
 
 /--
 The future-closed representation family observes every original component at
@@ -44,7 +44,7 @@ def futureFamily (step : S.Carrier → S.Carrier) :
     { Code := (F.component timeAndIndex.2).Code
       encode := fun source =>
         (F.component timeAndIndex.2).encode
-          (F.sourceIterate step timeAndIndex.1 source) }
+          (sourceIterate step timeAndIndex.1 source) }
 
 /--
 Two states are future-indistinguishable exactly when every original observer
@@ -55,8 +55,8 @@ theorem futureIndistinguishable_iff
     (x y : S.Carrier) :
     (F.futureFamily step).indistinguishable x y ↔
       ∀ time index,
-        (F.component index).encode (F.sourceIterate step time x) =
-          (F.component index).encode (F.sourceIterate step y) := by
+        (F.component index).encode (sourceIterate step time x) =
+          (F.component index).encode (sourceIterate step y) := by
   constructor
   · intro h time index
     exact h (time, index)
@@ -113,8 +113,8 @@ theorem stable_relation_subrelation_future
   apply (F.futureIndistinguishable_iff step x y).2
   have orbitStable :
       ∀ n, ∀ a b, relation a b →
-        relation (F.sourceIterate step n a)
-          (F.sourceIterate step n b) := by
+        relation (sourceIterate step n a)
+          (sourceIterate step n b) := by
     intro n
     induction n with
     | zero =>
@@ -126,8 +126,8 @@ theorem stable_relation_subrelation_future
         exact stable a b hab
   intro time index
   exact present
-    (F.sourceIterate step time x)
-    (F.sourceIterate step time y)
+    (sourceIterate step time x)
+    (sourceIterate step time y)
     (orbitStable time x y hxy) index
 
 /--
@@ -164,7 +164,7 @@ def futureObservation
       (F.component index).Code :=
   (F.futureFamily step).factorThrough
     (fun source =>
-      (F.component index).encode (F.sourceIterate step time source))
+      (F.component index).encode (sourceIterate step time source))
     (by
       intro x y h
       exact (F.futureIndistinguishable_iff step x y).1 h time index)
@@ -175,7 +175,7 @@ theorem futureObservation_mk
     (time : Nat) (index : Index) (source : S.Carrier) :
     F.futureObservation step time index
         (Quotient.mk (F.futureFamily step).setoid source) =
-      (F.component index).encode (F.sourceIterate step time source) := rfl
+      (F.component index).encode (sourceIterate step time source) := rfl
 
 end RepresentationFamily
 end VLMath

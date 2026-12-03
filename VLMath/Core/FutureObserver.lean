@@ -207,10 +207,10 @@ the prefix word acts first, then the suffix word.
 -/
 theorem actionWordIterate_append {Label : Type wAction}
     (step : Label → S.Carrier → S.Carrier)
-    (prefix suffix : List Label) (source : S.Carrier) :
-    actionWordIterate step (prefix ++ suffix) source =
-      actionWordIterate step suffix (actionWordIterate step prefix source) := by
-  induction prefix generalizing source with
+    (prefixWord suffixWord : List Label) (source : S.Carrier) :
+    actionWordIterate step (prefixWord ++ suffixWord) source =
+      actionWordIterate step suffix (actionWordIterate step prefixWord source) := by
+  induction prefixWord generalizing source with
   | nil => rfl
   | cons label rest ih =>
       simp [actionWordIterate, ih]

@@ -6,6 +6,8 @@ universe uK uV uLabel uObserver uIndex
 namespace VLMath
 namespace AffineObserverSystem
 
+open Matrix
+
 variable {K : Type uK} {V : Type uV}
 variable {Label : Type uLabel} {Observer : Type uObserver}
 variable [Field K] [AddCommGroup V] [Module K V]
@@ -23,7 +25,7 @@ noncomputable def coordinateEquiv
   B.dualBasis.equivFun
 
 /-- Coordinates of a source state in the chosen future-observable basis. -/
-def sourceCoordinates
+noncomputable def sourceCoordinates
     (B : Module.Basis ι K G.futureRowSpace) (state : V) : ι → K :=
   G.coordinateEquiv B (G.project state)
 
@@ -45,7 +47,7 @@ noncomputable def coordinateLinear
       (G.coordinateEquiv B).symm.toLinearMap)
 
 /-- The affine offset in compiled coordinates. -/
-def coordinateBias
+noncomputable def coordinateBias
     (system : AffineObserverSystem K V Label Observer)
     (B : Module.Basis ι K system.futureRowSpace) (action : Label) : ι → K :=
   fun i => (B i).1 (system.bias action)

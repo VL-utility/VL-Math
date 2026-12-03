@@ -75,6 +75,15 @@ theorem covectorPullback_apply
       row (G.linearPart action state) := by
   exact LinearMap.dualMap_apply (G.linearPart action) row state
 
+/-- Pullback of a future observer is the observer associated with a prefixed word. -/
+theorem covectorPullback_wordPullback
+    (action : Label) (word : List Label) (index : Observer) :
+    G.covectorPullback action (G.wordPullback word (G.observe index)) =
+      G.wordPullback (action :: word) (G.observe index) := by
+  change (G.linearPart action).dualMap _ = _
+  rw [LinearMap.dualMap_apply']
+  rfl
+
 /--
 Pull an observer covector through a finite action word. For a word
 a :: rest, the source executes a first, so the resulting covector is the
@@ -114,8 +123,8 @@ theorem covectorPullback_mem_futureRowSpace
   | mem row hmem =>
       rcases hmem with ⟨⟨word, index⟩, hrowEq⟩
       subst row
-      simpa [covectorPullback, wordPullback] using
-        (G.futureRow_mem (action :: word) index)
+      rw [G.covectorPullback_wordPullback]
+      exact G.futureRow_mem (action :: word) index
   | zero =>
       exact G.futureRowSpace.zero_mem
   | add row₁ row₂ _ _ h₁ h₂ =>
@@ -144,8 +153,8 @@ theorem futureRowSpace_le
   | nil =>
       simpa [wordPullback] using containsObserver index
   | cons action rest ih =>
-      simpa [wordPullback, covectorPullback] using
-        pullbackClosed action _ ih
+      rw [← G.covectorPullback_wordPullback]
+      exact pullbackClosed action _ ih
 
 /--
 The pullback action restricted to the future-observable row space. Its
@@ -250,12 +259,15 @@ theorem word_observation_sub
         G.wordPullback word (G.observe index) (x - y) := by
   induction word generalizing x y with
   | nil =>
-      simp [wordState, wordPullback]
-  | cons action rest ih =>
-      simp only [wordState, RepresentationFamily.actionWordIterate_cons,
-        wordPullback]
-      rw [ih, G.sourceStep_sub]
       rfl
+  | cons action rest ih =>
+      change
+        G.observe index (G.wordState rest (G.sourceStep action x)) -
+          G.observe index (G.wordState rest (G.sourceStep action y)) =
+        G.wordPullback rest (G.observe index)
+          (G.linearPart action (x - y))
+      rw [ih (G.sourceStep action x) (G.sourceStep action y)]
+      rw [G.sourceStep_sub]
 
 /-- The affine family future kernel is exactly future-output agreement. -/
 theorem futureIndistinguishable_iff
@@ -266,9 +278,11 @@ theorem futureIndistinguishable_iff
           G.observe index (G.wordState word y) := by
   constructor
   · intro h word index
-    exact h (word, index)
+    simpa [futureIndistinguishable, futureFamily, representationFamily,
+      wordState] using h (word, index)
   · intro h pair
-    exact h pair.1 pair.2
+    simpa [futureIndistinguishable, futureFamily, representationFamily,
+      wordState] using h pair.1 pair.2
 
 /--
 The feature projection is exactly the all-finite-future observation
@@ -287,16 +301,21 @@ theorem project_eq_iff_futureIndistinguishable
     have hEval :
         G.project x ⟨row, hrow⟩ = G.project y ⟨row, hrow⟩ :=
       congrArg (fun code : G.FeatureCode => code ⟨row, hrow⟩) h
+    have hEval' : row x = row y := by
+      simpa [project] using hEval
     have hRow : row (x - y) = 0 := by
-      rw [map_sub]
-      simp [project, hEval]
+      calc
+        row (x - y) = row x - row y := map_sub row x y
+        _ = 0 := sub_eq_zero.mpr hEval'
     have hDifference := G.word_observation_sub word index x y
     rw [hRow] at hDifference
     exact sub_eq_zero.mp hDifference
   · intro h
     apply LinearMap.ext
-    intro row
-    induction row.2 using Submodule.span_induction with
+    intro code
+    rcases code with ⟨row, hrow⟩
+    change row x = row y
+    induction hrow using Submodule.span_induction with
     | mem covector hmem =>
         rcases hmem with ⟨⟨word, index⟩, hrowEq⟩
         subst covector

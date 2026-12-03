@@ -147,4 +147,28 @@ theorem boolPair_quotient_predictor_correct (source : Bool × Bool) :
       rfl)
     source
 
+
+/-- The action is valid exactly when it equals the source's first coordinate. -/
+def boolPairFirstCoordinateActionTask : ActionTask boolPairStructure where
+  Action := Bool
+  valid := fun source action => action = source.1
+
+/--
+A safe policy can be selected from the joint representation observer exactly
+because all states in a family-kernel class agree on the first coordinate.
+-/
+theorem boolPair_first_coordinate_action_is_safe :
+    Observer.hasSafePolicy
+      boolPairRepresentationFamily.observerProduct
+      boolPairFirstCoordinateActionTask := by
+  apply (boolPairRepresentationFamily.hasSafePolicy_iff_fiberActionSufficient
+    boolPairFirstCoordinateActionTask).2
+  intro source
+  refine ⟨source.1, ?_⟩
+  intro other hKernel
+  have hEqual :=
+    (boolPair_family_kernel_iff_source_equality other source).1 hKernel
+  cases hEqual
+  rfl
+
 end VLMath.Examples

@@ -76,7 +76,7 @@ This is a mathematical abstraction closely related to established Moore-machine 
 
 ## 5. Priority order for the next formal developments
 
-1. Affine observable quotient: formalize pullback closure over a finite field and prove equivalence to the abstract future kernel for affine transitions and linear sensors.
+1. Affine coordinate compiler: choose a finite basis of the now-formalized affine future-observable subspace and construct explicit coordinate matrices B, M_a, c_a and decoder D. Then add canonical finite-field row reduction and independently replayable closure certificates.
 2. Dynamic local-to-globality: formalize two-term cochain complexes and chain maps; prove induced maps on global sections and the H1 obstruction quotient.
 3. Finite-horizon convergence: formalize partition refinement, strict refinement bounds, and exact Moore stabilization for finite state carriers.
 4. Weighted realization bridge: prove what can and cannot be recovered from Hankel rank compared with deterministic future classes.

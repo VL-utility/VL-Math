@@ -529,7 +529,22 @@ theorem packetBasis_linearIndependent
                 packet.rightInverse k i := by
           congr 1
           funext k
-          simp [Finset.sum_mul, mul_assoc, mul_left_comm, mul_comm]
+          calc
+            (∑ j : Fin packet.rank,
+                coefficients j * (packet.basisRows j k * packet.rightInverse k i)) =
+              (∑ j : Fin packet.rank,
+                coefficients j * packet.basisRows j k) * packet.rightInverse k i := by
+              calc
+                _ = ∑ j : Fin packet.rank,
+                      (coefficients j * packet.basisRows j k) * packet.rightInverse k i := by
+                  apply Finset.sum_congr rfl
+                  intro j hj
+                  simp [mul_assoc]
+                _ = _ := by
+                  rw [← Finset.sum_mul]
+            _ = packet.rightInverse k i *
+                  (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) := by
+              rw [mul_comm]
     _ = 0 := by
       simp [hcoordinate]
 

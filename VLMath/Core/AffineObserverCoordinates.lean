@@ -1,5 +1,5 @@
 import VLMath.Core.AffineObserver
-import Mathlib.LinearAlgebra.Matrix.Module.Basis
+import Mathlib.LinearAlgebra.Matrix.Basis
 
 universe uK uV uLabel uObserver uIndex
 
@@ -20,7 +20,7 @@ observer-native feature code into ordinary finite coordinates.
 noncomputable def coordinateEquiv
     (B : Module.Basis ι K G.futureRowSpace) :
     G.FeatureCode ≃ₗ[K] (ι → K) :=
-  B.dualModule.Basis.equivFun
+  B.dualBasis.equivFun
 
 /-- Coordinates of a source state in the chosen future-observable basis. -/
 def sourceCoordinates
@@ -31,7 +31,7 @@ def sourceCoordinates
 theorem sourceCoordinates_apply
     (B : Module.Basis ι K G.futureRowSpace) (state : V) (i : ι) :
     G.sourceCoordinates B state i = (B i).1 state := by
-  simp [sourceCoordinates, coordinateEquiv, Module.Basis.dualModule.Basis_equivFun]
+  simp [sourceCoordinates, coordinateEquiv, Module.Basis.dualBasis_equivFun]
 
 /--
 The linear transition written in the selected coordinates. This is the
@@ -87,7 +87,7 @@ theorem coordinateEquiv_quotientBias
       G.coordinateBias B action := by
   ext i
   simp [coordinateEquiv, coordinateBias, quotientBias,
-    Module.Basis.dualModule.Basis_equivFun]
+    Module.Basis.dualBasis_equivFun]
 
 /--
 Executable coordinate law: after choosing a finite basis of the future row

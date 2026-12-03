@@ -300,7 +300,7 @@ theorem futureRowSpace_finiteDimensional
     [FiniteDimensional K V] :
     FiniteDimensional K G.futureRowSpace := by
   letI : FiniteDimensional K (V →ₗ[K] K) :=
-    G.dual_finiteDimensional V
+    dual_finiteDimensional (K := K) V
   infer_instance
 
 /-- The observer-native feature code is finite-dimensional whenever V is. -/
@@ -309,7 +309,7 @@ theorem featureCode_finiteDimensional
     FiniteDimensional K G.FeatureCode := by
   letI : FiniteDimensional K G.futureRowSpace :=
     G.futureRowSpace_finiteDimensional
-  exact G.dual_finiteDimensional G.futureRowSpace
+  exact dual_finiteDimensional (K := K) G.futureRowSpace
 
 end AffineObserverSystem
 end VLMath

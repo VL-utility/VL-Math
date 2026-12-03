@@ -147,6 +147,37 @@ theorem quotientPredicate_mk
       predicate time source := by
   rfl
 
+ /--
+A source predicate factors through the time-t information quotient if and only
+if it is constant on every representation-family kernel class at that time.
+-/
+theorem predicate_factors_iff_compatible
+    (time : Time)
+    (predicate : Time → S.Carrier → Prop) :
+    (∃ quotientPredicate :
+        (E.family time).sourceQuotient → Prop,
+      ∀ source,
+        (quotientPredicate (Quotient.mk (E.family time).setoid source) ↔
+          predicate time source)) ↔
+      E.predicateCompatible time predicate := by
+  constructor
+  · rintro ⟨quotientPredicate, hFactors⟩ x y hKernel
+    have hClasses :
+        Quotient.mk (E.family time).setoid x =
+          Quotient.mk (E.family time).setoid y :=
+      Quotient.sound hKernel
+    calc
+      predicate time x ↔
+          quotientPredicate (Quotient.mk (E.family time).setoid x) :=
+        (hFactors x).symm
+      _ ↔ quotientPredicate (Quotient.mk (E.family time).setoid y) := by
+        rw [hClasses]
+      _ ↔ predicate time y := hFactors y
+  · intro compatible
+    refine ⟨E.quotientPredicate time predicate compatible, ?_⟩
+    intro source
+    rw [E.quotientPredicate_mk time predicate compatible source]
+
 /--
 A source-level predicate invariant under one step induces an invariant
 predicate across the corresponding quotient transition, provided it is

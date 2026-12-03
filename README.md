@@ -339,6 +339,8 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
+**Research contribution — future-observer completion (draft PR #19).** The new module `VLMath.Core.FutureObserver` defines a representation family that observes every original component at every finite future iterate of a declared deterministic transition. It proves that this future kernel is transition-compatible, refines the present kernel, and contains every transition-stable relation already contained in the present kernel. The future quotient therefore carries a unique induced transition and exposes every declared future observation through quotient factor maps. This connects the generic VL-Math quotient theory to VLD's multi-observer recurrence acquisition, Navigable-Compute NCR-006's exact future quotient, and VL-Buildout's horizon/contextual quotients. The module and its documentation are on a draft branch pending the pinned Lean CI build and review; see [Future-observer dynamics](docs/FUTURE_OBSERVER_DYNAMICS.md). The theorem is conditional on the declared transition and observer family; it is not a law-inference result.
+
 The core distinguishes source carriers, encodings, observer views, and task semantics. Its theorem families now establish:
 - faithfulness exactly characterizes unrestricted predicate expressibility over representation codes;
 - equal representation codes induce equal observer views;

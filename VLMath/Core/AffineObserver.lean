@@ -1,0 +1,315 @@
+import VLMath.Core.FutureObserver
+import Mathlib.LinearAlgebra.Dual.Defs
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Span.Basic
+
+universe u v wLabel wObserver
+
+namespace VLMath
+
+/--
+A finite-action affine system over a field. Each action has a linear part
+and a translation, while each observer is a linear functional on the source
+state space.
+-/
+structure AffineObserverSystem
+    (K V Label Observer : Type*)
+    [Field K] [AddCommGroup V] [Module K V] where
+  linearPart : Label → V →ₗ[K] V
+  bias : Label → V
+  observe : Observer → V →ₗ[K] K
+
+namespace AffineObserverSystem
+
+variable {K V Label Observer : Type*}
+variable [Field K] [AddCommGroup V] [Module K V]
+variable (G : AffineObserverSystem K V Label Observer)
+
+/-- The source carrier, viewed as a VL-Math structure. -/
+def sourceStructure : Structure where
+  Carrier := V
+
+/-- Apply one declared affine source action. -/
+def sourceStep (action : Label) (state : V) : V :=
+  G.linearPart action state + G.bias action
+
+/-- Execute a finite action word from left to right. -/
+def wordState (word : List Label) (state : V) : V :=
+  RepresentationFamily.actionWordIterate
+    (fun action state => G.sourceStep action state) word state
+
+/-- The original linear observers as a representation family. -/
+def representationFamily :
+    RepresentationFamily G.sourceStructure Observer where
+  component index :=
+    { Code := K
+      encode := G.observe index }
+
+/-- The all-finite-future observer family for the declared affine actions. -/
+def futureFamily :
+    RepresentationFamily G.sourceStructure (List Label × Observer) :=
+  G.representationFamily.actionFutureFamily
+    (fun action state => G.sourceStep action state)
+
+/-- Equality under every future action word and every original observer. -/
+def futureIndistinguishable (x y : V) : Prop :=
+  (G.futureFamily).indistinguishable x y
+
+/-- The dual pullback of a covector by one linear action. -/
+def covectorPullback (action : Label) :
+    (V →ₗ[K] K) →ₗ[K] (V →ₗ[K] K) :=
+  (G.linearPart action).dualMap
+
+@[simp]
+theorem covectorPullback_apply
+    (action : Label) (row : V →ₗ[K] K) (state : V) :
+    G.covectorPullback action row state =
+      row (G.linearPart action state) := by
+  exact LinearMap.dualMap_apply (G.linearPart action) row state
+
+/--
+Pull an observer covector through a finite action word. For a word
+a :: rest, the source executes a first, so the resulting covector is the
+pullback of the rest-word covector through the linear part of a.
+-/
+def wordPullback :
+    List Label → (V →ₗ[K] K) → (V →ₗ[K] K)
+  | [], row => row
+  | action :: rest, row =>
+      (G.wordPullback rest row).comp (G.linearPart action)
+
+/-- The set of all observer rows pulled back through finite action words. -/
+def futureRowSet : Set (V →ₗ[K] K) :=
+  Set.range fun pair : List Label × Observer =>
+    G.wordPullback pair.1 (G.observe pair.2)
+
+/--
+The least dual subspace containing the declared observers and closed under
+all finite action pullbacks. This is the affine analogue of the dual
+Krylov/observable row-space closure in NCR-006.
+-/
+def futureRowSpace : Submodule K (V →ₗ[K] K) :=
+  Submodule.span K G.futureRowSet
+
+/-- Every finite-future observer row belongs to the generated row space. -/
+theorem futureRow_mem (word : List Label) (index : Observer) :
+    G.wordPullback word (G.observe index) ∈ G.futureRowSpace := by
+  exact Submodule.subset_span ⟨(word, index), rfl⟩
+
+/-- One-step pullback sends every generated future row back into the same span. -/
+theorem covectorPullback_mem_futureRowSpace
+    (action : Label) {row : V →ₗ[K] K}
+    (hrow : row ∈ G.futureRowSpace) :
+    G.covectorPullback action row ∈ G.futureRowSpace := by
+  induction hrow using Submodule.span_induction with
+  | mem row hmem =>
+      rcases hmem with ⟨⟨word, index⟩, hrowEq⟩
+      subst row
+      simpa [covectorPullback, wordPullback] using
+        (G.futureRow_mem (action :: word) index)
+  | zero =>
+      exact G.futureRowSpace.zero_mem
+  | add row₁ row₂ _ _ h₁ h₂ =>
+      simpa [covectorPullback] using G.futureRowSpace.add_mem h₁ h₂
+  | smul scalar row _ hrow =>
+      simpa [covectorPullback] using G.futureRowSpace.smul_mem scalar hrow
+
+/--
+The pullback action restricted to the future-observable row space. Its
+well-definedness is exactly the closure property of that row space.
+-/
+def rowPullback (action : Label) :
+    G.futureRowSpace →ₗ[K] G.futureRowSpace where
+  toFun row :=
+    ⟨G.covectorPullback action row.1,
+      G.covectorPullback_mem_futureRowSpace action row.2⟩
+  map_add' := by
+    intro row₁ row₂
+    apply Subtype.ext
+    exact map_add (G.covectorPullback action) row₁.1 row₂.1
+  map_smul' := by
+    intro scalar row
+    apply Subtype.ext
+    exact map_smul (G.covectorPullback action) scalar row.1
+
+/--
+The observer-native feature code. It is the dual of the future-observable
+row space: a source state is encoded by evaluating every retained covector.
+-/
+abbrev FeatureCode := G.futureRowSpace →ₗ[K] K
+
+/-- Evaluate all future-observable covectors at a source state. -/
+def project (state : V) : G.FeatureCode where
+  toFun := fun row => row.1 state
+  map_add' := by
+    intro row₁ row₂
+    rfl
+  map_smul' := by
+    intro scalar row
+    rfl
+
+/--
+The linear part induced on observer-native feature codes. It is the dual
+map of the restricted covector pullback.
+-/
+def quotientLinear (action : Label) :
+    G.FeatureCode →ₗ[K] G.FeatureCode :=
+  (G.rowPullback action).dualMap
+
+/-- The affine offset induced on feature codes by the source bias. -/
+def quotientBias (action : Label) : G.FeatureCode where
+  toFun := fun row => row.1 (G.bias action)
+  map_add' := by
+    intro row₁ row₂
+    rfl
+  map_smul' := by
+    intro scalar row
+    rfl
+
+/-- The exact affine transition induced on the observer-native feature code. -/
+def quotientAction (action : Label) (code : G.FeatureCode) :
+    G.FeatureCode :=
+  G.quotientLinear action code + G.quotientBias action
+
+/--
+Intertwining theorem: projecting after a source affine transition equals
+executing the induced affine transition on the observer-native code.
+-/
+theorem project_sourceStep (action : Label) (state : V) :
+    G.project (G.sourceStep action state) =
+      G.quotientAction action (G.project state) := by
+  apply LinearMap.ext
+  intro row
+  simp [project, quotientAction, quotientLinear, quotientBias,
+    rowPullback, covectorPullback, sourceStep]
+
+/-- Decode an original observer from the observer-native feature code. -/
+def observerDecoder (index : Observer) : G.FeatureCode →ₗ[K] K where
+  toFun := fun code =>
+    code ⟨G.observe index, G.futureRow_mem [] index⟩
+  map_add' := by
+    intro code₁ code₂
+    rfl
+  map_smul' := by
+    intro scalar code
+    rfl
+
+/-- Every original observer factors exactly through the feature code. -/
+theorem observerDecoder_project (index : Observer) (state : V) :
+    G.observerDecoder index (G.project state) =
+      G.observe index state := rfl
+
+/-- The affine transition preserves differences through its linear part. -/
+theorem sourceStep_sub (action : Label) (x y : V) :
+    G.sourceStep action x - G.sourceStep action y =
+      G.linearPart action (x - y) := by
+  simp [sourceStep, map_sub]
+
+/--
+The difference between two future observer outputs is evaluation of the
+corresponding pulled-back covector on the original state difference.
+Affine biases therefore disappear from the future-observability relation.
+-/
+theorem word_observation_sub
+    (word : List Label) (index : Observer) (x y : V) :
+    G.observe index (G.wordState word x) -
+      G.observe index (G.wordState word y) =
+        G.wordPullback word (G.observe index) (x - y) := by
+  induction word generalizing x y with
+  | nil =>
+      simp [wordState, wordPullback]
+  | cons action rest ih =>
+      simp only [wordState, RepresentationFamily.actionWordIterate_cons,
+        wordPullback]
+      rw [ih, G.sourceStep_sub]
+      rfl
+
+/-- The affine family future kernel is exactly future-output agreement. -/
+theorem futureIndistinguishable_iff
+    (x y : V) :
+    G.futureIndistinguishable x y ↔
+      ∀ word index,
+        G.observe index (G.wordState word x) =
+          G.observe index (G.wordState word y) := by
+  constructor
+  · intro h word index
+    exact h (word, index)
+  · intro h pair
+    exact h pair.1 pair.2
+
+/--
+The feature projection is exactly the all-finite-future observation
+quotient: two source states have the same code iff no finite action word
+and no original observer distinguishes them.
+-/
+theorem project_eq_iff_futureIndistinguishable
+    (x y : V) :
+    G.project x = G.project y ↔ G.futureIndistinguishable x y := by
+  rw [G.futureIndistinguishable_iff]
+  constructor
+  · intro h word index
+    let row := G.wordPullback word (G.observe index)
+    have hrow : row ∈ G.futureRowSpace :=
+      G.futureRow_mem word index
+    have hEval :
+        G.project x ⟨row, hrow⟩ = G.project y ⟨row, hrow⟩ :=
+      congrArg (fun code : G.FeatureCode => code ⟨row, hrow⟩) h
+    have hRow : row (x - y) = 0 := by
+      rw [map_sub]
+      simp [project, hEval]
+    have hDifference := G.word_observation_sub word index x y
+    rw [hRow] at hDifference
+    exact sub_eq_zero.mp hDifference
+  · intro h
+    apply LinearMap.ext
+    intro row
+    induction row.2 using Submodule.span_induction with
+    | mem covector hmem =>
+        rcases hmem with ⟨⟨word, index⟩, hrowEq⟩
+        subst covector
+        have hOutputs := h word index
+        have hDifference := G.word_observation_sub word index x y
+        have hRow : G.wordPullback word (G.observe index) (x - y) = 0 := by
+          rw [← hDifference, sub_eq_zero.mpr hOutputs]
+          simp
+        have hMap :=
+          (G.wordPullback word (G.observe index)).map_sub x y
+        rw [hRow] at hMap
+        exact sub_eq_zero.mp hMap.symm
+    | zero =>
+        simp
+    | add covector₁ covector₂ _ _ h₁ h₂ =>
+        simp [h₁, h₂]
+    | smul scalar covector _ hrow =>
+        simp [hrow]
+
+/--
+The dual of a finite-dimensional vector space is finite-dimensional. We
+state this helper explicitly because the observer-native code is itself
+the dual of a generated subspace.
+-/
+theorem dual_finiteDimensional
+    (W : Type*) [AddCommGroup W] [Module K W]
+    [FiniteDimensional K W] :
+    FiniteDimensional K (W →ₗ[K] K) := by
+  let basis := Basis.ofVectorSpace K W
+  exact basis.dualBasis.finiteDimensional_of_finite
+
+/-- Finite-dimensionality of the generated future-observable row space. -/
+theorem futureRowSpace_finiteDimensional
+    [FiniteDimensional K V] :
+    FiniteDimensional K G.futureRowSpace := by
+  letI : FiniteDimensional K (V →ₗ[K] K) :=
+    G.dual_finiteDimensional V
+  infer_instance
+
+/-- The observer-native feature code is finite-dimensional whenever V is. -/
+theorem featureCode_finiteDimensional
+    [FiniteDimensional K V] :
+    FiniteDimensional K G.FeatureCode := by
+  letI : FiniteDimensional K G.futureRowSpace :=
+    G.futureRowSpace_finiteDimensional
+  exact G.dual_finiteDimensional G.futureRowSpace
+
+end AffineObserverSystem
+end VLMath

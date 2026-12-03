@@ -201,8 +201,18 @@ theorem project_sourceStep (source : Source n Action Observer)
           packet.quotientMatrices action i j * packet.basisRows j k := by
     funext k
     exact hpull action i k
-  simp only [project, quotientStep, sourceStep]
-  rw [dot_add, dot_matrixAction, hpullRow, dot_combineRows, hoff action i]
+  change dot (packet.basisRows i) (sourceStep source action state) =
+    (∑ j : Fin packet.rank,
+      packet.quotientMatrices action i j * dot (packet.basisRows j) state) +
+        packet.quotientBias action i
+  rw [show sourceStep source action state =
+    (fun k => ∑ j : Fin n, source.transition action k j * state j) +
+      source.bias action by rfl]
+  rw [dot_add, dot_matrixAction, hpullRow]
+  change dot
+      (combineRows packet.basisRows (fun j => packet.quotientMatrices action i j))
+      state + dot (packet.basisRows i) (source.bias action) = _
+  rw [dot_combineRows, hoff action i]
 
 end BinaryAffineCertificate
 end VLMath

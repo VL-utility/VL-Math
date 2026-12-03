@@ -209,7 +209,7 @@ theorem actionWordIterate_append {Label : Type wAction}
     (step : Label → S.Carrier → S.Carrier)
     (prefixWord suffixWord : List Label) (source : S.Carrier) :
     actionWordIterate step (prefixWord ++ suffixWord) source =
-      actionWordIterate step suffix (actionWordIterate step prefixWord source) := by
+      actionWordIterate step suffixWord (actionWordIterate step prefixWord source) := by
   induction prefixWord generalizing source with
   | nil => rfl
   | cons label rest ih =>

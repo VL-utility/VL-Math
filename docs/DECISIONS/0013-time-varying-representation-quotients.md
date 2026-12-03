@@ -7,9 +7,12 @@ representations over a fixed source carrier. Model each source transition as
 a map between the quotient induced at the current time and the quotient
 induced at the next time.
 
-The descent condition is:
+The descent condition is
 
-`x ~_t y → T_t(x) ~_{next(t)} T_t(y)`.
+\[
+x \sim_t y \;\Longrightarrow\;
+T_t(x) \sim_{\mathrm{next}(t)} T_t(y).
+\]
 
 It is both necessary and sufficient for a quotient transition commuting with
 the source quotient constructors. The induced transition is unique.
@@ -24,18 +27,18 @@ observer and could incorrectly reject a coordinated observer-frame change.
 
 ## Alternatives considered
 
-1. **Keep a single family for all time.** Simpler, but cannot express a
+1. Keep a single family for all time. This is simpler, but cannot express a
    changing information partition.
-2. **Treat frame changes as ordinary source transitions.** This hides the
-   distinction between changing the represented state and changing how it
-   is observed.
-3. **Time-index the family and derive a quotient map at each step.** Chosen.
-   It preserves the distinction and gives an exact, local descent criterion.
+2. Treat frame changes as ordinary source transitions. This hides the
+   distinction between changing the represented state and changing how it is
+   observed.
+3. Time-index the family and derive a quotient map at each step. Chosen:
+   it preserves the distinction and gives an exact, local descent criterion.
 
 ## Consequences
 
-- A transition may change the quotient type from (S/{sim_t}) to
-  (S/{sim_{next(t)}}).
+- A transition may change the quotient type from \(S/{\sim_t}\) to
+  \(S/{\sim_{\mathrm{next}(t)}}\).
 - Each step must preserve indistinguishability across the corresponding
   pair of times.
 - A moving-frame example and a stationary-frame counterexample make the

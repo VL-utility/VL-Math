@@ -32,7 +32,7 @@ def movingFrameEvolution :
     RepresentationFamilyEvolution movingFrameStructure Unit Bool where
   family := phaseFamily
   next := fun phase => !phase
-  step := swapFrameCoordinates
+  step := fun _ => swapFrameCoordinates
 
 /--
 The moving frame is kernel-compatible at every phase: a coordinate hidden
@@ -43,12 +43,24 @@ theorem movingFrame_kernelCompatible (phase : Bool) :
   intro left right hKernel
   cases phase with
   | false =>
+      change (phaseFamily false).indistinguishable left right at hKernel
       have hFirst : left.1 = right.1 := by
         simpa [phaseFamily] using hKernel ()
+      change
+        (phaseFamily true).indistinguishable
+          (swapFrameCoordinates left) (swapFrameCoordinates right)
+      intro index
+      cases index
       simpa [phaseFamily, swapFrameCoordinates] using hFirst
   | true =>
+      change (phaseFamily true).indistinguishable left right at hKernel
       have hSecond : left.2 = right.2 := by
         simpa [phaseFamily] using hKernel ()
+      change
+        (phaseFamily false).indistinguishable
+          (swapFrameCoordinates left) (swapFrameCoordinates right)
+      intro index
+      cases index
       simpa [phaseFamily, swapFrameCoordinates] using hSecond
 
 /-- The induced quotient transition for the moving frame. -/
@@ -64,8 +76,15 @@ theorem movingFrameQuotientStep_commutes
     movingFrameQuotientStep phase
         (Quotient.mk (phaseFamily phase).setoid source) =
       Quotient.mk (phaseFamily (!phase)).setoid
-        (swapFrameCoordinates source) :=
-  movingFrameEvolution.quotientStep_mk phase
+        (swapFrameCoordinates source) := by
+  change
+    movingFrameEvolution.quotientStep phase
+        (movingFrame_kernelCompatible phase)
+        (Quotient.mk (movingFrameEvolution.family phase).setoid source) =
+      Quotient.mk
+        (movingFrameEvolution.family (movingFrameEvolution.next phase)).setoid
+        (movingFrameEvolution.step phase source)
+  exact movingFrameEvolution.quotientStep_mk phase
     (movingFrame_kernelCompatible phase) source
 
 /--
@@ -76,7 +95,7 @@ def fixedFrameEvolution :
     RepresentationFamilyEvolution movingFrameStructure Unit Bool where
   family := fun _ => phaseFamily false
   next := fun phase => !phase
-  step := swapFrameCoordinates
+  step := fun _ => swapFrameCoordinates
 
 theorem fixedFrame_kernel_not_compatible :
     ¬ fixedFrameEvolution.kernelCompatible false := by
@@ -107,6 +126,15 @@ theorem fixedFrame_transition_does_not_descend :
           Quotient.mk (phaseFamily false).setoid
             (swapFrameCoordinates source) := by
   intro hDescends
+  change
+    (∃ quotientStep :
+        (fixedFrameEvolution.family false).sourceQuotient →
+          (fixedFrameEvolution.family (fixedFrameEvolution.next false)).sourceQuotient,
+      ∀ source,
+        quotientStep
+            (Quotient.mk (fixedFrameEvolution.family false).setoid source) =
+          Quotient.mk (fixedFrameEvolution.family (fixedFrameEvolution.next false)).setoid
+            (fixedFrameEvolution.step false source)) at hDescends
   exact fixedFrame_kernel_not_compatible
     ((fixedFrameEvolution.transition_descends_iff false).1 hDescends)
 

@@ -119,6 +119,7 @@ theorem revealSource_oneStep_exposes_hidden_bit
     (hsecond : left 1 ≠ right 1) :
     observe revealSource () (wordState revealSource [()] left) ≠
       observe revealSource () (wordState revealSource [()] right) := by
-  simp [observe, wordState, sourceStep, revealSource, firstRow, hfirst, hsecond]
+  simp [observe, wordState, sourceStep, revealSource, firstRow,
+    Fin.sum_univ_succ, hfirst, hsecond]
 
 end VLMath.Examples.BinaryAffineCertificate

@@ -67,7 +67,7 @@ theorem coordinateMatrix_mulVec
     (code : G.FeatureCode) :
     G.coordinateMatrix B action *ᵥ G.coordinateEquiv B code =
       G.coordinateLinear B action (G.coordinateEquiv B code) := by
-  simpa [coordinateMatrix, Pi.basisFun_repr] using
+  simp [coordinateMatrix, Pi.basisFun_repr] using
     (LinearMap.toMatrix_mulVec_repr
       (v₁ := Pi.basisFun K ι)
       (v₂ := Pi.basisFun K ι)

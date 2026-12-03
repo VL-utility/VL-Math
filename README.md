@@ -333,7 +333,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The merged indexed representation-family module establishes joint faithfulness iff the dependent product is faithful. The merged kernel/quotient extension defines the exact information-loss setoid, proves the induced quotient code faithful, and establishes the universal factorization property. The current research branch connects this family kernel to the existing indexed observer product and its prediction-sufficiency theorem; that bridge remains pending the pinned Lean build and review.
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The merged indexed representation-family module establishes joint faithfulness iff the dependent product is faithful. The merged kernel/quotient extension defines the exact information-loss setoid, proves the induced quotient code faithful, and establishes the universal factorization property. The current research branch connects this family kernel to the existing indexed observer product, prediction-sufficiency theorem, and safe action-policy criterion; that bridge is pending its final pinned Lean build after the action-policy extension.
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
@@ -345,6 +345,7 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - complementary lossy representations can jointly be faithful even when no individual component is;
 - the representation-family product is the indexed observer product over the identity source representation, so both induce exactly the same kernel;
 - a family-consistent prediction task is predictable from the joint observer and factors uniquely through the canonical information quotient;
+- a safe action policy exists exactly when every family-kernel class has a common valid action;
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
 - observer refinement preserves prediction and safe-policy existence;

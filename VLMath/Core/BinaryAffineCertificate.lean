@@ -61,6 +61,18 @@ def sourceStep (source : Source n Action Observer) (action : Action)
     (state : Fin n → F2) : Fin n → F2 :=
   fun i => (∑ j : Fin n, source.transition action i j * state j) +
     source.bias action i
+/-- Execute a finite action word, with its head action applied first. -/
+def wordState (source : Source n Action Observer) :
+    List Action → (Fin n → F2) → (Fin n → F2)
+  | [], state => state
+  | action :: rest, state =>
+      wordState source rest (sourceStep source action state)
+
+/-- The declared linear observer output at a source state. -/
+def observe (source : Source n Action Observer)
+    (observer : Observer) (state : Fin n → F2) : F2 :=
+  dot (source.observerRows observer) state
+
 
 /--
 A proposed quotient packet. All fields are finite data; the checker below
@@ -216,6 +228,63 @@ def evalRowAt (state : Fin n → F2) :
 theorem dot_sub (row left right : Fin n → F2) :
     dot row (left - right) = dot row left - dot row right := by
   simp [dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+
+/-- An affine source transition acts linearly on differences. -/
+theorem sourceStep_sub (source : Source n Action Observer)
+    (action : Action) (left right : Fin n → F2) :
+    sourceStep source action left - sourceStep source action right =
+      fun i => ∑ j : Fin n,
+        source.transition action i j * (left j - right j) := by
+  funext i
+  simp [sourceStep, Pi.sub_apply, Finset.sum_sub_distrib, mul_sub]
+
+/--
+Dual pullback through a finite action word is adjoint to executing that word
+on source-state differences.
+-/
+theorem dot_wordPullback (source : Source n Action Observer)
+    (word : List Action) (row : Fin n → F2)
+    (left right : Fin n → F2) :
+    dot (wordPullback source word row) (left - right) =
+      dot row (wordState source word left - wordState source word right) := by
+  induction word generalizing left right with
+  | nil =>
+      rfl
+  | cons action rest ih =>
+      simp only [wordPullback, wordState]
+      rw [← dot_matrixAction (wordPullback source rest row)
+        (left - right) (source.transition action)]
+      rw [← sourceStep_sub source action left right]
+      exact ih _ _
+
+/--
+Future indistinguishability as defined by dual pullbacks is exactly equality
+of the original observer outputs after every finite source action word.
+-/
+theorem futureIndistinguishable_iff_futureObserverOutputs
+    (source : Source n Action Observer)
+    (left right : Fin n → F2) :
+    futureIndistinguishable source left right ↔
+      ∀ word : List Action, ∀ observer : Observer,
+        observe source observer (wordState source word left) =
+          observe source observer (wordState source word right) := by
+  constructor
+  · intro h word observer
+    have hdiff :
+        dot (source.observerRows observer)
+          (wordState source word left - wordState source word right) = 0 := by
+      rw [← dot_wordPullback source word (source.observerRows observer) left right]
+      exact h word observer
+    have heq :
+        dot (source.observerRows observer) (wordState source word left) =
+          dot (source.observerRows observer) (wordState source word right) :=
+      sub_eq_zero.mp (by simpa [dot_sub] using hdiff)
+    simpa [observe] using heq
+  · intro h word observer
+    rw [dot_wordPullback]
+    rw [dot_sub]
+    exact sub_eq_zero.mpr (by simpa [observe] using h word observer)
 
 /-- A linear functional vanishing on generators vanishes on their entire span. -/
 theorem dot_zero_of_mem_span

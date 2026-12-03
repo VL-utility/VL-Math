@@ -141,8 +141,14 @@ theorem revealSource_oneStep_exposes_hidden_bit
     simpa using congrFun (hsource right) 0
   rw [hleft, hright]
   intro h
-  have hsecondEq : left 1 = right 1 :=
-    add_left_cancel (by simpa [hfirst] using h)
+  have hsecondEq : left 1 = right 1 := by
+    calc
+      left 1 = (left 0 + left 1) - left 0 := by
+        rw [add_sub_cancel_left]
+      _ = (right 0 + right 1) - left 0 := by
+        rw [h]
+      _ = right 1 := by
+        rw [← hfirst, add_sub_cancel_left]
   exact hsecond hsecondEq
 
 end VLMath.Examples.BinaryAffineCertificate

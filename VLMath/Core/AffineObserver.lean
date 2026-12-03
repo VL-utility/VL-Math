@@ -75,15 +75,6 @@ theorem covectorPullback_apply
       row (G.linearPart action state) := by
   exact LinearMap.dualMap_apply (G.linearPart action) row state
 
-/-- Pullback of a future observer is the observer associated with a prefixed word. -/
-theorem covectorPullback_wordPullback
-    (action : Label) (word : List Label) (index : Observer) :
-    G.covectorPullback action (G.wordPullback word (G.observe index)) =
-      G.wordPullback (action :: word) (G.observe index) := by
-  change (G.linearPart action).dualMap _ = _
-  rw [LinearMap.dualMap_apply']
-  rfl
-
 /--
 Pull an observer covector through a finite action word. For a word
 a :: rest, the source executes a first, so the resulting covector is the
@@ -95,6 +86,15 @@ def wordPullback
   | [], row => row
   | action :: rest, row =>
       (system.wordPullback rest row).comp (system.linearPart action)
+
+/-- Pullback of a future observer is the observer associated with a prefixed word. -/
+theorem covectorPullback_wordPullback
+    (action : Label) (word : List Label) (index : Observer) :
+    G.covectorPullback action (G.wordPullback word (G.observe index)) =
+      G.wordPullback (action :: word) (G.observe index) := by
+  change (G.linearPart action).dualMap _ = _
+  rw [LinearMap.dualMap_apply']
+  rfl
 
 /-- The set of all observer rows pulled back through finite action words. -/
 def futureRowSet : Set (V →ₗ[K] K) :=
@@ -260,7 +260,7 @@ theorem word_observation_sub
         G.wordPullback word (G.observe index) (x - y) := by
   induction word generalizing x y with
   | nil =>
-      rfl
+      simp [wordState, wordPullback]
   | cons action rest ih =>
       change
         G.observe index (G.wordState rest (G.sourceStep action x)) -
@@ -279,11 +279,29 @@ theorem futureIndistinguishable_iff
           G.observe index (G.wordState word y) := by
   constructor
   · intro h word index
-    simpa [futureIndistinguishable, futureFamily, representationFamily,
-      wordState] using h (word, index)
+    have h' := h (word, index)
+    change
+      G.observe index
+        (RepresentationFamily.actionWordIterate
+          (S := G.sourceStructure)
+          (fun action current => G.sourceStep action current) word x) =
+      G.observe index
+        (RepresentationFamily.actionWordIterate
+          (S := G.sourceStructure)
+          (fun action current => G.sourceStep action current) word y) at h'
+    simpa [wordState] using h'
   · intro h pair
-    simpa [futureIndistinguishable, futureFamily, representationFamily,
-      wordState] using h pair.1 pair.2
+    have h' := h pair.1 pair.2
+    change
+      (G.observe pair.2)
+        (RepresentationFamily.actionWordIterate
+          (S := G.sourceStructure)
+          (fun action current => G.sourceStep action current) pair.1 x) =
+      (G.observe pair.2)
+        (RepresentationFamily.actionWordIterate
+          (S := G.sourceStructure)
+          (fun action current => G.sourceStep action current) pair.1 y) at h'
+    simpa [wordState] using h'
 
 /--
 The feature projection is exactly the all-finite-future observation
@@ -324,7 +342,6 @@ theorem project_eq_iff_futureIndistinguishable
         have hDifference := G.word_observation_sub word index x y
         have hRow : G.wordPullback word (G.observe index) (x - y) = 0 := by
           rw [← hDifference, sub_eq_zero.mpr hOutputs]
-          simp
         have hMap :=
           (G.wordPullback word (G.observe index)).map_sub x y
         rw [hRow] at hMap

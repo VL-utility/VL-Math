@@ -32,15 +32,23 @@ def boolPairRepresentationFamily :
 theorem boolPair_first_component_is_lossy :
     ¬ (boolPairRepresentationFamily.component false).faithful := by
   intro hFaithful
-  have hEqual := hFaithful (false, false) (false, true) rfl
-  cases hEqual
+  have hCodesEqual :
+      (boolPairRepresentationFamily.component false).encode (false, false) =
+      (boolPairRepresentationFamily.component false).encode (false, true) := rfl
+  have hStatesEqual : (false, false) = (false, true) :=
+    hFaithful hCodesEqual
+  cases hStatesEqual
 
 /-- The second projection is not faithful: changing the first bit is invisible. -/
 theorem boolPair_second_component_is_lossy :
     ¬ (boolPairRepresentationFamily.component true).faithful := by
   intro hFaithful
-  have hEqual := hFaithful (false, false) (true, false) rfl
-  cases hEqual
+  have hCodesEqual :
+      (boolPairRepresentationFamily.component true).encode (false, false) =
+      (boolPairRepresentationFamily.component true).encode (true, false) := rfl
+  have hStatesEqual : (false, false) = (true, false) :=
+    hFaithful hCodesEqual
+  cases hStatesEqual
 
 /--
 The pair of partial codes is faithful even though neither coordinate

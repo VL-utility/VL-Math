@@ -24,3 +24,4 @@ import VLMath.Examples.ObserverCoarsening
 import VLMath.Core.ObserverQuotient
 import VLMath.Examples.ObserverQuotient
 import VLMath.Examples.ObserverLattice
+import VLMath.Core.FutureObserver

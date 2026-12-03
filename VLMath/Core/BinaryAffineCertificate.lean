@@ -206,7 +206,7 @@ theorem combineRows_mem_packetRowSpace
   classical
   simp only [combineRows, packetRowSpace]
   exact Submodule.sum_mem _ fun i _ =>
-    Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
 
 /-- The finite witness attached to each packet basis row is genuinely future-observable. -/
 theorem witnessRow_mem_futureRowSpace
@@ -222,7 +222,7 @@ theorem witnessRow_mem_futureRowSpace
       · have hmem :
             wordPullback source witness.1 (source.observerRows witness.2.1) ∈
               futureRowSet source := by
-          exact ⟨(witness.1, witness.2.1), rfl⟩
+          exact Set.mem_range_self (witness.1, witness.2.1)
         exact Submodule.smul_mem _ _ (Submodule.subset_span hmem)
       · exact ih
 
@@ -283,23 +283,16 @@ theorem pullback_packetRowSpace_mem
   intro row hrow
   let f := pullbackLinear (source.transition action)
   have hBasis : ∀ i : Fin packet.rank,
-      f (packet.basisRows i) ∈ packetRowSpace packet := by
+      packet.basisRows i ∈ (packetRowSpace packet).comap f := by
     intro i
+    change f (packet.basisRows i) ∈ packetRowSpace packet
     exact pullback_packetBasis_mem_packetRowSpace source packet hvalid action i
+  have hle : packetRowSpace packet ≤ (packetRowSpace packet).comap f := by
+    apply Submodule.span_le.2
+    rintro x ⟨i, rfl⟩
+    exact hBasis i
   change f row ∈ packetRowSpace packet
-  induction hrow using Submodule.span_induction with
-  | mem x hx =>
-      rcases hx with ⟨i, rfl⟩
-      exact hBasis i
-  | zero =>
-      rw [map_zero f]
-      exact (packetRowSpace packet).zero_mem
-  | add x y hx hy =>
-      rw [map_add f]
-      exact (packetRowSpace packet).add_mem hx hy
-  | smul scalar x hx =>
-      rw [map_smul f]
-      exact (packetRowSpace packet).smul_mem scalar hx
+  exact hle hrow
 
 /-- Every original observer row belongs to the packet's proposed row space. -/
 theorem observerRow_mem_packetRowSpace

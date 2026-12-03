@@ -205,8 +205,12 @@ theorem combineRows_mem_packetRowSpace
     combineRows packet.basisRows coeff ∈ packetRowSpace packet := by
   classical
   simp only [combineRows, packetRowSpace]
-  exact Submodule.sum_mem _ fun i _ =>
-    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+  refine Submodule.sum_mem (p := packetRowSpace packet) (t := Finset.univ) ?_
+  intro i hi
+  have hrange : packet.basisRows i ∈ Set.range packet.basisRows := by
+    exact ⟨i, rfl⟩
+  exact Submodule.smul_mem (packetRowSpace packet) (coeff i)
+    (Submodule.subset_span hrange)
 
 /-- The finite witness attached to each packet basis row is genuinely future-observable. -/
 theorem witnessRow_mem_futureRowSpace
@@ -222,7 +226,10 @@ theorem witnessRow_mem_futureRowSpace
       · have hmem :
             wordPullback source witness.1 (source.observerRows witness.2.1) ∈
               futureRowSet source := by
-          exact Set.mem_range_self (witness.1, witness.2.1)
+          change wordPullback source witness.1 (source.observerRows witness.2.1) ∈
+            Set.range (fun pair : List Action × Observer =>
+              wordPullback source pair.1 (source.observerRows pair.2))
+          exact ⟨(witness.1, witness.2.1), rfl⟩
         exact Submodule.smul_mem _ _ (Submodule.subset_span hmem)
       · exact ih
 

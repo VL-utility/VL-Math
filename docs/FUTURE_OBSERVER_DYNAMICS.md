@@ -101,6 +101,34 @@ x\equiv^+_{F,A}y
 R_i(T_w x)=R_i(T_w y).
 ]
 
+The same kernel has a useful *behaviour-tree* interpretation. Each
+source state denotes the complete future observation profile
+
+```
+behaviour(x) : (finite action words) × (observer coordinates) → observed code
+```
+
+The Lean definition is `actionBehavior`. Taking action (a) and then
+observing the remaining tree is exactly the (a)-prefixed subtree of the
+original behaviour:
+
+[
+\operatorname{behaviour}(T_a x)(w,i)
+=
+\operatorname{behaviour}(x)(a::w,i).
+]
+
+Theorems `actionBehavior_shift`,
+`actionFutureBehavior_mk`, and
+`actionFutureQuotientTransition_behavior_shift` formalize this derivative
+law. The quotient is faithfully encoded by these complete behaviour trees;
+its induced action is tree-derivative (prefix-shift) semantics. This is the
+same structural viewpoint used by deterministic Moore machines and
+coalgebraic behavioural semantics: states are identified exactly when their
+entire future output behaviours agree. The Lean code proves the stated
+factorization and shift laws; it does not claim that arbitrary external
+machine states have already been admitted as a correct Ground.
+
 The family is indexed by (A^*\times I). The theorem
 `action_stable_relation_subrelation_future` proves that it is the greatest
 relation contained in the current observer kernel that is preserved by every

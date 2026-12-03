@@ -119,7 +119,30 @@ theorem revealSource_oneStep_exposes_hidden_bit
     (hsecond : left 1 ≠ right 1) :
     observe revealSource () (wordState revealSource [()] left) ≠
       observe revealSource () (wordState revealSource [()] right) := by
-  simp [observe, wordState, sourceStep, revealSource, firstRow,
-    Fin.sum_univ_succ, hfirst, hsecond]
+  have hsource (state : Fin 2 → F2) :
+      sourceStep revealSource () state =
+        (fun i => if i = 0 then state 0 + state 1 else state 1) := by
+    funext i
+    fin_cases i <;> simp [sourceStep, revealSource, Fin.sum_univ_succ]
+  have hobserve (state : Fin 2 → F2) :
+      observe revealSource () state = state 0 := by
+    simp [observe, revealSource, firstRow, dot, Fin.sum_univ_succ]
+  have hleft :
+      observe revealSource () (wordState revealSource [()] left) =
+        left 0 + left 1 := by
+    change observe revealSource () (sourceStep revealSource () left) = _
+    rw [hobserve]
+    simpa using congrFun (hsource left) 0
+  have hright :
+      observe revealSource () (wordState revealSource [()] right) =
+        right 0 + right 1 := by
+    change observe revealSource () (sourceStep revealSource () right) = _
+    rw [hobserve]
+    simpa using congrFun (hsource right) 0
+  rw [hleft, hright]
+  intro h
+  have hsecondEq : left 1 = right 1 :=
+    add_left_cancel (by simpa [hfirst] using h)
+  exact hsecond hsecondEq
 
 end VLMath.Examples.BinaryAffineCertificate

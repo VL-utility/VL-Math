@@ -1,0 +1,180 @@
+# Affine future-observer quotients
+
+**Status:** Formalization in `VLMath.Core.AffineObserver`; pinned Lean 4.36.0 / Mathlib 4.36.0 CI is the verification gate. The worked GF(2) example is in `VLMath.Examples.AffineObserver`.
+
+## 1. Affine source contract
+
+Let (K) be a field and (V) a (K)-vector space. An action alphabet (A) indexes declared affine transitions
+
+[
+T_a(x)=L_a(x)+b_a,
+qquad
+L_a:V	o_{!K}V	ext{ linear},
+quad b_ain V.
+]
+
+Let (I) index linear observers
+
+[
+H_i:V	o_{!K}K.
+]
+
+The action word convention is left-to-right execution: for (w=a::u), the source first applies (T_a), then executes (u). The construction is conditional on this complete, declared action family. It does not infer any (L_a) or (b_a) from finite traces.
+
+## 2. The bias cancellation theorem
+
+For any affine map (T_a(x)=L_a(x)+b_a),
+
+[
+T_a(x)-T_a(y)=L_a(x-y).
+]
+
+Translations therefore have no effect on the distinguishing power of a linear observer when two trajectories are compared. By induction over finite action words,
+
+[
+H_i(T_w(x))-H_i(T_w(y))
+=
+(H_icirc L_w)(x-y),
+]
+
+where (L_w) is the linear part of the corresponding composed affine action.
+
+This is the essential reduction: the *equivalence relation* is determined by the linear pullbacks, even though the quotient *transition* remains affine.
+
+## 3. The future-observable dual subspace
+
+Define the finite-future pullback family
+
+[
+mathcal R^+
+=
+{H_icirc L_wmid win A^*, iin I}
+subseteq V^*,
+]
+
+and its linear span
+
+[
+W^+
+=
+operatorname{span}_K(mathcal R^+)
+subseteq V^*.
+]
+
+The module defines `wordPullback`, `futureRowSet`, and `futureRowSpace` with exactly these meanings. It proves:
+
+- Every future-pulled-back observer belongs to (W^+).
+- (W^+) is preserved by the dual pullback of every declared action.
+- **Leastness:** every subspace of (V^*) that contains the original observers and is closed under every action pullback contains (W^+).
+
+This is the basis-independent mathematical specification of the dual Krylov / observable row-space closure used by Navigable-Compute NCR-006 and VL-Buildout's affine observer implementation.
+
+## 4. The observer-native feature code
+
+Rather than choosing a matrix basis immediately, define the feature code intrinsically as the dual space
+
+[
+Q=(W^+)^*=operatorname{Hom}_K(W^+,K).
+]
+
+The projection is evaluation:
+
+[
+q:V	o Q,
+qquad
+q(x)(f)=f(x).
+]
+
+The Lean development defines `FeatureCode` and `project` this way. It proves
+
+[
+oxed{
+q(x)=q(y)
+iff
+orall win A^*, orall iin I, H_i(T_w(x))=H_i(T_w(y)).
+}
+]
+
+Consequently, the feature code is exactly the future-observation quotient for the declared affine source and linear observers, not merely a sufficient over-approximation.
+
+For every original observer there is a linear decoder (d_i:Q	o K) with
+
+[
+d_i(q(x))=H_i(x).
+]
+
+The module's `observerDecoder` and `observerDecoder_project` establish this factorization.
+
+## 5. The induced affine action
+
+Let (P_a:W^+	o W^+) be the restricted pullback map (fmapsto fcirc L_a). It is well-defined because (W^+) is pullback-closed.
+
+Its dual gives the linear part on (Q=(W^+)^*):
+
+[
+M_a=P_a^*:Q	o Q.
+]
+
+The bias induces a feature-code translation (c_ain Q):
+
+[
+c_a(f)=f(b_a).
+]
+
+The quotient action is
+
+[
+overline T_a(z)=M_a(z)+c_a.
+]
+
+The central intertwining theorem is
+
+[
+oxed{q(T_a(x))=overline T_a(q(x)).}
+]
+
+This is proved as an equality of linear functionals in the dual feature space. It is not assumed as a supplied matrix identity.
+
+## 6. Finite-dimensional consequence and matrix realization
+
+When (V) is finite-dimensional, its dual is finite-dimensional; therefore (W^+), as a subspace of (V^*), is finite-dimensional, and so is (Q=(W^+)^*). The Lean module includes these finite-dimensionality results.
+
+Choose a basis of (W^+) and its dual basis for (Q). In those coordinates, the intrinsic construction becomes the familiar matrix form. If the chosen row-basis matrix is (B), then
+
+[
+z=Bx,
+qquad
+BA_a=M_aB,
+qquad
+c_a=Bb_a,
+qquad
+H=DB.
+]
+
+Here (M_a) is the coordinate matrix of the restricted dual pullback, (c_a) is the coordinate vector of the bias functional, and (D) is the observer decoder. The abstract PR deliberately proves the basis-independent theorem first; choosing canonical pivots and emitting packed matrices belongs in a later constructive compiler layer.
+
+## 7. Worked two-bit counterexample
+
+The example uses (V=mathbb F_2^2). The present observer reads only the first coordinate, and the declared linear action copies the hidden second coordinate into the first coordinate (and into the resulting two-coordinate state).
+
+The states ((0,0)) and ((0,1)) have the same present observation. After one action their first coordinates differ. The example proves that the present observer merges the pair, while the future feature code separates them. It also checks the induced quotient action and the original observer decoder.
+
+This is a compact witness for why a present-time row space is generally insufficient.
+
+## 8. Connection to the other repositories
+
+- **Navigable-Compute NCR-006:** this formalizes the abstract row-space closure and future-kernel equivalence beneath the binary-affine implementation. NCR-006 adds bitset echelon algorithms, a deterministic basis, induced bit-matrix operators, independent verification, budgets and far-coordinate navigation.
+- **VL-Buildout:** `affine_observable_quotient` implements the same closure over (mathbb F_p) and constructs explicit basis matrices, quotient actions, bias vectors and observer decoders.
+- **VL-Math FutureObserver:** the affine development specializes the general action-labelled future quotient to a vector-space carrier with affine actions and linear observers.
+- **VL-I / E-CPU / VLD:** these provide evidence acquisition, admitted source Ground and runtime contracts. None of those evidence layers is implied by the abstract algebraic theorem.
+
+## 9. Scope and next steps
+
+The result is exact for a declared field, vector space, total action family of affine maps and family of linear observers. It does not infer an unknown transition, validate an empirical Ground, establish runtime authorization, or cover nonlinear or nondeterministic source dynamics.
+
+The next constructive steps are:
+
+1. Use a finite basis of (W^+) to produce explicit matrices (B,M_a,c_a,D).
+2. Prove a basis-coordinate realization theorem and its uniqueness up to change of basis.
+3. Add a finite-field specialization with canonical row reduction and a replayable closure certificate.
+4. Differentially compare the Lean theorem's finite examples with NCR-006 and VL-Buildout's implementations.

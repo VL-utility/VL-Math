@@ -1,4 +1,5 @@
 import VLMath.Core.RepresentationFamily
+import VLMath.Core.RepresentationObserverBridge
 
 namespace VLMath.Examples
 
@@ -99,5 +100,51 @@ joint code, as guaranteed for every representation family.
 theorem boolPair_quotient_code_is_injective :
     Function.Injective boolPairRepresentationFamily.quotientEncode :=
   boolPairRepresentationFamily.quotientEncode_injective
+
+
+/-- A task asking for the first coordinate of a Boolean-pair source. -/
+def boolPairFirstCoordinateTask : PredictionTask boolPairStructure where
+  Answer := Bool
+  target := Prod.fst
+
+/--
+The representation-family prediction criterion reuses the observer algebra:
+the joint observer predicts every target constant on the family kernel.
+-/
+theorem boolPair_first_coordinate_is_predictable :
+    Observer.predicts
+      boolPairRepresentationFamily.observerProduct
+      boolPairFirstCoordinateTask := by
+  apply (boolPairRepresentationFamily.predicts_iff_fiberConsistent
+    boolPairFirstCoordinateTask).2
+  intro left right hKernel
+  have hEqual := (boolPair_family_kernel_iff_source_equality left right).1 hKernel
+  cases hEqual
+  rfl
+
+/--
+The predictor's target descends to the canonical family quotient, with the
+same result on every representative.
+-/
+theorem boolPair_quotient_predictor_correct (source : Bool × Bool) :
+    boolPairRepresentationFamily.quotientPredictor
+      boolPairFirstCoordinateTask
+      (by
+        intro left right hKernel
+        have hEqual :=
+          (boolPair_family_kernel_iff_source_equality left right).1 hKernel
+        cases hEqual
+        rfl)
+      (Quotient.mk boolPairRepresentationFamily.setoid source) =
+        source.1 := by
+  exact boolPairRepresentationFamily.quotientPredictor_correct
+    boolPairFirstCoordinateTask
+    (by
+      intro left right hKernel
+      have hEqual :=
+        (boolPair_family_kernel_iff_source_equality left right).1 hKernel
+      cases hEqual
+      rfl)
+    source
 
 end VLMath.Examples

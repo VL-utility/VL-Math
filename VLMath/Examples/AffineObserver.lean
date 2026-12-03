@@ -1,5 +1,6 @@
 import VLMath.Core.AffineObserver
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.NormNum
 
 namespace VLMath.Examples
 
@@ -52,7 +53,7 @@ theorem presentObserver_merges_hidden_pair :
     hiddenCopySystem.representationFamily.indistinguishable
       zeroTwoBit hiddenOneTwoBit := by
   intro index
-  fin_cases index
+  cases index
   simp [representationFamily, zeroTwoBit, hiddenOneTwoBit, firstCoordinate]
 
 /--

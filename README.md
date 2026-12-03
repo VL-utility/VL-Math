@@ -182,6 +182,7 @@ VL-Math/
 │   │   ├── Representation.lean
 │   │   ├── RepresentationTransformation.lean
 │   │   ├── RepresentationFamily.lean
+│   │   ├── RepresentationFamilyDynamics.lean
 │   │   ├── RepresentationObserverBridge.lean
 │   │   ├── Observer.lean
 │   │   ├── Prediction.lean
@@ -213,6 +214,7 @@ VL-Math/
 │   ├── REPRESENTATION_FAMILIES.md
 │   ├── REPRESENTATION_FAMILY_QUOTIENTS.md
 │   ├── REPRESENTATION_OBSERVER_BRIDGE.md
+│   ├── REPRESENTATION_FAMILY_DYNAMICS.md
 │   ├── OBSERVER_COARSENINGS.md
 │   ├── OBSERVER_QUOTIENT.md
 │   └── DECISIONS/
@@ -333,7 +335,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The merged indexed representation-family module establishes joint faithfulness iff the dependent product is faithful. The merged kernel/quotient extension defines the exact information-loss setoid, proves the induced quotient code faithful, and establishes the universal factorization property. The current research branch connects this family kernel to the existing indexed observer product, prediction-sufficiency theorem, and safe action-policy criterion; that bridge is pending its final pinned Lean build after the action-policy extension.
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The merged indexed representation-family module establishes joint faithfulness iff the dependent product is faithful. The merged kernel/quotient extension defines the exact information-loss setoid, proves the induced quotient code faithful, and establishes the universal factorization property. The merged representation-observer bridge identifies family products with indexed observer products and reuses the observer prediction and safe-action sufficiency theorems. The current research branch extends the family quotient to dynamics: compatible source transitions descend uniquely, and quotient predicates are exactly the kernel-invariant predicates; this extension is pending the pinned Lean build and review.
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
@@ -346,6 +348,8 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - the representation-family product is the indexed observer product over the identity source representation, so both induce exactly the same kernel;
 - a family-consistent prediction task is predictable from the joint observer and factors uniquely through the canonical information quotient;
 - a safe action policy exists exactly when every family-kernel class has a common valid action;
+- a source transition descends to the information quotient exactly when it preserves family indistinguishability;
+- source predicates factor through the quotient exactly when they are invariant on family-kernel classes;
 - a perfect predictor exists exactly when the task target is constant on observer fibers;
 - a globally safe observation-based policy exists exactly when each observed fiber has a common valid action;
 - observer refinement preserves prediction and safe-policy existence;
@@ -353,7 +357,7 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - the quotient by generated observer kernels provides greatest common coarsenings;
 - mutual refinement classes form a partial order and, for nonempty representation codes, a Mathlib lattice with products as joins and common coarsenings as meets.
 
-The new indexed representation-family result is documented in [REPRESENTATION_FAMILIES.md](docs/REPRESENTATION_FAMILIES.md), with its design recorded in Decision 0012. The follow-on kernel and quotient construction is documented in [REPRESENTATION_FAMILY_QUOTIENTS.md](docs/REPRESENTATION_FAMILY_QUOTIENTS.md). The current observer bridge, including reuse of the indexed observer-family prediction theorem, is documented in [REPRESENTATION_OBSERVER_BRIDGE.md](docs/REPRESENTATION_OBSERVER_BRIDGE.md). It explicitly distinguishes complete index coverage from mathematical faithfulness and treats hash digests as identifiers rather than collision-free encodings. The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
+The new indexed representation-family result is documented in [REPRESENTATION_FAMILIES.md](docs/REPRESENTATION_FAMILIES.md), with its design recorded in Decision 0012. The follow-on kernel and quotient construction is documented in [REPRESENTATION_FAMILY_QUOTIENTS.md](docs/REPRESENTATION_FAMILY_QUOTIENTS.md). The current observer bridge, including reuse of the indexed observer-family prediction theorem, is documented in [REPRESENTATION_OBSERVER_BRIDGE.md](docs/REPRESENTATION_OBSERVER_BRIDGE.md). The follow-on quotient dynamics and invariant-predicate results are documented in [REPRESENTATION_FAMILY_DYNAMICS.md](docs/REPRESENTATION_FAMILY_DYNAMICS.md). It explicitly distinguishes complete index coverage from mathematical faithfulness and treats hash digests as identifiers rather than collision-free encodings. The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
 
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

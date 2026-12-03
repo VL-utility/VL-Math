@@ -75,4 +75,29 @@ theorem boolPair_family_distinguishes_distinct_pairs :
     boolPairRepresentationFamily).1
     boolPair_family_product_is_faithful
 
+
+/--
+The two-coordinate family distinguishes every Boolean pair. Its joint kernel
+therefore coincides with ordinary equality on the source.
+-/
+theorem boolPair_family_kernel_iff_source_equality
+    (left right : Bool × Bool) :
+    boolPairRepresentationFamily.indistinguishable left right ↔
+      left = right := by
+  constructor
+  · intro h
+    exact Prod.ext (h false) (h true)
+  · intro h
+    cases h
+    intro index
+    rfl
+
+/--
+The canonical quotient by the Boolean-pair family's kernel has an injective
+joint code, as guaranteed for every representation family.
+-/
+theorem boolPair_quotient_code_is_injective :
+    Function.Injective boolPairRepresentationFamily.quotientEncode :=
+  boolPairRepresentationFamily.quotientEncode_injective
+
 end VLMath.Examples

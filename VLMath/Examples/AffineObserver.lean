@@ -7,7 +7,7 @@ namespace VLMath.Examples
 
 open VLMath
 
-local instance : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 abbrev F2 := ZMod 2
 abbrev TwoBitState := Fin 2 → F2
@@ -55,9 +55,10 @@ are both zero.
 theorem presentObserver_merges_hidden_pair :
     hiddenCopySystem.representationFamily.indistinguishable
       zeroTwoBit hiddenOneTwoBit := by
+  change ∀ index : Unit,
+    firstCoordinate zeroTwoBit = firstCoordinate hiddenOneTwoBit
   intro index
-  cases index
-  simp [representationFamily, zeroTwoBit, hiddenOneTwoBit, firstCoordinate]
+  rfl
 
 /--
 After one declared action, the copied hidden coordinate becomes visible.
@@ -75,7 +76,8 @@ theorem futureObserver_detects_hidden_pair :
       (hiddenCopySystem.wordState [()] zeroTwoBit) =
     firstCoordinate
       (hiddenCopySystem.wordState [()] hiddenOneTwoBit) at hAfterOne
-  norm_num [firstCoordinate, hiddenCopySystem, wordState, sourceStep,
+  norm_num [firstCoordinate, hiddenCopySystem,
+    AffineObserverSystem.wordState, AffineObserverSystem.sourceStep,
     RepresentationFamily.actionWordIterate, copyHiddenToVisible,
     zeroTwoBit, hiddenOneTwoBit] at hAfterOne
 

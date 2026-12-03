@@ -84,6 +84,30 @@ theorem predicts_iff_fiberConsistent
   rfl
 
 /--
+An action task is family-sufficient when every joint indistinguishability
+class has at least one action valid for every source in that class.
+-/
+def fiberActionSufficient (task : ActionTask S) : Prop :=
+  ∀ x, ∃ action : task.Action,
+    ∀ y, F.indistinguishable y x → task.valid y action
+
+/--
+Reuse the indexed observer-family action theorem: a safe policy based on the
+joint observer exists exactly when every representation-family fiber has a
+common valid action.
+-/
+theorem hasSafePolicy_iff_fiberActionSufficient
+    (task : ActionTask S) :
+    Observer.hasSafePolicy F.observerProduct task ↔
+      F.fiberActionSufficient task := by
+  change
+    Observer.hasSafePolicy (Observer.indexedProduct F.componentObserver) task ↔
+      F.fiberActionSufficient task
+  rw [Observer.IndexedProduct.hasSafePolicy_iff_fiber_action_sufficient
+    (family := F.componentObserver) task]
+  rfl
+
+/--
 For a family-consistent prediction task, the canonical quotient factor is a
 predictor defined directly on the information quotient.
 -/

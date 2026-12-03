@@ -1,4 +1,6 @@
 import VLMath.Core.RepresentationFamilyEvolution
+import Mathlib.Logic.Function.Basic
+import Mathlib.Logic.Equiv.Defs
 
 universe u v wIndex wTime
 

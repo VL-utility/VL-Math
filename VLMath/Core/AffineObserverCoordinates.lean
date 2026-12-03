@@ -33,7 +33,7 @@ noncomputable def sourceCoordinates
 theorem sourceCoordinates_apply
     (B : Module.Basis ι K G.futureRowSpace) (state : V) (i : ι) :
     G.sourceCoordinates B state i = (B i).1 state := by
-  simp [sourceCoordinates, coordinateEquiv, Module.Basis.dualBasis_equivFun]
+  simp [sourceCoordinates, coordinateEquiv, project, Module.Basis.dualBasis_equivFun]
 
 /--
 The linear transition written in the selected coordinates. This is the
@@ -110,7 +110,7 @@ theorem sourceCoordinates_sourceStep
   simpa [sourceCoordinates] using h
 
 /-- Decode an original observer directly from the compiled coordinate vector. -/
-def coordinateDecoder
+noncomputable def coordinateDecoder
     (B : Module.Basis ι K G.futureRowSpace) (index : Observer) :
     (ι → K) →ₗ[K] K :=
   (G.observerDecoder index).comp (G.coordinateEquiv B).symm.toLinearMap

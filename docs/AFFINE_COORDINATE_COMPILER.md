@@ -1,6 +1,6 @@
 # Affine coordinate compiler
 
-**Status:** coordinate realization is Lean-formalized in \`VLMath.Core.AffineObserverCoordinates\`. It compiles a supplied finite basis of the future-observable row space into ordinary matrix/vector data. Canonical finite-field basis extraction and a portable checked certificate are the next implementation layer.
+**Status:** coordinate realization is Lean-formalized in `VLMath.Core.AffineObserverCoordinates`. It compiles a supplied finite basis of the future-observable row space into ordinary matrix/vector data. Canonical finite-field basis extraction and a portable checked certificate are the next implementation layer.
 
 ## 1. Input and output
 
@@ -112,17 +112,17 @@ The closure work is governed by dual row operations, not by enumeration of the \
 [Navigable-Compute NCR-006](https://github.com/VL-utility/Navigable-Compute/blob/main/docs/NCR-006.md) already implements this executable algorithm for binary affine systems:
 
 - source rows, matrices, and biases are encoded as exact integer bitsets over \(\mathbb F_2\);
-- \`symbolic_quotient.py\` uses deterministic high-pivot row reduction and dual Krylov closure;
+- `symbolic_quotient.py` uses deterministic high-pivot row reduction and dual Krylov closure;
 - it constructs the quotient operators, offsets, and observer decoders;
-- \`symbolic_quotient_verify.py\` uses a different low-pivot, frontier-based elimination and independently checks the row-space and transition identities;
+- `symbolic_quotient_verify.py` uses a different low-pivot, frontier-based elimination and independently checks the row-space and transition identities;
 - the tests include exhaustive pairwise future-equivalence oracles on small systems, noncommuting actions, constant zero-dimensional quotients, high-rank counterexamples, malformed inputs, and semantic-forgery rejection.
 
 The formal and executable layers therefore have complementary roles:
 
 | Layer | Responsibility |
 |---|---|
-| \`VLMath.Core.AffineObserver\` | Proves the abstract least future-observable row-space and exact affine quotient. |
-| \`VLMath.Core.AffineObserverCoordinates\` | Proves the finite-basis coordinate compiler, matrix transition, decoder, and exactness of coordinates. |
+| `VLMath.Core.AffineObserver` | Proves the abstract least future-observable row-space and exact affine quotient. |
+| `VLMath.Core.AffineObserverCoordinates` | Proves the finite-basis coordinate compiler, matrix transition, decoder, and exactness of coordinates. |
 | NCR-006 producer | Executes canonical \(\mathbb F_2\) row-space closure and constructs a concrete coordinate package. |
 | NCR-006 independent verifier | Replays the proof obligations using an independently structured elimination algorithm. |
 | Future Lean certificate checker | Checks the same serialized finite-field certificate inside the formal proof environment. |

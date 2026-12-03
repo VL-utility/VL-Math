@@ -1,5 +1,5 @@
 import VLMath.Core.FutureObserver
-import Mathlib.LinearAlgebra.Dual.Defs
+import Mathlib.LinearAlgebra.Dual.Basis
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Span.Basic
 

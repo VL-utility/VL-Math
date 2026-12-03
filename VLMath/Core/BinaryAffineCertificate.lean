@@ -16,7 +16,7 @@ variable {n : Nat} {Action : Type uAction} {Observer : Type uObserver}
 variable [Fintype Action] [Fintype Observer]
 
 /-- A fully declared finite-dimensional binary-affine source. -/
-structure Source (n : Nat) (Action Observer : Type) where
+structure Source (n : Nat) (Action : Type uAction) (Observer : Type uObserver) where
   transition : Action → Matrix (Fin n) (Fin n) F2
   bias : Action → (Fin n → F2)
   observerRows : Observer → (Fin n → F2)
@@ -38,7 +38,7 @@ def wordPullback (source : Source n Action Observer) :
     List Action → (Fin n → F2) → (Fin n → F2)
   | [], row => row
   | action :: rest, row =>
-      pullback source.transition action (wordPullback source rest row)
+      pullback (source.transition action) (wordPullback source rest row)
 
 /-- Linear combination of the rows in a proposed quotient basis. -/
 def combineRows {rank : Nat}
@@ -161,15 +161,16 @@ theorem verify_complete (source : Source n Action Observer)
 /-- Pairing distributes over source-state addition. -/
 theorem dot_add (row x y : Fin n → F2) :
     dot row (x + y) = dot row x + dot row y := by
-  simp [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  simp [dot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 /-- Pairing a row with a matrix action equals pairing its matrix pullback. -/
 theorem dot_matrixAction (row state : Fin n → F2)
     (matrix : Matrix (Fin n) (Fin n) F2) :
     dot row (fun i => ∑ j : Fin n, matrix i j * state j) =
       dot (pullback matrix row) state := by
-  simp [dot, pullback, Finset.mul_sum, Finset.sum_mul,
-    Finset.sum_comm, mul_assoc, mul_left_comm, mul_comm]
+  simp only [dot, pullback, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp [mul_assoc, mul_left_comm, mul_comm]
 
 /-- Pairing distributes over a finite linear combination of rows. -/
 theorem dot_combineRows {rank : Nat}
@@ -177,8 +178,9 @@ theorem dot_combineRows {rank : Nat}
     (coeff : Fin rank → F2) (state : Fin n → F2) :
     dot (combineRows basis coeff) state =
       ∑ i : Fin rank, coeff i * dot (basis i) state := by
-  simp [dot, combineRows, Finset.mul_sum, Finset.sum_mul,
-    Finset.sum_comm, mul_assoc, mul_left_comm, mul_comm]
+  simp only [dot, combineRows, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp [mul_assoc, mul_left_comm, mul_comm]
 
 /--
 The packet's coordinate projection commutes with every declared affine
@@ -188,8 +190,8 @@ theorem project_sourceStep (source : Source n Action Observer)
     (packet : Packet source)
     (hvalid : IsValid source packet)
     (action : Action) (state : Fin n → F2) :
-    project source packet (sourceStep source action state) =
-      quotientStep source packet action (project source packet state) := by
+    project packet (sourceStep source action state) =
+      quotientStep packet action (project packet state) := by
   funext i
   rcases hvalid with ⟨_, _, hpull, hoff, _, _⟩
   have hpullRow :
@@ -199,7 +201,7 @@ theorem project_sourceStep (source : Source n Action Observer)
     funext k
     exact hpull action i k
   simp only [project, quotientStep, sourceStep]
-  rw [dot_add, dot_matrixAction, hpullRow, dot_combineRows, hoff]
+  rw [dot_add, dot_matrixAction, hpullRow, dot_combineRows, hoff action i]
 
 end BinaryAffineCertificate
 end VLMath

@@ -65,8 +65,7 @@ def sourceStep (source : Source n Action Observer) (action : Action)
 A proposed quotient packet. All fields are finite data; the checker below
 validates their semantics against the supplied source.
 -/
-structure Packet (source : Source n Action Observer)
-    (Action Observer : Type) where
+structure Packet (source : Source n Action Observer) where
   rank : Nat
   basisRows : Fin rank → (Fin n → F2)
   rightInverse : Matrix (Fin n) (Fin rank) F2
@@ -76,14 +75,12 @@ structure Packet (source : Source n Action Observer)
   futureWitnesses : Fin rank → List (List Action × Observer × F2)
 
 /-- The exact source-state projection encoded by a packet's basis rows. -/
-def project (packet : Packet (n := n) (Action := Action)
-    (Observer := Observer) source Action Observer)
+def project (packet : Packet source)
     (state : Fin n → F2) : Fin packet.rank → F2 :=
   fun i => dot (packet.basisRows i) state
 
 /-- One affine transition in the proposed quotient coordinates. -/
-def quotientStep (packet : Packet (n := n) (Action := Action)
-    (Observer := Observer) source Action Observer)
+def quotientStep (packet : Packet source)
     (action : Action) (code : Fin packet.rank → F2) :
     Fin packet.rank → F2 :=
   fun i => (∑ j : Fin packet.rank,
@@ -103,8 +100,7 @@ Together, these are the finite equations needed for a minimal future-observer
 coordinate package. The checker does not accept hashes as a substitute.
 -/
 def IsValid (source : Source n Action Observer)
-    (packet : Packet (n := n) (Action := Action)
-      (Observer := Observer) source Action Observer) : Prop :=
+    (packet : Packet source) : Prop :=
   (packet.rank ≤ n) ∧
   (∀ i j : Fin packet.rank,
     (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
@@ -129,8 +125,7 @@ Executable finite checker. It enumerates only finite matrix/vector equations;
 it never enumerates the 2^n source states.
 -/
 def verify (source : Source n Action Observer)
-    (packet : Packet (n := n) (Action := Action)
-      (Observer := Observer) source Action Observer) : Bool :=
+    (packet : Packet source) : Bool :=
   decide (packet.rank ≤ n) &&
   decide (∀ i j : Fin packet.rank,
     (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
@@ -152,15 +147,13 @@ def verify (source : Source n Action Observer)
 
 /-- A successful Boolean check implies every semantic certificate obligation. -/
 theorem verify_sound (source : Source n Action Observer)
-    (packet : Packet (n := n) (Action := Action)
-      (Observer := Observer) source Action Observer)
+    (packet : Packet source)
     (h : verify source packet = true) : IsValid source packet := by
   simpa [verify, IsValid, Bool.and_eq_true, decide_eq_true_eq] using h
 
 /-- The verifier is complete for the stated semantic certificate predicate. -/
 theorem verify_complete (source : Source n Action Observer)
-    (packet : Packet (n := n) (Action := Action)
-      (Observer := Observer) source Action Observer)
+    (packet : Packet source)
     (h : IsValid source packet) : verify source packet = true := by
   simpa [verify, IsValid, Bool.and_eq_true, decide_eq_true_eq] using h
 
@@ -191,8 +184,7 @@ The packet's coordinate projection commutes with every declared affine
 source transition. This is the matrix/vector law used by the runtime backend.
 -/
 theorem project_sourceStep (source : Source n Action Observer)
-    (packet : Packet (n := n) (Action := Action)
-      (Observer := Observer) source Action Observer)
+    (packet : Packet source)
     (hvalid : IsValid source packet)
     (action : Action) (state : Fin n → F2) :
     project source packet (sourceStep source action state) =

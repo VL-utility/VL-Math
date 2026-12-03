@@ -13,11 +13,35 @@ next phase's visible coordinate, and conversely.
 theorem movingFrame_kernelEquivalentAlongStep (phase : Bool) :
     movingFrameEvolution.kernelEquivalentAlongStep phase := by
   intro left right
-  cases phase <;>
-    simp [RepresentationFamilyEvolution.kernelEquivalentAlongStep,
-      movingFrameEvolution, phaseFamily, swapFrameCoordinates]
+  cases phase with
+  | false =>
+      change
+        (∀ _ : Unit, left.1 = right.1) ↔
+          (∀ _ : Unit,
+            (swapFrameCoordinates left).2 =
+              (swapFrameCoordinates right).2)
+      constructor
+      · intro h index
+        have hFirst := h ()
+        simpa [swapFrameCoordinates] using hFirst
+      · intro h index
+        have hAfter := h ()
+        simpa [swapFrameCoordinates] using hAfter
+  | true =>
+      change
+        (∀ _ : Unit, left.2 = right.2) ↔
+          (∀ _ : Unit,
+            (swapFrameCoordinates left).1 =
+              (swapFrameCoordinates right).1)
+      constructor
+      · intro h index
+        have hSecond := h ()
+        simpa [swapFrameCoordinates] using hSecond
+      · intro h index
+        have hAfter := h ()
+        simpa [swapFrameCoordinates] using hAfter
 
- /-- The coordinate swap is a bijection, hence in particular surjective. -/
+/-- The coordinate swap is a bijection, hence in particular surjective. -/
 theorem swapFrameCoordinates_surjective :
     Function.Surjective swapFrameCoordinates := by
   intro target

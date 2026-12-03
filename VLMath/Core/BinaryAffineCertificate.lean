@@ -145,7 +145,7 @@ def verify (source : Source n Action Observer)
                 packet.observerDecoder observer i * packet.basisRows i k) &&
             decide (∀ i : Fin packet.rank, ∀ k : Fin n,
               packet.basisRows i k =
-                witnessRow source (packet.futureWitnesses i) k))))
+                witnessRow source (packet.futureWitnesses i) k)))))
  
 /-- A successful Boolean check implies every semantic certificate obligation. -/
 theorem verify_sound (source : Source n Action Observer)

@@ -137,15 +137,27 @@ The algorithm must not promise a small quotient merely because the present obser
 
 The method assumes a fully declared total affine action family and linear observers. It does not infer unknown laws, prove a physical process follows those laws, or directly cover nonlinear, time-varying, or nondeterministic transitions. A nonlinear feature lift needs its own closure proof and growth bound.
 
-## 7. Next implementation milestone
+## 7. First GF(2) certificate checker
 
-The next concrete milestone is a finite-field certificate schema shared with NCR-006:
+The new `VLMath.Core.BinaryAffineCertificate` module defines a finite packet over \\(\\mathbb F_2\\). Relative to a supplied source, the packet carries:
 
-- canonical basis rows and pivot convention;
-- source identity and dimensions;
-- one induced matrix and offset per action;
-- observer decoder rows;
-- explicit rank/closure witness;
-- independent replay rules and malformed-certificate refusal.
+- proposed basis rows and a right-inverse matrix witnessing their independence;
+- one induced quotient matrix and one affine offset per source action;
+- a decoder row for every original observer;
+- for each proposed basis row, a finite linear-combination witness built from actual finite-word observer pullbacks.
 
-The Lean proof should validate semantic equations, not trust a producer digest. Once the finite-field certificate is checked, the same matrix/vector package can be passed to an E-CPU or other runtime adapter, where source identity, authorization, and observed execution remain separate obligations.
+The Boolean verifier checks the following finite equations:
+
+1. the right-inverse identity;
+2. each proposed quotient-matrix row equals the corresponding source-matrix pullback of a basis row;
+3. each affine offset equals that basis row evaluated on the source bias;
+4. each original observer row is reconstructed by its decoder;
+5. each basis row equals its submitted finite-future generation witness.
+
+The module proves **soundness and completeness of the Boolean checker for this exact equation predicate**, and proves that the checked coordinate projection commutes with every source affine transition. The packet is source-relative: a changed transition or observer is checked against the changed source and will generally invalidate the equations. A digest may be useful for transport integrity, but it is not used as a proof premise.
+
+This is an initial certificate kernel, not yet the complete minimality theorem. The next formal obligation is to show that finite-future generation witnesses give basis-span inclusion in the future row space, while observer decoding plus pullback closure give the reverse inclusion. That yields equality of row spaces and lets the already-verified basis coordinates inherit the exact future quotient and its minimal dimension.
+
+## 8. Runtime boundary
+
+Once the finite-field certificate is fully checked, the same matrix/vector package can be passed to an E-CPU or other runtime adapter. Source identity, authorization, execution, and observed runtime behaviour remain separate obligations from algebraic certificate correctness.

@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Dual.Basis
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Span.Basic
 
-universe u v wLabel wObserver
+universe uK uV uLabel uObserver
 
 namespace VLMath
 
@@ -14,7 +14,8 @@ and a translation, while each observer is a linear functional on the source
 state space.
 -/
 structure AffineObserverSystem
-    (K V Label Observer : Type*)
+    (K : Type uK) (V : Type uV)
+    (Label : Type uLabel) (Observer : Type uObserver)
     [Field K] [AddCommGroup V] [Module K V] where
   linearPart : Label → V →ₗ[K] V
   bias : Label → V
@@ -22,7 +23,8 @@ structure AffineObserverSystem
 
 namespace AffineObserverSystem
 
-variable {K V Label Observer : Type*}
+variable {K : Type uK} {V : Type uV}
+variable {Label : Type uLabel} {Observer : Type uObserver}
 variable [Field K] [AddCommGroup V] [Module K V]
 variable (G : AffineObserverSystem K V Label Observer)
 
@@ -36,10 +38,12 @@ def sourceStep (action : Label) (state : V) : V :=
   G.linearPart action state + G.bias action
 
 /-- Execute a finite action word from left to right. -/
-def wordState (word : List Label) (initial : V) : V :=
+def wordState
+    (system : AffineObserverSystem K V Label Observer)
+    (word : List Label) (initial : V) : V :=
   RepresentationFamily.actionWordIterate
     (fun (action : Label) (current : V) =>
-      G.sourceStep action current) word initial
+      system.sourceStep action current) word initial
 
 /-- The original linear observers as a representation family. -/
 def representationFamily :
@@ -75,11 +79,12 @@ Pull an observer covector through a finite action word. For a word
 a :: rest, the source executes a first, so the resulting covector is the
 pullback of the rest-word covector through the linear part of a.
 -/
-def wordPullback :
+def wordPullback
+    (system : AffineObserverSystem K V Label Observer) :
     List Label → (V →ₗ[K] K) → (V →ₗ[K] K)
   | [], row => row
   | action :: rest, row =>
-      (G.wordPullback rest row).comp (G.linearPart action)
+      (system.wordPullback rest row).comp (system.linearPart action)
 
 /-- The set of all observer rows pulled back through finite action words. -/
 def futureRowSet : Set (V →ₗ[K] K) :=

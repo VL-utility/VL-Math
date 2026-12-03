@@ -337,5 +337,77 @@ theorem actionFutureObservation_mk {Label : Type wAction}
       (F.component index).encode (actionWordIterate step word source) := rfl
 
 
+
+/--
+The complete future-observation behaviour of a source state, indexed by all
+finite action words and all original observer coordinates. This is a
+rooted, action-labelled observation tree written extensionally as a function
+on words.
+-/
+def actionBehavior {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (source : S.Carrier) :
+    ∀ wordAndIndex : List Label × Index,
+      (F.component wordAndIndex.2).Code :=
+  fun wordAndIndex =>
+    (F.component wordAndIndex.2).encode
+      (actionWordIterate step wordAndIndex.1 source)
+
+/--
+Taking one action and then observing the remaining future tree is the same
+as taking the corresponding action-prefixed subtree of the original tree.
+This is the derivative/shift law for future behaviour.
+-/
+theorem actionBehavior_shift {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (label : Label) (source : S.Carrier)
+    (word : List Label) (index : Index) :
+    F.actionBehavior step (step label source) (word, index) =
+      F.actionBehavior step source (label :: word, index) := rfl
+
+/--
+The action-future quotient is faithfully represented by complete future
+behaviour trees. It is the quotient's canonical product encoding.
+-/
+def actionFutureBehavior {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) :
+    (F.actionFutureFamily step).sourceQuotient →
+      ∀ wordAndIndex : List Label × Index,
+        (F.component wordAndIndex.2).Code :=
+  (F.actionFutureFamily step).quotientEncode
+
+/-- The future-behaviour code on a quotient class is its source behaviour. -/
+theorem actionFutureBehavior_mk {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) (source : S.Carrier) :
+    F.actionFutureBehavior step
+        (Quotient.mk (F.actionFutureFamily step).setoid source) =
+      F.actionBehavior step source := rfl
+
+/-- Distinct action-future quotient states have distinct behaviour trees. -/
+theorem actionFutureBehavior_injective {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) :
+    Function.Injective (F.actionFutureBehavior step) :=
+  (F.actionFutureFamily step).quotientEncode_injective
+
+/--
+Each induced quotient action acts on the behaviour tree by taking its
+corresponding derivative: the coordinate at word w after action a is
+the original coordinate at the prefixed word a :: w.
+-/
+theorem actionFutureQuotientTransition_behavior_shift {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (label : Label) (source : S.Carrier)
+    (word : List Label) (index : Index) :
+    F.actionFutureBehavior step
+        (F.actionFutureQuotientTransition step label
+          (Quotient.mk (F.actionFutureFamily step).setoid source))
+        (word, index) =
+      F.actionFutureBehavior step
+        (Quotient.mk (F.actionFutureFamily step).setoid source)
+        (label :: word, index) := by
+  rw [F.actionFutureQuotientTransition_mk]
+  rfl
+
+
 end RepresentationFamily
 end VLMath

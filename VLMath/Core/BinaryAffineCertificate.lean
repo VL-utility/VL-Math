@@ -13,6 +13,7 @@ local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 abbrev F2 := ZMod 2
 
 variable {n : Nat} {Action : Type uAction} {Observer : Type uObserver}
+variable [Fintype Action] [Fintype Observer]
 
 /-- A fully declared finite-dimensional binary-affine source. -/
 structure Source (n : Nat) (Action Observer : Type) where

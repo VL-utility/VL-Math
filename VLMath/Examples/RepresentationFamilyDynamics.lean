@@ -19,7 +19,7 @@ def firstCoordinateOnlyFamily :
       encode := Prod.fst }
 
 /-- A state transition that changes only the unobserved coordinate. -/
-def toggleSecondCoordinate (state : Bool × Bool) : Bool × Bool :=
+def toggleSecondCoordinate (state : dynamicsBoolPairStructure.Carrier) : dynamicsBoolPairStructure.Carrier :=
   (state.1, !state.2)
 
 /--
@@ -29,11 +29,11 @@ transition descends to the quotient state space.
 theorem toggleSecondCoordinate_is_compatible :
     firstCoordinateOnlyFamily.transitionCompatible
       toggleSecondCoordinate := by
-  intro left right hKernel
-  exact hKernel ()
+  intro left right hKernel index
+  exact hKernel index
 
 /-- A transition that copies the hidden coordinate into the observed one. -/
-def copySecondIntoFirst (state : Bool × Bool) : Bool × Bool :=
+def copySecondIntoFirst (state : dynamicsBoolPairStructure.Carrier) : dynamicsBoolPairStructure.Carrier :=
   (state.2, state.2)
 
 /--
@@ -87,7 +87,7 @@ theorem copySecondIntoFirst_does_not_descend :
       copySecondIntoFirst).1 hDescends)
 
 /-- The property of having first coordinate true is visible to the family. -/
-def firstCoordinateIsTrue (state : Bool × Bool) : Prop :=
+def firstCoordinateIsTrue (state : dynamicsBoolPairStructure.Carrier) : Prop :=
   state.1 = true
 
 /-- This source predicate is constant on every first-coordinate kernel class. -/
@@ -95,8 +95,11 @@ theorem firstCoordinateIsTrue_is_compatible :
     firstCoordinateOnlyFamily.predicateCompatible
       firstCoordinateIsTrue := by
   intro left right hKernel
-  change (left.1 = true) ↔ (right.1 = true)
-  rw [hKernel ()]
+  have hFirst : left.1 = right.1 := by
+    simpa using hKernel ()
+  constructor <;> intro h
+  · exact hFirst ▸ h
+  · exact hFirst.symm ▸ h
 
 /-- The predicate is therefore a well-defined property of quotient states. -/
 def firstCoordinateQuotientPredicate :
@@ -106,12 +109,17 @@ def firstCoordinateQuotientPredicate :
 
 /-- The quotient predicate agrees with the observed source property. -/
 theorem firstCoordinateQuotientPredicate_correct
-    (source : Bool × Bool) :
+    (source : dynamicsBoolPairStructure.Carrier) :
     firstCoordinateQuotientPredicate
       (Quotient.mk firstCoordinateOnlyFamily.setoid source) ↔
         firstCoordinateIsTrue source := by
-  rw [firstCoordinateOnlyFamily.quotientPredicate_mk
-    firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible source]
+  change
+    firstCoordinateOnlyFamily.quotientPredicate
+      firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible
+      (Quotient.mk firstCoordinateOnlyFamily.setoid source) ↔
+    firstCoordinateIsTrue source
+  exact firstCoordinateOnlyFamily.quotientPredicate_mk
+    firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible source
 
 /--
 The visible first-coordinate property remains invariant under the induced

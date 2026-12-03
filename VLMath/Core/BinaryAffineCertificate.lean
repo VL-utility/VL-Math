@@ -219,8 +219,11 @@ theorem witnessRow_mem_futureRowSpace
   | cons witness rest ih =>
       simp only [witnessRow, List.map_cons, List.sum_cons]
       apply Submodule.add_mem
-      · apply Submodule.smul_mem
-        exact Submodule.subset_span ⟨(witness.1, witness.2.1), rfl⟩
+      · have hmem :
+            wordPullback source witness.1 (source.observerRows witness.2.1) ∈
+              futureRowSet source := by
+          exact ⟨(witness.1, witness.2.1), rfl⟩
+        exact Submodule.smul_mem _ _ (Submodule.subset_span hmem)
       · exact ih
 
 /-- Every proposed basis row is contained in the true future-observable row space. -/
@@ -289,10 +292,13 @@ theorem pullback_packetRowSpace_mem
       rcases hx with ⟨i, rfl⟩
       exact hBasis i
   | zero =>
+      rw [map_zero f]
       exact (packetRowSpace packet).zero_mem
   | add x y hx hy =>
+      rw [map_add f]
       exact (packetRowSpace packet).add_mem hx hy
   | smul scalar x hx =>
+      rw [map_smul f]
       exact (packetRowSpace packet).smul_mem scalar hx
 
 /-- Every original observer row belongs to the packet's proposed row space. -/
@@ -316,7 +322,8 @@ theorem futureRowSet_subset_packetRowSpace
     (packet : Packet n Action Observer source)
     (hvalid : IsValid source packet) :
     futureRowSet source ⊆ packetRowSpace packet := by
-  rintro row ⟨word, observer, rfl⟩
+  rintro row ⟨pair, rfl⟩
+  rcases pair with ⟨word, observer⟩
   induction word with
   | nil =>
       simpa [wordPullback] using

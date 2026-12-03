@@ -66,7 +66,8 @@ def sourceStep (source : Source n Action Observer) (action : Action)
 A proposed quotient packet. All fields are finite data; the checker below
 validates their semantics against the supplied source.
 -/
-structure Packet (source : Source n Action Observer) where
+structure Packet (n : Nat) (Action : Type uAction) (Observer : Type uObserver)
+    (source : Source n Action Observer) where
   rank : Nat
   basisRows : Fin rank → (Fin n → F2)
   rightInverse : Matrix (Fin n) (Fin rank) F2
@@ -76,12 +77,12 @@ structure Packet (source : Source n Action Observer) where
   futureWitnesses : Fin rank → List (List Action × Observer × F2)
 
 /-- The exact source-state projection encoded by a packet's basis rows. -/
-def project (packet : Packet source)
+def project (packet : Packet n Action Observer source)
     (state : Fin n → F2) : Fin packet.rank → F2 :=
   fun i => dot (packet.basisRows i) state
 
 /-- One affine transition in the proposed quotient coordinates. -/
-def quotientStep (packet : Packet source)
+def quotientStep (packet : Packet n Action Observer source)
     (action : Action) (code : Fin packet.rank → F2) :
     Fin packet.rank → F2 :=
   fun i => (∑ j : Fin packet.rank,
@@ -101,60 +102,60 @@ Together, these are the finite equations needed for a minimal future-observer
 coordinate package. The checker does not accept hashes as a substitute.
 -/
 def IsValid (source : Source n Action Observer)
-    (packet : Packet source) : Prop :=
-  (packet.rank ≤ n) ∧
-  (∀ i j : Fin packet.rank,
-    (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
-      if i = j then 1 else 0) ∧
-  (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
-    pullback (source.transition action) (packet.basisRows i) k =
-      ∑ j : Fin packet.rank,
-        packet.quotientMatrices action i j * packet.basisRows j k) ∧
-  (∀ action : Action, ∀ i : Fin packet.rank,
-    packet.quotientBias action i =
-      dot (packet.basisRows i) (source.bias action)) ∧
-  (∀ observer : Observer, ∀ k : Fin n,
-    source.observerRows observer k =
-      ∑ i : Fin packet.rank,
-        packet.observerDecoder observer i * packet.basisRows i k) ∧
-  (∀ i : Fin packet.rank, ∀ k : Fin n,
-    packet.basisRows i k =
-      witnessRow source (packet.futureWitnesses i) k)
+    (packet : Packet n Action Observer source) : Prop :=
+  (((((packet.rank ≤ n ∧
+    (∀ i j : Fin packet.rank,
+      (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
+        if i = j then 1 else 0)) ∧
+    (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
+      pullback (source.transition action) (packet.basisRows i) k =
+        ∑ j : Fin packet.rank,
+          packet.quotientMatrices action i j * packet.basisRows j k)) ∧
+    (∀ action : Action, ∀ i : Fin packet.rank,
+      packet.quotientBias action i =
+        dot (packet.basisRows i) (source.bias action))) ∧
+    (∀ observer : Observer, ∀ k : Fin n,
+      source.observerRows observer k =
+        ∑ i : Fin packet.rank,
+          packet.observerDecoder observer i * packet.basisRows i k)) ∧
+    (∀ i : Fin packet.rank, ∀ k : Fin n,
+      packet.basisRows i k =
+        witnessRow source (packet.futureWitnesses i) k)
 
 /--
 Executable finite checker. It enumerates only finite matrix/vector equations;
 it never enumerates the 2^n source states.
 -/
 def verify (source : Source n Action Observer)
-    (packet : Packet source) : Bool :=
-  decide (packet.rank ≤ n) &&
-  decide (∀ i j : Fin packet.rank,
-    (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
-      if i = j then 1 else 0) &&
-  decide (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
-    pullback (source.transition action) (packet.basisRows i) k =
-      ∑ j : Fin packet.rank,
-        packet.quotientMatrices action i j * packet.basisRows j k) &&
-  decide (∀ action : Action, ∀ i : Fin packet.rank,
-    packet.quotientBias action i =
-      dot (packet.basisRows i) (source.bias action)) &&
-  decide (∀ observer : Observer, ∀ k : Fin n,
-    source.observerRows observer k =
-      ∑ i : Fin packet.rank,
-        packet.observerDecoder observer i * packet.basisRows i k) &&
-  decide (∀ i : Fin packet.rank, ∀ k : Fin n,
-    packet.basisRows i k =
-      witnessRow source (packet.futureWitnesses i) k)
+    (packet : Packet n Action Observer source) : Bool :=
+  (((((decide (packet.rank ≤ n) &&
+    decide (∀ i j : Fin packet.rank,
+      (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
+        if i = j then 1 else 0)) &&
+    decide (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
+      pullback (source.transition action) (packet.basisRows i) k =
+        ∑ j : Fin packet.rank,
+          packet.quotientMatrices action i j * packet.basisRows j k)) &&
+    decide (∀ action : Action, ∀ i : Fin packet.rank,
+      packet.quotientBias action i =
+        dot (packet.basisRows i) (source.bias action))) &&
+    decide (∀ observer : Observer, ∀ k : Fin n,
+      source.observerRows observer k =
+        ∑ i : Fin packet.rank,
+          packet.observerDecoder observer i * packet.basisRows i k)) &&
+    decide (∀ i : Fin packet.rank, ∀ k : Fin n,
+      packet.basisRows i k =
+        witnessRow source (packet.futureWitnesses i) k)
 
 /-- A successful Boolean check implies every semantic certificate obligation. -/
 theorem verify_sound (source : Source n Action Observer)
-    (packet : Packet source)
+    (packet : Packet n Action Observer source)
     (h : verify source packet = true) : IsValid source packet := by
   simpa [verify, IsValid, Bool.and_eq_true, decide_eq_true_eq] using h
 
 /-- The verifier is complete for the stated semantic certificate predicate. -/
 theorem verify_complete (source : Source n Action Observer)
-    (packet : Packet source)
+    (packet : Packet n Action Observer source)
     (h : IsValid source packet) : verify source packet = true := by
   simpa [verify, IsValid, Bool.and_eq_true, decide_eq_true_eq] using h
 
@@ -187,7 +188,7 @@ The packet's coordinate projection commutes with every declared affine
 source transition. This is the matrix/vector law used by the runtime backend.
 -/
 theorem project_sourceStep (source : Source n Action Observer)
-    (packet : Packet source)
+    (packet : Packet n Action Observer source)
     (hvalid : IsValid source packet)
     (action : Action) (state : Fin n → F2) :
     project packet (sourceStep source action state) =

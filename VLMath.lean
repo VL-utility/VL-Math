@@ -15,6 +15,7 @@ import VLMath.Examples.ObserverProduct
 import VLMath.Examples.RepresentationFamily
 import VLMath.Core.ObserverAlgebra
 import VLMath.Core.ObserverFamily
+import VLMath.Core.RepresentationObserverBridge
 import VLMath.Examples.ObserverFamily
 import VLMath.Core.ObserverCoarsening
 import VLMath.Examples.ObserverCoarsening

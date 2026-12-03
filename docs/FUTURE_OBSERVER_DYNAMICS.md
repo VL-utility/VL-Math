@@ -20,9 +20,9 @@ formalizes this obstruction exactly. This development adds a canonical
 repair: close the observation family under every finite future iterate of
 the declared transition.
 
-Let $X$ be a source carrier, let $T : X \\to X$ be a deterministic
-transition, and let $F=(R_i)_{i\\in I}$ be a family of representations.
-Write $T^0=\\mathrm{id}$ and $T^{n+1}=T^n\\circ T$. Define
+Let X be a source carrier, let T : X -> X be a deterministic transition,
+and let F = (R_i) be a family of representations indexed by I. Write
+T^0 = id and T^(n+1) = T^n o T. Define
 
 \[
 x\equiv_{F,T}^{+}y
@@ -133,8 +133,7 @@ The family is indexed by (A^*\times I). The theorem
 `action_stable_relation_subrelation_future` proves that it is the greatest
 relation contained in the current observer kernel that is preserved by every
 declared action. For each (a\in A), the theorem
-`actionFuture_transitionCompatible` permits a quotient transition
-(overline T_a([x])=[T_a x]), and
+`actionFuture_transitionCompatible` permits a quotient transition Tbar_a([x]) = [T_a x], and
 `actionFutureQuotientTransition_mk` verifies the commuting law. Future
 observations after any finite action word factor through the same quotient.
 

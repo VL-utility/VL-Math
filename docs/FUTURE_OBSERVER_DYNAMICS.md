@@ -1,9 +1,10 @@
 # Future-observer dynamics and the maximal stable quotient
 
 **Status:** Formalized in `VLMath.Core.FutureObserver`; this is an exact
-mathematical construction for a declared deterministic transition and an
-already declared representation family. The pinned Lean CI build is the
-verification gate.
+mathematical construction for a declared deterministic transition or an
+action-labelled deterministic transition system, together with an already
+declared representation family. The pinned Lean CI build is the verification
+gate.
 
 ## 1. The gap between a view and a dynamical state
 
@@ -80,7 +81,42 @@ The theorem is conditional only on the supplied source transition and
 observation family; it does not claim those declarations correctly model an
 external machine or environment.
 
-## 3. The quotient remains observationally complete
+## 3. Action-labelled dynamics
+
+The source dynamics in the wider VL-Utility ecosystem are often action
+labelled: an E-CPU instruction, a Virtual Ground operation, a host action, or
+a generated processor operator selects one transition from a family. The
+module therefore also defines `actionWordIterate` and
+`actionFutureFamily`.
+
+Let (A) be an action alphabet and (T_a:X\to X) the deterministic
+transition associated with (a\in A). For a finite word
+(w=a_1\cdots a_k\in A^*), write (T_w) for its sequential execution.
+The action-future kernel is
+
+[
+x\equiv^+_{F,A}y
+\iff
+\forall w\in A^*,\;\forall i\in I,\;
+R_i(T_w x)=R_i(T_w y).
+]
+
+The family is indexed by (A^*\times I). The theorem
+`action_stable_relation_subrelation_future` proves that it is the greatest
+relation contained in the current observer kernel that is preserved by every
+declared action. For each (a\in A), the theorem
+`actionFuture_transitionCompatible` permits a quotient transition
+(overline T_a([x])=[T_a x]), and
+`actionFutureQuotientTransition_mk` verifies the commuting law. Future
+observations after any finite action word factor through the same quotient.
+
+This is the more direct formal bridge to the total finite labelled transition
+systems in VL-Buildout and the multi-operator affine/nonlinear grounds in
+Navigable-Compute. The original single-step construction is retained for
+systems represented by one deterministic tick.
+
+
+## 4. The quotient remains observationally complete
 
 For every time (n) and original observer index (i), the definition
 `futureObservation` factors that future observation through the future
@@ -94,7 +130,7 @@ The quotient is therefore not merely a stable state abstraction. It is an
 exact state space from which the entire declared finite-time observation
 trajectory can be recovered.
 
-## 4. Connections across VL-Utility
+## 5. Connections across VL-Utility
 
 This result joins several existing mathematical developments:
 
@@ -127,7 +163,7 @@ This result joins several existing mathematical developments:
    particular runtime, KV-cache, network path, or model implementation has
    already met it.
 
-## 5. What this result does not claim
+## 6. What this result does not claim
 
 - It does not infer (T) from finitely many observations.
 - It does not prove that an observed recurrence is the external system's
@@ -142,13 +178,14 @@ A finite implementation must declare its horizon, feature budget, and
 evidence scope. If a required distinction lies beyond that horizon, the
 result is a finite-horizon approximation, not this all-future quotient.
 
-## 6. Next formal questions
+## 7. Next formal questions
 
 - Prove finite-horizon quotient refinement and its stabilization bound for
   finite source carriers.
 - Compare all-future Moore quotients with exact weighted/Hankel residual
   spaces, including strict rank-versus-class examples.
-- Add labelled action families and nondeterministic transitions, where
-  successor observations must be handled as sets or relations.
+- Extend the action-labelled result to nondeterministic transitions, where
+  successor observations must be handled as sets, relations, or may/must
+  semantics.
 - Add observer acquisition costs and characterize budgeted approximations
   without weakening the proof status of the all-future construction.

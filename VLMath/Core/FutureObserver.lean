@@ -467,7 +467,7 @@ theorem actionFuture_idempotent {Label : Type wAction}
     intro outerWord innerIndex
     rcases innerIndex with ⟨innerWord, index⟩
     have hFuture := (F.actionFutureIndistinguishable_iff step x y).1 h
-    have hCombined := hFuture (innerWord ++ outerWord) index
+    have hCombined := hFuture (outerWord ++ innerWord) index
     simpa [RepresentationFamily.actionFutureFamily,
       RepresentationFamily.actionWordIterate_append] using hCombined
 

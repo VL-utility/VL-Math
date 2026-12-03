@@ -179,6 +179,23 @@ The Lean examples include:
 
 The binary shear is deliberately small: it is a direct witness that a one-bit present observer need not admit a one-bit future-stable quotient.
 
-## 8. Runtime boundary
+## 8. NCR-006 producer interoperability
+
+The certificate checker now has a live producer bridge in [Navigable-Compute](https://github.com/VL-utility/Navigable-Compute), merged as [PR #1](https://github.com/VL-utility/Navigable-Compute/pull/1) at `ea1e5253`.
+
+The NCR-006 exporter preserves its canonical high-pivot basis and adds two pieces of proof data that are required by this Lean packet format:
+
+- a right-inverse matrix derived from the identity pivot columns of the reduced basis;
+- for each basis row, a finite XOR derivation from actual finite-word observer pullbacks, tracked through the producer's row-reduction operations.
+
+The exporter also carries the quotient matrices, affine offsets and observer decoders produced by NCR-006. An independent producer-side verifier replays the source-bound equations and future-span result before serialization. The canonical wire schema is `vl-math.binary-affine-certificate.v0.1`.
+
+A dedicated cross-repository GitHub workflow checks out the current VL-Math `main`, builds the pinned Lean 4.36.0 / Mathlib kernel, generates Lean source from the actual NCR-006 output, and compiles the generated module. This has passed for the two-bit hidden-coordinate shear. The Python producer tests also exercise a 128-bit source with exact three-dimensional future quotient and a 10,269-byte packet.
+
+This makes the boundary explicit: NCR-006 constructs a candidate quotient and its finite provenance; its independent Python audit checks source and certificate equations; Lean then verifies the same finite packet against the formal checker and supplies the exactness theorems. Source authentication and actual runtime execution remain distinct obligations.
+
+## 9. Runtime boundary
+
+
 
 Once the finite-field certificate is fully checked, the same matrix/vector package can be passed to an E-CPU or other runtime adapter. Source identity, authorization, execution, and observed runtime behaviour remain separate obligations from algebraic certificate correctness.

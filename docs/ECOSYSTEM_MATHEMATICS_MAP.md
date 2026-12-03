@@ -67,17 +67,19 @@ VL-K's layered contraction is a promising arithmetic bridge. For congruent state
 
 ## 4. What has been formalized in the current research branch
 
-The merged future-observer development adds action-labelled completion to the VL-Math representation-family vocabulary. The affine specialization in PR #20 now extends this to vector spaces and affine actions. For a family F=(R_i) and declared deterministic action transitions T_a,
+The merged future-observer development adds action-labelled completion to the VL-Math representation-family vocabulary. The affine specialization in PR #20 extends this to vector spaces and affine actions. For a family F=(R_i) and declared deterministic action transitions T_a,
 
     x ~+ y  iff  R_i(T_w x) = R_i(T_w y) for every finite action word w and observer i.
 
 The branch proves the future kernel is the greatest relation contained in the present kernel and preserved by every action. It constructs the induced quotient transition for each action, factors all future observations through the quotient, represents quotient states by their complete action-indexed behaviour trees, and shows that each action acts as a prefix derivative. It also proves the kernel-level closure laws: present-kernel refinement, monotonicity, and idempotence.
 
-This is a mathematical abstraction closely related to established Moore-machine and coalgebraic behavioural equivalence. The affine specialization constructs the least future-observable dual subspace and its basis-independent feature quotient. The full pinned Lean 4.36.0 / Mathlib 4.36.0 build passed on PR #20 head `3b634666`; see [Affine future-observer quotients](AFFINE_OBSERVER_QUOTIENT.md). The next step is the finite coordinate compiler, not a re-proof of the abstract quotient.
+This is a mathematical abstraction closely related to established Moore-machine and coalgebraic behavioural equivalence. The affine specialization constructs the least future-observable dual subspace and its basis-independent feature quotient. PR #20 is merged at `2ea2964a`; its pinned Lean 4.36.0 / Mathlib 4.36.0 post-merge build passed. See [Affine future-observer quotients](AFFINE_OBSERVER_QUOTIENT.md).
+
+PR #21 adds `VLMath.Core.AffineObserverCoordinates`: for any supplied finite basis of the future-observable row space, it constructs the coordinate map, the conjugated linear action, the standard-basis transition matrix, the affine bias vector, and exact observer decoders. Its key theorem is the executable matrix law z(T_a x) = M_a z(x) + c_a, and coordinate equality is proved equivalent to all-finite-future observational equivalence. Its first pinned Lean build is the validation gate; the construction is documented in [Affine coordinate compiler](AFFINE_COORDINATE_COMPILER.md).
 
 ## 5. Priority order for the next formal developments
 
-1. Affine coordinate compiler: choose a finite basis of the verified affine future-observable subspace and construct explicit coordinate matrices B, M_a, c_a and decoder D. Then add canonical finite-field row reduction and independently replayable closure certificates.
+1. Finite-field certificate backend: formalize the canonical basis and replayable closure certificate already exercised by NCR-006; make the Lean verifier check basis independence, exact row-space equality, each induced action matrix, bias vector, and observer decoder. Then extend the executable backend beyond GF(2) toward the VL-Buildout F_p construction.
 2. Dynamic local-to-globality: formalize two-term cochain complexes and chain maps; prove induced maps on global sections and the H1 obstruction quotient.
 3. Finite-horizon convergence: formalize partition refinement, strict refinement bounds, and exact Moore stabilization for finite state carriers.
 4. Weighted realization bridge: prove what can and cannot be recovered from Hankel rank compared with deterministic future classes.

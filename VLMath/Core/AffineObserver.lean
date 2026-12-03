@@ -115,6 +115,30 @@ theorem covectorPullback_mem_futureRowSpace
       simpa [covectorPullback] using G.futureRowSpace.smul_mem scalar hrow
 
 /--
+Leastness of the generated future-observable row space. Any dual subspace
+that contains every present observer and is closed under every declared
+action pullback must contain every finite future pullback, hence contains
+the entire generated row space.
+-/
+theorem futureRowSpace_le
+    (candidate : Submodule K (V →ₗ[K] K))
+    (containsObserver :
+      ∀ index, G.observe index ∈ candidate)
+    (pullbackClosed :
+      ∀ action row, row ∈ candidate →
+        G.covectorPullback action row ∈ candidate) :
+    G.futureRowSpace ≤ candidate := by
+  apply Submodule.span_le.mpr
+  intro row hrow
+  rcases hrow with ⟨⟨word, index⟩, rfl⟩
+  induction word with
+  | nil =>
+      simpa [wordPullback] using containsObserver index
+  | cons action rest ih =>
+      simpa [wordPullback, covectorPullback] using
+        pullbackClosed action _ ih
+
+/--
 The pullback action restricted to the future-observable row space. Its
 well-definedness is exactly the closure property of that row space.
 -/

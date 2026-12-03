@@ -235,7 +235,7 @@ theorem sourceStep_sub (source : Source n Action Observer)
     (action : Action) (left right : Fin n → F2) :
     sourceStep source action left - sourceStep source action right =
       fun i => ∑ j : Fin n,
-        source.transition action i j * (left j - right j) := by
+        source.transition action i j * (left - right) j := by
   funext i
   simp [sourceStep, Pi.sub_apply, Finset.sum_sub_distrib, mul_sub]
 

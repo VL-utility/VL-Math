@@ -61,4 +61,64 @@ theorem identityPacket_transition (state : Fin 2 → F2) :
   project_sourceStep identitySource identityPacket
     (verify_sound identitySource identityPacket identityPacket_accepted) () state
 
+
+/-- The second coordinate is initially hidden from the sole observer. -/
+def secondRow : Fin 2 → F2 :=
+  fun coordinate => if coordinate = 1 then 1 else 0
+
+/--
+A two-bit shear: the first output bit is x₀ + x₁, while the second remains x₁.
+The present observer still reads only x₀.
+-/
+def revealSource : Source 2 Unit Unit where
+  transition := fun _ i j =>
+    if i = 0 then 1 else if j = 1 then 1 else 0
+  bias := fun _ => 0
+  observerRows := fun _ => firstRow
+
+/--
+The future closure has rank two: the present row is e₀, and one pullback
+produces e₀ + e₁, so e₁ is needed as a second basis direction.
+-/
+def revealPacket : Packet 2 Unit Unit revealSource where
+  rank := 2
+  basisRows := fun i => if i = 0 then firstRow else secondRow
+  rightInverse := fun row column => if row = column then 1 else 0
+  quotientMatrices := fun _ i j =>
+    if i = 0 then 1 else if j = 1 then 1 else 0
+  quotientBias := fun _ _ => 0
+  observerDecoder := fun _ i => if i = 0 then 1 else 0
+  futureWitnesses := fun i =>
+    if i = 0 then [([], (), 1)]
+    else [([()], (), 1), ([], (), 1)]
+
+/-- The compiler/checker accepts the exact two-coordinate future quotient. -/
+theorem revealPacket_accepted :
+    verify revealSource revealPacket = true := by
+  decide
+
+/--
+For this shear source, the packet coordinates agree exactly when every
+finite execution produces the same observer outputs.
+-/
+theorem revealPacket_exact_future_outputs
+    (left right : Fin 2 → F2) :
+    project revealPacket left = project revealPacket right ↔
+      ∀ word : List Unit, ∀ observer : Unit,
+        observe revealSource observer (wordState revealSource word left) =
+          observe revealSource observer (wordState revealSource word right) := by
+  exact
+    (project_eq_iff_futureIndistinguishable revealSource revealPacket
+      (verify_sound revealSource revealPacket revealPacket_accepted) left right).trans
+      (futureIndistinguishable_iff_futureObserverOutputs revealSource left right)
+
+/-- The one-step output exposes a hidden second bit even when x₀ initially agrees. -/
+theorem revealSource_oneStep_exposes_hidden_bit
+    (left right : Fin 2 → F2)
+    (hfirst : left 0 = right 0)
+    (hsecond : left 1 ≠ right 1) :
+    observe revealSource () (wordState revealSource [()] left) ≠
+      observe revealSource () (wordState revealSource [()] right) := by
+  simp [observe, wordState, sourceStep, revealSource, firstRow, hfirst, hsecond]
+
 end VLMath.Examples.BinaryAffineCertificate

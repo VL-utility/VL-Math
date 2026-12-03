@@ -149,13 +149,16 @@ theorem futureRowSpace_le
   apply Submodule.span_le.mpr
   intro row hrow
   rcases hrow with ⟨⟨word, index⟩, rfl⟩
+  change G.wordPullback word (G.observe index) ∈ candidate
   induction word with
   | nil =>
       simpa [wordPullback] using containsObserver index
   | cons action rest ih =>
       have hPrefix := G.covectorPullback_wordPullback action rest index
-      rw [← hPrefix]
-      exact pullbackClosed action _ ih
+      calc
+        G.wordPullback (action :: rest) (G.observe index) ∈ candidate :=
+          hPrefix ▸ pullbackClosed action
+            (G.wordPullback rest (G.observe index)) ih
 
 /--
 The pullback action restricted to the future-observable row space. Its
@@ -260,7 +263,9 @@ theorem word_observation_sub
         G.wordPullback word (G.observe index) (x - y) := by
   induction word generalizing x y with
   | nil =>
-      simp [wordState, wordPullback]
+      change G.observe index x - G.observe index y =
+        G.observe index (x - y)
+      exact (G.observe index).map_sub x y
   | cons action rest ih =>
       change
         G.observe index (G.wordState rest (G.sourceStep action x)) -
@@ -289,7 +294,7 @@ theorem futureIndistinguishable_iff
         (RepresentationFamily.actionWordIterate
           (S := G.sourceStructure)
           (fun action current => G.sourceStep action current) word y) at h'
-    simpa [wordState] using h'
+    exact h'
   · intro h pair
     have h' := h pair.1 pair.2
     change

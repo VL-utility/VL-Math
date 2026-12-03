@@ -147,7 +147,7 @@ theorem quotientPredicate_mk
       predicate time source := by
   rfl
 
- /--
+/--
 A source predicate factors through the time-t information quotient if and only
 if it is constant on every representation-family kernel class at that time.
 -/

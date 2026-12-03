@@ -17,6 +17,9 @@ def threePointIdentity : Representation threePointDomain where
 
 local instance : Nonempty threePointIdentity.Code := ⟨(0 : Fin 3)⟩
 local instance : DecidableEq (Fin 3) := inferInstance
+local instance : DecidableEq threePointIdentity.Code := by
+  change DecidableEq (Fin 3)
+  exact (inferInstance : DecidableEq (Fin 3))
 local instance : Fintype threePointIdentity.Code := Fin.fintype 3
 
 /--

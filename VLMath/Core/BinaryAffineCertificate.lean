@@ -204,14 +204,17 @@ theorem combineRows_mem_packetRowSpace
     (coeff : Fin packet.rank → F2) :
     combineRows packet.basisRows coeff ∈ packetRowSpace packet := by
   classical
-  simp only [combineRows, packetRowSpace]
+  have hsum : combineRows packet.basisRows coeff =
+      ∑ i : Fin packet.rank, coeff i • packet.basisRows i := by
+    funext coordinate
+    simp [combineRows, Pi.smul_apply, smul_eq_mul]
+  rw [hsum]
   refine Submodule.sum_mem (p := packetRowSpace packet)
     (t := (Finset.univ : Finset (Fin packet.rank))) ?_
   intro i hi
-  have hrange : packet.basisRows i ∈ Set.range packet.basisRows := by
+  have hb : packet.basisRows i ∈ Set.range packet.basisRows := by
     exact ⟨i, rfl⟩
-  exact Submodule.smul_mem (packetRowSpace packet) (coeff i)
-    (Submodule.subset_span hrange)
+  exact Submodule.smul_mem _ _ (Submodule.subset_span hb)
 
 /-- The finite witness attached to each packet basis row is genuinely future-observable. -/
 theorem witnessRow_mem_futureRowSpace

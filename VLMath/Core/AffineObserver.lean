@@ -306,7 +306,7 @@ theorem futureIndistinguishable_iff
         (RepresentationFamily.actionWordIterate
           (S := G.sourceStructure)
           (fun action current => G.sourceStep action current) pair.1 y) at h'
-    simpa [wordState] using h'
+    exact h'
 
 /--
 The feature projection is exactly the all-finite-future observation

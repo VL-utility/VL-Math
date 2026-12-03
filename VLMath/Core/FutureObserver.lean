@@ -200,6 +200,21 @@ theorem actionWordIterate_cons {Label : Type wAction}
     actionWordIterate step (label :: rest) source =
       actionWordIterate step rest (step label source) := rfl
 
+
+/--
+Sequential execution of two action words is execution of their concatenation:
+the prefix word acts first, then the suffix word.
+-/
+theorem actionWordIterate_append {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (prefix suffix : List Label) (source : S.Carrier) :
+    actionWordIterate step (prefix ++ suffix) source =
+      actionWordIterate step suffix (actionWordIterate step prefix source) := by
+  induction prefix generalizing source with
+  | nil => rfl
+  | cons label rest ih =>
+      simp [actionWordIterate, ih]
+
 /--
 The action-labelled future family observes every original component after
 every finite word of declared actions. This is the transition-system form of
@@ -407,6 +422,54 @@ theorem actionFutureQuotientTransition_behavior_shift {Label : Type wAction}
         (label :: word, index) := by
   rw [F.actionFutureQuotientTransition_mk]
   rfl
+
+
+
+/--
+Monotonicity of future closure: if the present kernel of F is contained in
+the present kernel of G, then the future kernel of F is contained in the
+future kernel of G. Adding retained distinctions before closure cannot make
+the completed observer less informative.
+-/
+theorem actionFuture_monotone {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (G : RepresentationFamily.{u, v, wIndex} S Index)
+    (hFG : ∀ x y, F.indistinguishable x y → G.indistinguishable x y)
+    {x y : S.Carrier}
+    (h : (F.actionFutureFamily step).indistinguishable x y) :
+    (G.actionFutureFamily step).indistinguishable x y := by
+  apply (G.actionFutureIndistinguishable_iff step x y).2
+  have hFuture := (F.actionFutureIndistinguishable_iff step x y).1 h
+  intro word index
+  apply hFG
+  intro componentIndex
+  exact hFuture word componentIndex
+
+/--
+Idempotence of action-future completion. Closing a family a second time
+does not add distinctions: every pair of successive finite action words is
+itself one finite action word.
+-/
+theorem actionFuture_idempotent {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (x y : S.Carrier) :
+    ((F.actionFutureFamily step).actionFutureFamily step).indistinguishable x y
+      ↔ (F.actionFutureFamily step).indistinguishable x y := by
+  constructor
+  · intro h
+    apply (F.actionFutureIndistinguishable_iff step x y).2
+    intro word index
+    have hNested := h ([], (word, index))
+    simpa [RepresentationFamily.actionFutureFamily,
+      RepresentationFamily.actionWordIterate] using hNested
+  · intro h
+    apply (((F.actionFutureFamily step).actionFutureIndistinguishable_iff step x y).2)
+    intro outerWord innerIndex
+    rcases innerIndex with ⟨innerWord, index⟩
+    have hFuture := (F.actionFutureIndistinguishable_iff step x y).1 h
+    have hCombined := hFuture (outerWord ++ innerWord) index
+    simpa [RepresentationFamily.actionFutureFamily,
+      RepresentationFamily.actionWordIterate_append] using hCombined
 
 
 end RepresentationFamily

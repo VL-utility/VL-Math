@@ -205,7 +205,8 @@ theorem combineRows_mem_packetRowSpace
     combineRows packet.basisRows coeff ∈ packetRowSpace packet := by
   classical
   simp only [combineRows, packetRowSpace]
-  refine Submodule.sum_mem (p := packetRowSpace packet) (t := Finset.univ) ?_
+  refine Submodule.sum_mem (p := packetRowSpace packet)
+    (t := (Finset.univ : Finset (Fin packet.rank))) ?_
   intro i hi
   have hrange : packet.basisRows i ∈ Set.range packet.basisRows := by
     exact ⟨i, rfl⟩

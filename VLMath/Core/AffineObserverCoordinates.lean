@@ -1,5 +1,5 @@
 import VLMath.Core.AffineObserver
-import Mathlib.LinearAlgebra.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.Module.Basis
 
 universe uK uV uLabel uObserver uIndex
 
@@ -18,27 +18,27 @@ A choice of basis for the future-observable row space turns the abstract
 observer-native feature code into ordinary finite coordinates.
 -/ 
 noncomputable def coordinateEquiv
-    (B : Basis ι K G.futureRowSpace) :
+    (B : Module.Basis ι K G.futureRowSpace) :
     G.FeatureCode ≃ₗ[K] (ι → K) :=
-  B.dualBasis.equivFun
+  B.dualModule.Basis.equivFun
 
 /-- Coordinates of a source state in the chosen future-observable basis. -/
 def sourceCoordinates
-    (B : Basis ι K G.futureRowSpace) (state : V) : ι → K :=
+    (B : Module.Basis ι K G.futureRowSpace) (state : V) : ι → K :=
   G.coordinateEquiv B (G.project state)
 
 /-- Each compiled source coordinate is evaluation of one retained row. -/
 theorem sourceCoordinates_apply
-    (B : Basis ι K G.futureRowSpace) (state : V) (i : ι) :
+    (B : Module.Basis ι K G.futureRowSpace) (state : V) (i : ι) :
     G.sourceCoordinates B state i = (B i).1 state := by
-  simp [sourceCoordinates, coordinateEquiv, Basis.dualBasis_equivFun]
+  simp [sourceCoordinates, coordinateEquiv, Module.Basis.dualModule.Basis_equivFun]
 
 /--
 The linear transition written in the selected coordinates. This is the
 conjugate of the already-proved observer-native quotient transition.
 -/ 
 noncomputable def coordinateLinear
-    (B : Basis ι K G.futureRowSpace) (action : Label) :
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label) :
     (ι → K) →ₗ[K] (ι → K) :=
   (G.coordinateEquiv B).toLinearMap.comp
     ((G.quotientLinear action).comp
@@ -46,21 +46,22 @@ noncomputable def coordinateLinear
 
 /-- The affine offset in compiled coordinates. -/
 def coordinateBias
-    (B : Basis ι K G.futureRowSpace) (action : Label) : ι → K :=
-  fun i => (B i).1 (G.bias action)
+    (system : AffineObserverSystem K V Label Observer)
+    (B : Module.Basis ι K system.futureRowSpace) (action : Label) : ι → K :=
+  fun i => (B i).1 (system.bias action)
 
 /--
 The ordinary matrix of the conjugated quotient linear map, in the standard
 basis of the finite coordinate function space.
 -/ 
 noncomputable def coordinateMatrix
-    (B : Basis ι K G.futureRowSpace) (action : Label) : Matrix ι ι K :=
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label) : Matrix ι ι K :=
   LinearMap.toMatrix (Pi.basisFun K ι) (Pi.basisFun K ι)
     (G.coordinateLinear B action)
 
 /-- The coordinate matrix implements the conjugated linear quotient map. -/
 theorem coordinateMatrix_mulVec
-    (B : Basis ι K G.futureRowSpace) (action : Label)
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label)
     (code : G.FeatureCode) :
     G.coordinateMatrix B action *ᵥ G.coordinateEquiv B code =
       G.coordinateLinear B action (G.coordinateEquiv B code) := by
@@ -73,20 +74,20 @@ theorem coordinateMatrix_mulVec
 
 /-- The coordinate map commutes with the quotient's linear action. -/
 theorem coordinateEquiv_quotientLinear
-    (B : Basis ι K G.futureRowSpace) (action : Label)
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label)
     (code : G.FeatureCode) :
     G.coordinateEquiv B (G.quotientLinear action code) =
       G.coordinateLinear B action (G.coordinateEquiv B code) := by
-  rfl
+  simp [coordinateLinear, LinearMap.comp_apply]
 
 /-- The coordinate form of the affine offset is exactly row evaluation. -/
 theorem coordinateEquiv_quotientBias
-    (B : Basis ι K G.futureRowSpace) (action : Label) :
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label) :
     G.coordinateEquiv B (G.quotientBias action) =
       G.coordinateBias B action := by
   ext i
   simp [coordinateEquiv, coordinateBias, quotientBias,
-    Basis.dualBasis_equivFun]
+    Module.Basis.dualModule.Basis_equivFun]
 
 /--
 Executable coordinate law: after choosing a finite basis of the future row
@@ -94,7 +95,7 @@ space, every source action is represented by a matrix-vector product plus
 its compiled bias.
 -/ 
 theorem sourceCoordinates_sourceStep
-    (B : Basis ι K G.futureRowSpace) (action : Label) (state : V) :
+    (B : Module.Basis ι K G.futureRowSpace) (action : Label) (state : V) :
     G.sourceCoordinates B (G.sourceStep action state) =
       G.coordinateMatrix B action *ᵥ G.sourceCoordinates B state +
         G.coordinateBias B action := by
@@ -108,13 +109,13 @@ theorem sourceCoordinates_sourceStep
 
 /-- Decode an original observer directly from the compiled coordinate vector. -/
 def coordinateDecoder
-    (B : Basis ι K G.futureRowSpace) (index : Observer) :
+    (B : Module.Basis ι K G.futureRowSpace) (index : Observer) :
     (ι → K) →ₗ[K] K :=
   (G.observerDecoder index).comp (G.coordinateEquiv B).symm.toLinearMap
 
 /-- Every original observer is reconstructed exactly from compiled coordinates. -/
 theorem coordinateDecoder_sourceCoordinates
-    (B : Basis ι K G.futureRowSpace) (index : Observer) (state : V) :
+    (B : Module.Basis ι K G.futureRowSpace) (index : Observer) (state : V) :
     G.coordinateDecoder B index (G.sourceCoordinates B state) =
       G.observe index state := by
   simp [coordinateDecoder, sourceCoordinates, observerDecoder_project]
@@ -124,7 +125,7 @@ The compiled coordinates retain exactly the same state distinctions as the
 observer-native feature code, hence exactly the all-finite-future quotient.
 -/ 
 theorem sourceCoordinates_eq_iff_futureIndistinguishable
-    (B : Basis ι K G.futureRowSpace) (x y : V) :
+    (B : Module.Basis ι K G.futureRowSpace) (x y : V) :
     G.sourceCoordinates B x = G.sourceCoordinates B y ↔
       G.futureIndistinguishable x y := by
   constructor

@@ -15,7 +15,9 @@ The identity representation exposes each source object as its own code.
 It provides a common substrate on which every component representation
 can be reinterpreted as an observer.
 -/
-def sourceRepresentation : Representation S where
+def sourceRepresentation
+    (_family : RepresentationFamily.{u, v, wIndex} S Index) :
+    Representation S where
   Code := S.Carrier
   encode := id
 

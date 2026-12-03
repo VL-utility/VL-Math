@@ -1,6 +1,6 @@
 import VLMath.Core.RepresentationFamilyDynamics
 
-universe u v wIndex
+universe u v wIndex wAction
 
 namespace VLMath
 
@@ -176,6 +176,166 @@ theorem futureObservation_mk
     F.futureObservation step time index
         (Quotient.mk (F.futureFamily step).setoid source) =
       (F.component index).encode (sourceIterate step time source) := rfl
+
+/--
+Apply a finite word of transition labels from left to right. The empty word
+is the identity transition.
+-/
+def actionWordIterate {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) :
+    List Label → S.Carrier → S.Carrier
+  | [], source => source
+  | label :: rest, source =>
+      actionWordIterate step rest (step label source)
+
+@[simp]
+theorem actionWordIterate_nil {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) (source : S.Carrier) :
+    actionWordIterate step [] source = source := rfl
+
+@[simp]
+theorem actionWordIterate_cons {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (label : Label) (rest : List Label) (source : S.Carrier) :
+    actionWordIterate step (label :: rest) source =
+      actionWordIterate step rest (step label source) := rfl
+
+/--
+The action-labelled future family observes every original component after
+every finite word of declared actions. This is the transition-system form of
+future-observer completion; single-step iteration is its deterministic
+special case.
+-/
+def actionFutureFamily {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) :
+    RepresentationFamily.{u, v, max wAction wIndex} S (List Label × Index) where
+  component := fun wordAndIndex =>
+    { Code := (F.component wordAndIndex.2).Code
+      encode := fun source =>
+        (F.component wordAndIndex.2).encode
+          (actionWordIterate step wordAndIndex.1 source) }
+
+/--
+Two states are indistinguishable under the action-labelled future family
+exactly when every finite action word and every original observer agree.
+-/
+theorem actionFutureIndistinguishable_iff {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (x y : S.Carrier) :
+    (F.actionFutureFamily step).indistinguishable x y ↔
+      ∀ word index,
+        (F.component index).encode (actionWordIterate step word x) =
+          (F.component index).encode (actionWordIterate step word y) := by
+  constructor
+  · intro h word index
+    exact h (word, index)
+  · intro h wordAndIndex
+    exact h wordAndIndex.1 wordAndIndex.2
+
+/--
+The action-labelled future kernel is stable under every declared action.
+Prepending an action to a future word proves the required shifted observation
+equality.
+-/
+theorem actionFuture_transitionCompatible {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier) (label : Label) :
+    (F.actionFutureFamily step).transitionCompatible (step label) := by
+  intro x y h
+  apply (F.actionFutureIndistinguishable_iff step (step label x) (step label y)).2
+  have hFuture := (F.actionFutureIndistinguishable_iff step x y).1 h
+  intro word index
+  exact hFuture (label :: word) index
+
+/-- The action-future kernel refines every present observer component. -/
+theorem actionFuture_refines_present {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    {x y : S.Carrier}
+    (h : (F.actionFutureFamily step).indistinguishable x y) :
+    F.indistinguishable x y := by
+  have hFuture := (F.actionFutureIndistinguishable_iff step x y).1 h
+  intro index
+  exact hFuture [] index
+
+/--
+Every relation contained in the present observation kernel and preserved by
+each declared action is contained in the action-labelled future kernel.
+This is the greatest action-stable subrelation of the present kernel.
+-/
+theorem action_stable_relation_subrelation_future {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (relation : S.Carrier → S.Carrier → Prop)
+    (present :
+      ∀ x y, relation x y → F.indistinguishable x y)
+    (stable :
+      ∀ label x y, relation x y → relation (step label x) (step label y))
+    {x y : S.Carrier}
+    (hxy : relation x y) :
+    (F.actionFutureFamily step).indistinguishable x y := by
+  apply (F.actionFutureIndistinguishable_iff step x y).2
+  have orbitStable :
+      ∀ word, ∀ a b, relation a b →
+        relation (actionWordIterate step word a)
+          (actionWordIterate step word b) := by
+    intro word
+    induction word with
+    | nil =>
+        intro a b hab
+        simpa [actionWordIterate] using hab
+    | cons label rest ih =>
+        intro a b hab
+        apply ih
+        exact stable label a b hab
+  intro word index
+  exact present
+    (actionWordIterate step word x)
+    (actionWordIterate step word y)
+    (orbitStable word x y hxy) index
+
+/--
+Each action induces a unique transition on the action-future quotient.
+-/
+def actionFutureQuotientTransition {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (label : Label) :
+    (F.actionFutureFamily step).sourceQuotient →
+      (F.actionFutureFamily step).sourceQuotient :=
+  (F.actionFutureFamily step).quotientTransition (step label)
+    (F.actionFuture_transitionCompatible step label)
+
+/-- The induced quotient action commutes with the source quotient map. -/
+theorem actionFutureQuotientTransition_mk {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (label : Label) (source : S.Carrier) :
+    F.actionFutureQuotientTransition step label
+        (Quotient.mk (F.actionFutureFamily step).setoid source) =
+      Quotient.mk (F.actionFutureFamily step).setoid (step label source) :=
+  (F.actionFutureFamily step).quotientTransition_mk (step label)
+    (F.actionFuture_transitionCompatible step label) source
+
+/--
+Any future observation after an arbitrary action word can be read directly
+from the action-future quotient.
+-/
+def actionFutureObservation {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (word : List Label) (index : Index) :
+    (F.actionFutureFamily step).sourceQuotient →
+      (F.component index).Code :=
+  (F.actionFutureFamily step).factorThrough
+    (fun source =>
+      (F.component index).encode (actionWordIterate step word source))
+    (by
+      intro x y h
+      exact (F.actionFutureIndistinguishable_iff step x y).1 h word index)
+
+/-- The action-future observation factors correctly on quotient representatives. -/
+theorem actionFutureObservation_mk {Label : Type wAction}
+    (step : Label → S.Carrier → S.Carrier)
+    (word : List Label) (index : Index) (source : S.Carrier) :
+    F.actionFutureObservation step word index
+        (Quotient.mk (F.actionFutureFamily step).setoid source) =
+      (F.component index).encode (actionWordIterate step word source) := rfl
+
 
 end RepresentationFamily
 end VLMath

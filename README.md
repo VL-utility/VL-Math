@@ -210,6 +210,7 @@ VL-Math/
 │   ├── OBSERVER_ALGEBRA.md
 │   ├── OBSERVER_FAMILIES.md
 │   ├── REPRESENTATION_FAMILIES.md
+│   ├── REPRESENTATION_FAMILY_QUOTIENTS.md
 │   ├── OBSERVER_COARSENINGS.md
 │   ├── OBSERVER_QUOTIENT.md
 │   └── DECISIONS/
@@ -330,7 +331,7 @@ Milestones are evidence gates, not deadlines. The project should move forward wh
 
 ## 11. Current status
 
-**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The current research branch adds an indexed family of partial representations and the joint-faithfulness/product-faithfulness equivalence; that addition remains pending the pinned Lean build and review.
+**Carrier-level representation/observer kernel, task-relative prediction, action sufficiency, observer-refinement monotonicity, binary observer products, observer algebra laws, indexed-family task sufficiency, greatest common coarsenings, and the observer information lattice are formalized.** The merged indexed representation-family module establishes joint faithfulness iff the dependent product is faithful. The current research branch extends it with the kernel setoid, the canonical faithful quotient representation, and a universal factorization theorem; that extension remains pending the pinned Lean build and review.
 
 The repository is pinned to Lean 4.36.0 and Mathlib 4.36.0. GitHub Actions builds the formal library on pushes and pull requests to main.
 
@@ -347,7 +348,7 @@ The core distinguishes source carriers, encodings, observer views, and task sema
 - the quotient by generated observer kernels provides greatest common coarsenings;
 - mutual refinement classes form a partial order and, for nonempty representation codes, a Mathlib lattice with products as joins and common coarsenings as meets.
 
-The new indexed representation-family result is documented in [REPRESENTATION_FAMILIES.md](docs/REPRESENTATION_FAMILIES.md), with its design recorded in Decision 0012. It explicitly distinguishes complete index coverage from mathematical faithfulness and treats hash digests as identifiers rather than collision-free encodings. The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
+The new indexed representation-family result is documented in [REPRESENTATION_FAMILIES.md](docs/REPRESENTATION_FAMILIES.md), with its design recorded in Decision 0012. The follow-on kernel and quotient construction is documented in [REPRESENTATION_FAMILY_QUOTIENTS.md](docs/REPRESENTATION_FAMILY_QUOTIENTS.md). It explicitly distinguishes complete index coverage from mathematical faithfulness and treats hash digests as identifiers rather than collision-free encodings. The observer information lattice removes arbitrary differences in view coordinates while preserving the information order. Binary meets carry the explicit Nonempty R.Code condition inherited from total refinement maps. The quotient join is constructed from products, and the quotient meet from common coarsenings. See docs/OBSERVER_QUOTIENT.md.
 
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 

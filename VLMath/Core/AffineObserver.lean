@@ -42,6 +42,7 @@ def wordState
     (system : AffineObserverSystem K V Label Observer)
     (word : List Label) (initial : V) : V :=
   RepresentationFamily.actionWordIterate
+    (S := system.sourceStructure)
     (fun (action : Label) (current : V) =>
       system.sourceStep action current) word initial
 

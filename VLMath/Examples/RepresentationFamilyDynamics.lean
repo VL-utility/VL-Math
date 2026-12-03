@@ -30,7 +30,7 @@ theorem toggleSecondCoordinate_is_compatible :
     firstCoordinateOnlyFamily.transitionCompatible
       toggleSecondCoordinate := by
   intro left right hKernel index
-  exact hKernel index
+  simpa [toggleSecondCoordinate, firstCoordinateOnlyFamily] using hKernel index
 
 /-- A transition that copies the hidden coordinate into the observed one. -/
 def copySecondIntoFirst (state : dynamicsBoolPairStructure.Carrier) : dynamicsBoolPairStructure.Carrier :=
@@ -96,10 +96,8 @@ theorem firstCoordinateIsTrue_is_compatible :
       firstCoordinateIsTrue := by
   intro left right hKernel
   have hFirst : left.1 = right.1 := by
-    simpa using hKernel ()
-  constructor <;> intro h
-  · exact hFirst ▸ h
-  · exact hFirst.symm ▸ h
+    simpa [firstCoordinateOnlyFamily] using hKernel ()
+  constructor <;> intro h <;> simpa [firstCoordinateIsTrue, hFirst] using h
 
 /-- The predicate is therefore a well-defined property of quotient states. -/
 def firstCoordinateQuotientPredicate :
@@ -118,8 +116,8 @@ theorem firstCoordinateQuotientPredicate_correct
       firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible
       (Quotient.mk firstCoordinateOnlyFamily.setoid source) ↔
     firstCoordinateIsTrue source
-  exact firstCoordinateOnlyFamily.quotientPredicate_mk
-    firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible source
+  exact Iff.of_eq (firstCoordinateOnlyFamily.quotientPredicate_mk
+    firstCoordinateIsTrue firstCoordinateIsTrue_is_compatible source)
 
 /--
 The visible first-coordinate property remains invariant under the induced

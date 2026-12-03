@@ -20,9 +20,9 @@ formalizes this obstruction exactly. This development adds a canonical
 repair: close the observation family under every finite future iterate of
 the declared transition.
 
-Let (X) be a source carrier, let (T : X \to X) be a deterministic
-transition, and let (F=(R_i)_{i\in I}) be a family of representations.
-Write (T^0=\mathrm{id}) and (T^{n+1}=T^n\circ T). Define
+Let $X$ be a source carrier, let $T : X \\to X$ be a deterministic
+transition, and let $F=(R_i)_{i\\in I}$ be a family of representations.
+Write $T^0=\\mathrm{id}$ and $T^{n+1}=T^n\\circ T$. Define
 
 \[
 x\equiv_{F,T}^{+}y
@@ -180,7 +180,7 @@ representation.
 
 ## 5. The quotient remains observationally complete
 
-For every time (n) and original observer index (i), the definition
+For every time $n$ and original observer index $i$, the definition
 `futureObservation` factors that future observation through the future
 quotient. Its representative law is `futureObservation_mk`:
 
@@ -227,7 +227,7 @@ This result joins several existing mathematical developments:
 
 ## 7. What this result does not claim
 
-- It does not infer (T) from finitely many observations.
+- It does not infer $T$ from finitely many observations.
 - It does not prove that an observed recurrence is the external system's
   actual transition law.
 - It does not provide a finite algorithm for an arbitrary infinite carrier

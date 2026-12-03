@@ -324,7 +324,7 @@ theorem dual_finiteDimensional
     (W : Type*) [AddCommGroup W] [Module K W]
     [FiniteDimensional K W] :
     FiniteDimensional K (W →ₗ[K] K) := by
-  let basis := Basis.ofVectorSpace K W
+  let basis := Module.Basis.ofVectorSpace K W
   exact basis.dualBasis.finiteDimensional_of_finite
 
 /-- Finite-dimensionality of the generated future-observable row space. -/

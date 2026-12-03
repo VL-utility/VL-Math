@@ -31,16 +31,14 @@ x\equiv_{F,T}^{+}y
 R_i(T^n x)=R_i(T^n y).
 \]
 
-Equivalently, the new representation family is indexed by
-\(\mathbb N\times I\), with component ((n,i)) encoding the (i)-th
-original representation after (n) transitions.
+Equivalently, the new representation family is indexed by N x I, with component (n,i) encoding observer i after n transitions.
 
 ## 2. Main theorem: maximal stable subrelation
 
 The key result is
 `RepresentationFamily.stable_relation_subrelation_future`.
 
-For **any** binary relation (Q\subseteq X\times X), if
+For **any** binary relation Q on X, if
 
 \[
 Q(x,y)\implies x\equiv_F y
@@ -60,14 +58,14 @@ Q(x,y)\implies x\equiv_{F,T}^{+}y.
 
 Thus future indistinguishability is the greatest transition-stable relation
 contained in present indistinguishability. The theorem does not assume that
-(Q) is an equivalence relation; in particular it applies to any candidate
+Q is an equivalence relation; in particular it applies to any candidate
 stable abstraction relation.
 
 Two immediate consequences are also formalized:
 
 - `future_refines_present`: the future kernel never merges states that a
   current observer already separates.
-- `future_transitionCompatible`: the future kernel is preserved by (T),
+- `future_transitionCompatible`: the future kernel is preserved by T,
   by construction.
 
 The existing quotient-dynamics theorem can therefore always construct a
@@ -94,46 +92,14 @@ transition associated with (a\in A). For a finite word
 (w=a_1\cdots a_k\in A^*), write (T_w) for its sequential execution.
 The action-future kernel is
 
-[
-x\equiv^+_{F,A}y
-\iff
-\forall w\in A^*,\;\forall i\in I,\;
-R_i(T_w x)=R_i(T_w y).
-]
-
-The same kernel has a useful *behaviour-tree* interpretation. Each
-source state denotes the complete future observation profile
-
-```
-behaviour(x) : (finite action words) × (observer coordinates) → observed code
-```
-
-The Lean definition is `actionBehavior`. Taking action (a) and then
-observing the remaining tree is exactly the (a)-prefixed subtree of the
-original behaviour:
-
-[
-\operatorname{behaviour}(T_a x)(w,i)
-=
-\operatorname{behaviour}(x)(a::w,i).
-]
-
-Theorems `actionBehavior_shift`,
-`actionFutureBehavior_mk`, and
-`actionFutureQuotientTransition_behavior_shift` formalize this derivative
-law. The quotient is faithfully encoded by these complete behaviour trees;
-its induced action is tree-derivative (prefix-shift) semantics. This is the
-same structural viewpoint used by deterministic Moore machines and
-coalgebraic behavioural semantics: states are identified exactly when their
-entire future output behaviours agree. The Lean code proves the stated
-factorization and shift laws; it does not claim that arbitrary external
-machine states have already been admitted as a correct Ground.
+$
+x ~+_{F,A} y iff for every word w in A* and every observer i, R_i(T_w x) = R_i(T_w y).
+$
 
 The family is indexed by (A^*\times I). The theorem
 `action_stable_relation_subrelation_future` proves that it is the greatest
 relation contained in the current observer kernel that is preserved by every
-declared action. For each (a\in A), the theorem
-`actionFuture_transitionCompatible` permits a quotient transition Tbar_a([x]) = [T_a x], and
+declared action. For each action a, the theorem `actionFuture_transitionCompatible` permits a quotient transition Tbar_a([x]) = [T_a x], and
 `actionFutureQuotientTransition_mk` verifies the commuting law. Future
 observations after any finite action word factor through the same quotient.
 
@@ -179,7 +145,7 @@ representation.
 
 ## 5. The quotient remains observationally complete
 
-For every time $n$ and original observer index $i$, the definition
+For every time n and observer index i, the definition
 `futureObservation` factors that future observation through the future
 quotient. Its representative law is `futureObservation_mk`:
 

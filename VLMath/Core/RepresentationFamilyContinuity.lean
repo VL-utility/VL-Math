@@ -127,7 +127,7 @@ theorem quotientStep_bijective_of_kernelEquivalentAlongStep
 The quotient-level structural transport equivalence induced by exact kernel
 transport and a surjective source transition.
 -/
-def quotientEquivOfKernelEquivalentAlongStep
+noncomputable def quotientEquivOfKernelEquivalentAlongStep
     (time : Time)
     (kernelEquivalent : E.kernelEquivalentAlongStep time)
     (stepSurjective : Function.Surjective (E.step time)) :

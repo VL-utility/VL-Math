@@ -1,10 +1,13 @@
 import VLMath.Core.AffineObserver
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NormNum
 
 namespace VLMath.Examples
 
 open VLMath
+
+local instance : Fact (Nat.Prime 2) := ⟨by norm_num⟩
 
 abbrev F2 := ZMod 2
 abbrev TwoBitState := Fin 2 → F2

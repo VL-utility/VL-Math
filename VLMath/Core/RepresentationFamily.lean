@@ -1,6 +1,6 @@
 import VLMath.Core.Representation
 
-universe u v wIndex
+universe u v wIndex w
 
 namespace VLMath
 
@@ -130,6 +130,113 @@ theorem product_faithful_of_all_components
   classical
   let index : Index := Classical.choice (inferInstance : Nonempty Index)
   exact F.product_faithful_of_component index (hComponents index)
+
+
+/--
+The kernel of a representation family: two source objects are equivalent
+when no component distinguishes them.
+-/
+def setoid : Setoid S.Carrier where
+  r := F.indistinguishable
+  iseqv :=
+    ⟨
+      (by
+        intro x index
+        rfl),
+      (by
+        intro x y h index
+        exact (h index).symm),
+      (by
+        intro x y z hxy hyz index
+        exact (hxy index).trans (hyz index))
+    ⟩
+
+/-- The source quotient identifies exactly the distinctions lost by the family. -/
+abbrev sourceQuotient : Type u :=
+  Quotient F.setoid
+
+/--
+The joint product code descends to the quotient because equivalent source
+objects have identical component codes.
+-/
+def quotientEncode : F.sourceQuotient → F.product.Code :=
+  Quotient.lift F.product.encode (by
+    intro x y h
+    exact (F.product_encode_eq_iff_componentwise x y).2 h)
+
+/--
+The descended product code is injective: after quotienting out exactly the
+family's indistinguishability relation, no additional collisions remain.
+-/
+theorem quotientEncode_injective :
+    Function.Injective F.quotientEncode := by
+  intro left right hEqual
+  induction left using Quotient.inductionOn with
+  | _ leftSource =>
+    induction right using Quotient.inductionOn with
+    | _ rightSource =>
+      change F.product.encode leftSource = F.product.encode rightSource at hEqual
+      apply Quotient.sound
+      exact (F.product_encode_eq_iff_componentwise leftSource rightSource).1 hEqual
+
+/-- The quotient carrier as an ordinary VLMath source structure. -/
+def quotientStructure : Structure.{u} where
+  Carrier := F.sourceQuotient
+
+/--
+The quotient has a faithful representation into the family product. This
+representation captures exactly the information retained jointly by F.
+-/
+def quotientRepresentation : Representation F.quotientStructure where
+  Code := F.product.Code
+  encode := F.quotientEncode
+
+/-- The representation of the family quotient is always faithful. -/
+theorem quotientRepresentation_faithful :
+    F.quotientRepresentation.faithful :=
+  F.quotientEncode_injective
+
+/--
+A source map that is constant on the family kernel factors through the
+canonical source quotient.
+-/
+def factorThrough
+    {Target : Type w}
+    (map : S.Carrier → Target)
+    (preserves : ∀ x y, F.indistinguishable x y → map x = map y) :
+    F.sourceQuotient → Target :=
+  Quotient.lift map (by
+    intro x y h
+    exact preserves x y h)
+
+/--
+The quotient factorization is unique: every map out of the quotient whose
+composite with the quotient constructor is the original map is the canonical
+factorThrough map.
+-/
+theorem factorThrough_unique
+    {Target : Type w}
+    (map : S.Carrier → Target)
+    (preserves : ∀ x y, F.indistinguishable x y → map x = map y)
+    (candidate : F.sourceQuotient → Target)
+    (candidate_preserves :
+      ∀ x, candidate (Quotient.mk F.setoid x) = map x) :
+    candidate = F.factorThrough map preserves := by
+  funext quotientCode
+  induction quotientCode using Quotient.inductionOn with
+  | _ source =>
+    simpa [factorThrough] using candidate_preserves source
+
+/-- Quotient equality is exactly joint indistinguishability. -/
+theorem quotient_mk_eq_iff_indistinguishable
+    (x y : S.Carrier) :
+    Quotient.mk F.setoid x = Quotient.mk F.setoid y ↔
+      F.indistinguishable x y := by
+  constructor
+  · intro h
+    exact Quotient.exact h
+  · intro h
+    exact Quotient.sound h
 
 end RepresentationFamily
 end VLMath

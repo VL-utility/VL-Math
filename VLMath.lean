@@ -29,3 +29,4 @@ import VLMath.Examples.FutureObserver
 import VLMath.Core.AffineObserver
 import VLMath.Examples.AffineObserver
 import VLMath.Core.AffineObserverCoordinates
+import VLMath.Core.BinaryAffineCertificate

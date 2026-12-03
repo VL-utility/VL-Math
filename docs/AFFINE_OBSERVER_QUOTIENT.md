@@ -172,9 +172,11 @@ This is a compact witness for why a present-time row space is generally insuffic
 
 The result is exact for a declared field, vector space, total action family of affine maps and family of linear observers. It does not infer an unknown transition, validate an empirical Ground, establish runtime authorization, or cover nonlinear or nondeterministic source dynamics.
 
-The next constructive steps are:
+The finite-basis coordinate realization is now formalized in `VLMath.Core.AffineObserverCoordinates`; see [the affine coordinate compiler](AFFINE_COORDINATE_COMPILER.md). It proves the source matrix law, exact observer decoders, and preservation of the full future-equivalence relation for any supplied finite basis.
 
-1. Use a finite basis of \(W^+\) to produce explicit matrices \(B,M_a,c_a,D\).
-2. Prove a basis-coordinate realization theorem and its uniqueness up to change of basis.
-3. Add a finite-field specialization with canonical row reduction and a replayable closure certificate.
-4. Differentially compare the Lean theorem's finite examples with NCR-006 and VL-Buildout's implementations.
+The remaining constructive steps are:
+
+1. Formalize a finite-field certificate format carrying canonical basis rows, action matrices, offsets, and observer decoders.
+2. Add a Lean-side verifier for the same finite equations checked by the independent NCR-006 verifier.
+3. Differentially test producer/checker agreement across `\\mathbb F_2` and the VL-Buildout `\\mathbb F_p` implementation.
+4. Keep source evidence, authorization, and physical runtime qualification separate from algebraic certificate correctness.

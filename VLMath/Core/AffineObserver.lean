@@ -1,4 +1,5 @@
 import VLMath.Core.FutureObserver
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dual.Basis
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Span.Basic
@@ -26,7 +27,8 @@ variable [Field K] [AddCommGroup V] [Module K V]
 variable (G : AffineObserverSystem K V Label Observer)
 
 /-- The source carrier, viewed as a VL-Math structure. -/
-def sourceStructure : Structure where
+def sourceStructure
+    (_system : AffineObserverSystem K V Label Observer) : Structure where
   Carrier := V
 
 /-- Apply one declared affine source action. -/
@@ -34,9 +36,10 @@ def sourceStep (action : Label) (state : V) : V :=
   G.linearPart action state + G.bias action
 
 /-- Execute a finite action word from left to right. -/
-def wordState (word : List Label) (state : V) : V :=
+def wordState (word : List Label) (initial : V) : V :=
   RepresentationFamily.actionWordIterate
-    (fun action state => G.sourceStep action state) word state
+    (fun (action : Label) (current : V) =>
+      G.sourceStep action current) word initial
 
 /-- The original linear observers as a representation family. -/
 def representationFamily :

@@ -103,24 +103,24 @@ coordinate package. The checker does not accept hashes as a substitute.
 -/
 def IsValid (source : Source n Action Observer)
     (packet : Packet n Action Observer source) : Prop :=
-  (((((packet.rank ≤ n ∧
-    (∀ i j : Fin packet.rank,
-      (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
-        if i = j then 1 else 0)) ∧
-    (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
-      pullback (source.transition action) (packet.basisRows i) k =
-        ∑ j : Fin packet.rank,
-          packet.quotientMatrices action i j * packet.basisRows j k)) ∧
-    (∀ action : Action, ∀ i : Fin packet.rank,
-      packet.quotientBias action i =
-        dot (packet.basisRows i) (source.bias action))) ∧
-    (∀ observer : Observer, ∀ k : Fin n,
-      source.observerRows observer k =
-        ∑ i : Fin packet.rank,
-          packet.observerDecoder observer i * packet.basisRows i k)) ∧
-    (∀ i : Fin packet.rank, ∀ k : Fin n,
-      packet.basisRows i k =
-        witnessRow source (packet.futureWitnesses i) k)
+  (packet.rank ≤ n) ∧
+  (∀ i j : Fin packet.rank,
+    (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
+      if i = j then 1 else 0) ∧
+  (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
+    pullback (source.transition action) (packet.basisRows i) k =
+      ∑ j : Fin packet.rank,
+        packet.quotientMatrices action i j * packet.basisRows j k) ∧
+  (∀ action : Action, ∀ i : Fin packet.rank,
+    packet.quotientBias action i =
+      dot (packet.basisRows i) (source.bias action)) ∧
+  (∀ observer : Observer, ∀ k : Fin n,
+    source.observerRows observer k =
+      ∑ i : Fin packet.rank,
+        packet.observerDecoder observer i * packet.basisRows i k) ∧
+  (∀ i : Fin packet.rank, ∀ k : Fin n,
+    packet.basisRows i k =
+      witnessRow source (packet.futureWitnesses i) k)
 
 /--
 Executable finite checker. It enumerates only finite matrix/vector equations;
@@ -128,25 +128,25 @@ it never enumerates the 2^n source states.
 -/
 def verify (source : Source n Action Observer)
     (packet : Packet n Action Observer source) : Bool :=
-  (((((decide (packet.rank ≤ n) &&
-    decide (∀ i j : Fin packet.rank,
+  decide (packet.rank ≤ n) &&
+    (decide (∀ i j : Fin packet.rank,
       (∑ k : Fin n, packet.basisRows i k * packet.rightInverse k j) =
-        if i = j then 1 else 0)) &&
-    decide (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
-      pullback (source.transition action) (packet.basisRows i) k =
-        ∑ j : Fin packet.rank,
-          packet.quotientMatrices action i j * packet.basisRows j k)) &&
-    decide (∀ action : Action, ∀ i : Fin packet.rank,
-      packet.quotientBias action i =
-        dot (packet.basisRows i) (source.bias action))) &&
-    decide (∀ observer : Observer, ∀ k : Fin n,
-      source.observerRows observer k =
-        ∑ i : Fin packet.rank,
-          packet.observerDecoder observer i * packet.basisRows i k)) &&
-    decide (∀ i : Fin packet.rank, ∀ k : Fin n,
-      packet.basisRows i k =
-        witnessRow source (packet.futureWitnesses i) k)
-
+        if i = j then 1 else 0) &&
+      (decide (∀ action : Action, ∀ i : Fin packet.rank, ∀ k : Fin n,
+        pullback (source.transition action) (packet.basisRows i) k =
+          ∑ j : Fin packet.rank,
+            packet.quotientMatrices action i j * packet.basisRows j k) &&
+        (decide (∀ action : Action, ∀ i : Fin packet.rank,
+          packet.quotientBias action i =
+            dot (packet.basisRows i) (source.bias action)) &&
+          (decide (∀ observer : Observer, ∀ k : Fin n,
+            source.observerRows observer k =
+              ∑ i : Fin packet.rank,
+                packet.observerDecoder observer i * packet.basisRows i k) &&
+            decide (∀ i : Fin packet.rank, ∀ k : Fin n,
+              packet.basisRows i k =
+                witnessRow source (packet.futureWitnesses i) k))))
+ 
 /-- A successful Boolean check implies every semantic certificate obligation. -/
 theorem verify_sound (source : Source n Action Observer)
     (packet : Packet n Action Observer source)

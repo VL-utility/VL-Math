@@ -225,7 +225,8 @@ theorem factorThrough_unique
   funext quotientCode
   induction quotientCode using Quotient.inductionOn with
   | _ source =>
-    simpa [factorThrough] using candidate_preserves source
+    simp only [factorThrough, Quotient.lift_mk]
+    exact candidate_preserves source
 
 /-- Quotient equality is exactly joint indistinguishability. -/
 theorem quotient_mk_eq_iff_indistinguishable

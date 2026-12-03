@@ -33,4 +33,5 @@ import VLMath.Examples.AffineObserver
 import VLMath.Core.AffineObserverCoordinates
 import VLMath.Core.BinaryAffineCertificate
 import VLMath.Core.FiniteAffineCertificate
+import VLMath.Examples.FiniteAffineCertificate
 import VLMath.Examples.BinaryAffineCertificate

@@ -123,7 +123,7 @@ theorem covectorPullback_mem_futureRowSpace
   | mem row hmem =>
       rcases hmem with ⟨⟨word, index⟩, hrowEq⟩
       subst row
-      rw [G.covectorPullback_wordPullback]
+      rw [G.covectorPullback_wordPullback action word index]
       exact G.futureRow_mem (action :: word) index
   | zero =>
       exact G.futureRowSpace.zero_mem
@@ -153,7 +153,8 @@ theorem futureRowSpace_le
   | nil =>
       simpa [wordPullback] using containsObserver index
   | cons action rest ih =>
-      rw [← G.covectorPullback_wordPullback]
+      have hPrefix := G.covectorPullback_wordPullback action rest index
+      rw [← hPrefix]
       exact pullbackClosed action _ ih
 
 /--
@@ -344,6 +345,7 @@ theorem dual_finiteDimensional
     (W : Type*) [AddCommGroup W] [Module K W]
     [FiniteDimensional K W] :
     FiniteDimensional K (W →ₗ[K] K) := by
+  classical
   let basis := Module.Basis.ofVectorSpace K W
   exact basis.dualBasis.finiteDimensional_of_finite
 

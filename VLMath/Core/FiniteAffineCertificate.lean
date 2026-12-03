@@ -479,6 +479,59 @@ theorem packetRowSpace_eq_futureRowSpace
     (futureRowSpace_le_packetRowSpace source packet hvalid)
 
 /--
+The right-inverse matrix is an explicit left-inverse witness for the
+coordinate-row map, so every accepted packet basis is linearly independent.
+-/
+theorem packetBasis_linearIndependent
+    (source : Source n Action Observer)
+    (packet : Packet n Action Observer source)
+    (hvalid : IsValid source packet) :
+    LinearIndependent K packet.basisRows := by
+  classical
+  rw [Fintype.linearIndependent_iff]
+  intro coefficients hzero i
+  rcases hvalid with ⟨_, hinv, _, _, _, _⟩
+  have hcomb : combineRows packet.basisRows coefficients = 0 := by
+    funext coordinate
+    have hcoordinate := congrFun hzero coordinate
+    simpa [combineRows, Pi.smul_apply, smul_eq_mul] using hcoordinate
+  have hcoordinate (k : Fin n) :
+      ∑ j : Fin packet.rank, coefficients j * packet.basisRows j k = 0 := by
+    have hk := congrFun hcomb k
+    simpa [combineRows] using hk
+  calc
+    coefficients i =
+        ∑ j : Fin packet.rank,
+          coefficients j * (if j = i then (1 : K) else 0) := by
+      simp
+    _ = ∑ j : Fin packet.rank,
+          coefficients j *
+            (∑ k : Fin n, packet.basisRows j k * packet.rightInverse k i) := by
+      congr 1
+      funext j
+      rw [hinv j i]
+    _ = ∑ k : Fin n,
+          (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
+            packet.rightInverse k i := by
+      calc
+        _ = ∑ j : Fin packet.rank,
+              ∑ k : Fin n,
+                coefficients j * (packet.basisRows j k * packet.rightInverse k i) := by
+          simp [Finset.mul_sum]
+        _ = ∑ k : Fin n,
+              ∑ j : Fin packet.rank,
+                coefficients j * (packet.basisRows j k * packet.rightInverse k i) := by
+          rw [Finset.sum_comm]
+        _ = ∑ k : Fin n,
+              (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
+                packet.rightInverse k i := by
+          congr 1
+          funext k
+          simp [Finset.sum_mul, mul_assoc, mul_left_comm, mul_comm]
+    _ = 0 := by
+      simp [hcoordinate]
+
+/--
 The packet's compiled coordinates are exact: two source states have the
 same packet code exactly when no finite action word and original observer
 can distinguish them.

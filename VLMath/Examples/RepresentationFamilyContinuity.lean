@@ -17,7 +17,7 @@ theorem movingFrame_kernelEquivalentAlongStep (phase : Bool) :
     simp [RepresentationFamilyEvolution.kernelEquivalentAlongStep,
       movingFrameEvolution, phaseFamily, swapFrameCoordinates]
 
-/-- The coordinate swap is a bijection, hence in particular surjective. -/
+ /-- The coordinate swap is a bijection, hence in particular surjective. -/
 theorem swapFrameCoordinates_surjective :
     Function.Surjective swapFrameCoordinates := by
   intro target
@@ -34,23 +34,15 @@ theorem movingFrame_quotientStep_bijective (phase : Bool) :
     Function.Bijective
       (movingFrameEvolution.quotientStep phase
         (movingFrame_kernelCompatible phase)) := by
-  have hBijective :=
-    movingFrameEvolution.quotientStep_bijective_of_kernelEquivalentAlongStep
-      phase
-      (movingFrame_kernelEquivalentAlongStep phase)
-      (by
-        intro target
-        refine ⟨swapFrameCoordinates target, ?_⟩
-        cases target
-        rfl)
   have hCompatible :
       (fun x y h =>
         (movingFrame_kernelEquivalentAlongStep phase x y).mp h) =
-      movingFrame_kernelCompatible phase := by
-    funext x y
-    apply Subsingleton.elim
+      movingFrame_kernelCompatible phase := Subsingleton.elim _ _
   rw [← hCompatible]
-  exact hBijective
+  exact movingFrameEvolution.quotientStep_bijective_of_kernelEquivalentAlongStep
+    phase
+    (movingFrame_kernelEquivalentAlongStep phase)
+    swapFrameCoordinates_surjective
 
 /-- Package the moving-frame quotient transition as an equivalence. -/
 def movingFrameQuotientEquiv (phase : Bool) :

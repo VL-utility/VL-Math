@@ -9,7 +9,7 @@ By choosing the identity representation on the source, each representation
 component becomes an observer without changing its information content.
 
 The formal bridge is implemented in
-\`VLMath/Core/RepresentationObserverBridge.lean\`.
+`VLMath/Core/RepresentationObserverBridge.lean`.
 
 ## Construction
 
@@ -24,7 +24,7 @@ each component induces an observer over \(\operatorname{Id}_S\) whose view
 type is that component's code type and whose observation map is exactly the
 component encoder.
 
-The existing \`Observer.indexedProduct\` then forms the joint observer. Its
+The existing `Observer.indexedProduct` then forms the joint observer. Its
 view is the dependent product
 
 \[
@@ -35,7 +35,7 @@ and its observation of \(x\) is exactly the representation-family product
 encoding \(F.product.encode(x)\).
 
 This correspondence is proved by
-\`observerProduct_view_eq_product_encode\`.
+`observerProduct_view_eq_product_encode`.
 
 ## Kernel equivalence
 
@@ -66,8 +66,13 @@ The bridge reuses that theorem to obtain:
 F.indistinguishable(x,y)\Rightarrow T(x)=T(y).
 \]
 
-No parallel predictor construction is needed. The same applies to the
-existing indexed observer machinery for safe action policies.
+No parallel predictor construction is needed.
+
+The same reuse applies to action tasks. The joint observer admits a globally
+safe policy exactly when every family-kernel class has at least one action
+valid for every source state in that class. This distinguishes prediction
+(the answer must be constant on a fiber) from action sufficiency (the fiber
+must have a nonempty intersection of valid actions).
 
 ## The quotient as a sufficient state space
 
@@ -76,7 +81,7 @@ that no family component can distinguish. If a prediction target is constant
 on those classes, the existing universal factorization theorem gives a
 unique function from the quotient to the answer space.
 
-The bridge exposes this function as \`quotientPredictor\`, with a correctness
+The bridge exposes this function as `quotientPredictor`, with a correctness
 theorem on every representative and a uniqueness theorem. Consequently, the
 quotient is a canonical sufficient state space for exactly those prediction
 tasks the family can solve.
@@ -95,7 +100,8 @@ The Boolean-pair example uses two projections:
 Neither component alone can recover the full source. Their indexed product
 recovers the pair, and the family kernel is exactly ordinary equality. The
 first-coordinate prediction task therefore descends uniquely to the
-quotient.
+quotient. A corresponding action task, whose valid action is the first
+coordinate, has a globally safe policy through the same joint observer.
 
 ## Non-claims
 

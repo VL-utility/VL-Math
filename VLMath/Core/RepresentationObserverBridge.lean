@@ -76,17 +76,12 @@ representation family's joint fibers.
 theorem predicts_iff_fiberConsistent
     (task : PredictionTask S) :
     Observer.predicts F.observerProduct task ↔ F.fiberConsistent task := by
+  change
+    Observer.predicts (Observer.indexedProduct F.componentObserver) task ↔
+      F.fiberConsistent task
   rw [Observer.IndexedProduct.predicts_iff_fiber_consistent
     (family := F.componentObserver) task]
-  constructor
-  · intro h x y hFamily
-    apply h x y
-    intro index
-    exact hFamily index
-  · intro h x y hObservers
-    apply h x y
-    intro index
-    exact hObservers index
+  rfl
 
 /--
 For a family-consistent prediction task, the canonical quotient factor is a

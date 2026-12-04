@@ -55,6 +55,25 @@ Equivalently, the indistinguishability kernel of the richer row space is
 contained in the kernel of the smaller one. Adding retained covectors can
 refine state distinctions; restricting a row space can only coarsen them.
 
+## Order reversal at the state-equivalence level
+
+For a row space W, the projection kernel consists of state differences
+annihilated by every retained covector:
+
+[
+\ker(P_W)=\{v\in V\mid \forall r\in W,\ r(v)=0\}.
+]
+
+Thus the assignment from row spaces to state-indistinguishability kernels is
+order-reversing. If W₁ is contained in W₂, then the annihilator of W₂ is
+contained in the annihilator of W₁. In practical terms, retaining more rows
+cannot merge a pair of states that the smaller row space already separated;
+it may split equivalence classes, but cannot combine them.
+
+The Lean theorem rowCodeProjection_eq_iff states the pointwise form of this
+kernel characterization, and rowCodeProjection_eq_of_larger_eq proves the
+monotonicity implication.
+
 ## Dynamics are compatible with restriction
 
 A row space (W) is **RowPullbackStable** when pulling any retained covector

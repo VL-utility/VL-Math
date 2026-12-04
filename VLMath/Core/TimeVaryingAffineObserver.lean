@@ -49,10 +49,9 @@ def representationEvolution :
   step := G.sourceStep
 
 /-- Time at the n-th future observation horizon. -/
-def futureTime (G : TimeVaryingAffineObserverSystem K V Index Time) :
-    Nat → Time → Time
-  | 0, time => time
-  | horizon + 1, time => G.futureTime horizon (G.next time)
+def futureTime (G : TimeVaryingAffineObserverSystem K V Index Time)
+    (horizon : Nat) (time : Time) : Time :=
+  G.representationEvolution.futureTime horizon time
 
 /-- Source state after n scheduled affine transitions. -/
 def futureState (G : TimeVaryingAffineObserverSystem K V Index Time) :
@@ -300,10 +299,7 @@ def futureIndistinguishable (time : Time) (x y : V) : Prop :=
 theorem futureTime_eq_evolution (horizon : Nat) (time : Time) :
     G.futureTime horizon time =
       G.representationEvolution.futureTime horizon time := by
-  induction horizon generalizing time with
-  | zero => rfl
-  | succ horizon ih =>
-      simpa [futureTime, representationEvolution] using ih (G.next time)
+  rfl
 
 /-- The local affine trajectory agrees with the generic representation evolution. -/
 theorem futureState_eq_evolution
@@ -313,8 +309,11 @@ theorem futureState_eq_evolution
   induction horizon generalizing time state with
   | zero => rfl
   | succ horizon ih =>
-      simpa [futureState, representationEvolution] using
-        ih (G.next time) (G.sourceStep time state)
+      change
+        G.futureState horizon (G.next time) (G.sourceStep time state) =
+          G.representationEvolution.futureState horizon (G.next time)
+            (G.sourceStep time state)
+      exact ih (G.next time) (G.sourceStep time state)
 
 /--
 The abstract future kernel is exactly equality of every scheduled future

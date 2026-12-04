@@ -520,15 +520,21 @@ theorem packetBasis_linearIndependent
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro k hk
-      rw [← Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro j hj
-      ring
+      calc
+        _ = ∑ j : Fin packet.rank,
+              (coefficients j * packet.basisRows j k) * packet.rightInverse k i := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+        _ = _ := by
+          simpa using
+            (Finset.sum_mul Finset.univ
+              (fun j : Fin packet.rank => coefficients j * packet.basisRows j k)
+              (packet.rightInverse k i)).symm
     _ = 0 := by
-      apply Finset.sum_eq_zero
-      intro k hk
-      rw [hcoordinate k]
-      simp
+      apply Fintype.sum_eq_zero
+      intro k
+      simp [hcoordinate k]
 
 /--
 The submitted coordinate rank is exactly the dimension of the least

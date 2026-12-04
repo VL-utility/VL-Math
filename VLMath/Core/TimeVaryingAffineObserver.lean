@@ -49,22 +49,26 @@ def representationEvolution :
   step := G.sourceStep
 
 /-- Time at the n-th future observation horizon. -/
-def futureTime (horizon : Nat) (time : Time) : Time :=
+def futureTime (G : TimeVaryingAffineObserverSystem K V Index Time)
+    (horizon : Nat) (time : Time) : Time :=
   G.representationEvolution.futureTime horizon time
 
 /-- Source state after n scheduled affine transitions. -/
-def futureState (horizon : Nat) (time : Time) (state : V) : V :=
+def futureState (G : TimeVaryingAffineObserverSystem K V Index Time)
+    (horizon : Nat) (time : Time) (state : V) : V :=
   G.representationEvolution.futureState horizon time state
 
 /-- The linear part of the n-step scheduled source trajectory. -/
-def futureLinearPart : Nat → Time → V →ₗ[K] V
+def futureLinearPart (G : TimeVaryingAffineObserverSystem K V Index Time) :
+    Nat → Time → V →ₗ[K] V
   | 0, _time => LinearMap.id
   | horizon + 1, time =>
       (G.futureLinearPart horizon (G.next time)).comp
         (G.linearPart time)
 
 /-- The accumulated affine translation after n scheduled steps. -/
-def futureBias : Nat → Time → V
+def futureBias (G : TimeVaryingAffineObserverSystem K V Index Time) :
+    Nat → Time → V
   | 0, _time => 0
   | horizon + 1, time =>
       G.futureLinearPart horizon (G.next time) (G.bias time) +
@@ -325,7 +329,9 @@ theorem futureIndistinguishable_iff_rows_annihilate
   rw [G.futureIndistinguishable_iff]
   constructor
   · intro h row
-    induction row.2 using Submodule.span_induction with
+    rcases row with ⟨covector, hrow⟩
+    change covector (x - y) = 0
+    induction hrow using Submodule.span_induction with
     | mem covector hmem =>
         rcases hmem with ⟨⟨horizon, index⟩, hrowEq⟩
         subst covector
@@ -333,7 +339,7 @@ theorem futureIndistinguishable_iff_rows_annihilate
         have hDifference :=
           G.futureObservation_sub horizon time index x y
         rw [sub_eq_zero.mpr hOutput] at hDifference
-        exact hDifference
+        exact hDifference.symm
     | zero =>
         simp
     | add row₁ row₂ _ _ h₁ h₂ =>
@@ -341,13 +347,25 @@ theorem futureIndistinguishable_iff_rows_annihilate
     | smul scalar row _ hrow =>
         simp [map_smul, hrow]
   · intro h horizon index
-    have hRow :=
+    have hRow :
+        G.futureRow horizon time index (x - y) = 0 :=
       h ⟨G.futureRow horizon time index,
         G.futureRow_mem horizon time index⟩
     have hDifference :=
       G.futureObservation_sub horizon time index x y
-    rw [hRow] at hDifference
-    exact sub_eq_zero.mp hDifference
+    calc
+      G.observe (G.futureTime horizon time) index
+          (G.futureState horizon time x) =
+        G.observe (G.futureTime horizon time) index
+          (G.futureState horizon time y) := by
+            apply sub_eq_zero.mp
+            calc
+              G.observe (G.futureTime horizon time) index
+                  (G.futureState horizon time x) -
+                G.observe (G.futureTime horizon time) index
+                  (G.futureState horizon time y) =
+                G.futureRow horizon time index (x - y) := hDifference
+              _ = 0 := hRow
 
 /--
 The feature projection is exactly the evolving future-observation quotient:
@@ -370,7 +388,7 @@ theorem project_eq_iff_futureIndistinguishable
     have hZero := h row
     have hSub := row.1.map_sub x y
     rw [hZero] at hSub
-    exact sub_eq_zero.mp hSub
+    exact sub_eq_zero.mp hSub.symm
 
 /--
 Every finite-future observer output factors through the feature code as a

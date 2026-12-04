@@ -148,6 +148,32 @@ theorem rowCodeRestriction_surjective
   intro left right hEqual
   exact Subtype.ext (congrArg Subtype.val hEqual)
 
+/--
+Restriction is injective exactly when the two row spaces coincide.
+Equivalently, a strict row-space inclusion always discards some feature-code
+degrees of freedom, even though restriction remains surjective.
+-/
+theorem rowCodeRestriction_injective_iff_eq
+    {W₁ W₂ : Submodule K (V →ₗ[K] K)}
+    (h : W₁ ≤ W₂) :
+    Function.Injective (G.rowCodeRestriction h) ↔ W₁ = W₂ := by
+  change Function.Injective (G.rowSubspaceInclusion h).dualMap ↔ W₁ = W₂
+  rw [LinearMap.dualMap_injective_iff]
+  constructor
+  · intro hinj
+    apply le_antisymm h
+    intro row hrow
+    obtain ⟨smallRow, hsmallRow⟩ := hinj ⟨row, hrow⟩
+    have hvalue : smallRow.1 = row := congrArg Subtype.val hsmallRow
+    simpa [← hvalue] using smallRow.2
+  · intro hEqual
+    intro row
+    refine ⟨⟨row.1, ?_⟩, ?_⟩
+    · rw [hEqual]
+      exact row.2
+    · apply Subtype.ext
+      rfl
+
 /-- Every coarse feature code has at least one extension to the richer code. -/
 theorem exists_rowCode_extension
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}

@@ -20,7 +20,10 @@ def RowPullbackStable
   ∀ action row, row ∈ W →
     G.covectorPullback action row ∈ W
 
-/-- The feature code associated with an arbitrary retained row subspace. -/
+/--
+The feature-code family is parameterized by its observer system for
+convenient `G.RowCode` projection syntax; the fiber itself depends only on W.
+-/
 abbrev RowCode
     (_G : AffineObserverSystem K V Label Observer)
     (W : Submodule K (V →ₗ[K] K)) :=

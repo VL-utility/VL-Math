@@ -575,6 +575,7 @@ theorem packetRank_eq_futureRowSpace_finrank
       have hcard :=
         (linearIndependent_iff_card_eq_finrank_span).mp
           (packetBasis_linearIndependent source packet hvalid)
+      rw [Set.finrank] at hcard
       simpa using hcard
     _ = Module.finrank K (futureRowSpace source) := by
       rw [packetRowSpace_eq_futureRowSpace source packet hvalid]

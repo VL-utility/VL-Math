@@ -545,7 +545,7 @@ theorem packetBasis_linearIndependent
                   rw [← Finset.sum_mul]
             _ = packet.rightInverse k i *
                   (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) := by
-              ring
+              rw [mul_comm]
     _ = 0 := by
       simp [hcoordinate]
 

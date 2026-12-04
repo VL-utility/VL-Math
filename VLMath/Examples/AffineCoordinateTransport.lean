@@ -39,4 +39,32 @@ theorem hiddenCopy_basisChange_commutes_with_action
         (hiddenCopySystem.coordinateTransport B C coordinates) :=
   hiddenCopySystem.coordinateTransport_matrix_mulVec B C () coordinates
 
+/--
+The entire affine step, including its offset, commutes with basis migration.
+-/
+theorem hiddenCopy_basisChange_commutes_with_affine_step
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (B C : Module.Basis ι F2 hiddenCopySystem.futureRowSpace)
+    (coordinates : ι → F2) :
+    hiddenCopySystem.coordinateTransport B C
+        (Matrix.mulVec (hiddenCopySystem.coordinateMatrix B ()) coordinates +
+          hiddenCopySystem.coordinateBias B ()) =
+      Matrix.mulVec (hiddenCopySystem.coordinateMatrix C ())
+          (hiddenCopySystem.coordinateTransport B C coordinates) +
+        hiddenCopySystem.coordinateBias C () :=
+  hiddenCopySystem.coordinateTransport_affineStep B C () coordinates
+
+/--
+The original observer reads the same value in either coordinate chart,
+including on arbitrary coordinate vectors.
+-/
+theorem hiddenCopy_basisChange_preserves_observer_decode
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (B C : Module.Basis ι F2 hiddenCopySystem.futureRowSpace)
+    (coordinates : ι → F2) :
+    hiddenCopySystem.coordinateDecoder C ()
+        (hiddenCopySystem.coordinateTransport B C coordinates) =
+      hiddenCopySystem.coordinateDecoder B () coordinates :=
+  hiddenCopySystem.coordinateTransport_coordinateDecoder B C () coordinates
+
 end VLMath.Examples

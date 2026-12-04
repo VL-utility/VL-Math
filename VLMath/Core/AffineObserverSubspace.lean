@@ -289,3 +289,5 @@ theorem rowCodeRestriction_affine_commutes
 
 end AffineObserverSystem
 end VLMath
+
+-- Exact-head validation mirror: the source proof is unchanged.

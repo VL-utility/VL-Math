@@ -152,6 +152,27 @@ theorem futureState_affine (horizon : Nat) (time : Time) (state : V) :
       simp [sourceStep, futureLinearPart, futureBias, map_add, add_assoc]
 
 /-- The source's time-t linear map acting on covectors by dual pullback. -/
+/--
+The difference between two scheduled future observations is evaluation of the
+corresponding pulled-back row on the original state difference. Affine
+translations therefore disappear from the kernel calculation.
+-/
+theorem futureObservation_sub
+    (horizon : Nat) (time : Time) (index : Index) (x y : V) :
+    G.observe (G.futureTime horizon time) index
+        (G.futureState horizon time x) -
+      G.observe (G.futureTime horizon time) index
+        (G.futureState horizon time y) =
+      G.futureRow horizon time index (x - y) := by
+  calc
+    _ = G.observe (G.futureTime horizon time) index
+          (G.futureState horizon time x - G.futureState horizon time y) := by
+      exact ((G.observe (G.futureTime horizon time) index).map_sub _ _).symm
+    _ = G.observe (G.futureTime horizon time) index
+          (G.futureLinearPart horizon time (x - y)) := by
+      rw [G.futureState_sub]
+    _ = G.futureRow horizon time index (x - y) := rfl
+
 def covectorPullback (time : Time) :
     (V →ₗ[K] K) →ₗ[K] (V →ₗ[K] K) :=
   (G.linearPart time).dualMap
@@ -369,19 +390,34 @@ theorem futureObservation_factors
   simp [project, futureRow, LinearMap.comp_apply, map_add]
 
 /--
+The dual of a finite-dimensional vector space is finite-dimensional.
+-/
+theorem dual_finiteDimensional
+    (W : Type*) [AddCommGroup W] [Module K W]
+    [FiniteDimensional K W] :
+    FiniteDimensional K (W →ₗ[K] K) := by
+  classical
+  let basis := Module.Basis.ofVectorSpace K W
+  exact basis.dualBasis.finiteDimensional_of_finite
+
+/-- The generated future-observable row space is finite-dimensional when V is. -/
+theorem futureRowSpace_finiteDimensional
+    [FiniteDimensional K V] (time : Time) :
+    FiniteDimensional K (G.futureRowSpace time) := by
+  letI : FiniteDimensional K (V →ₗ[K] K) :=
+    G.dual_finiteDimensional V
+  infer_instance
+
+/--
 If the source vector space is finite-dimensional, every time-indexed
 future-observer feature code is finite-dimensional as well.
 -/
 theorem featureCode_finiteDimensional
     [FiniteDimensional K V] (time : Time) :
     FiniteDimensional K (G.FeatureCode time) := by
-  letI : FiniteDimensional K (V →ₗ[K] K) :=
-    FiniteDimensional.of_injective
-      (LinearMap.dualMap (LinearMap.id : V →ₗ[K] V))
-      (by
-        intro f g h
-        exact h)
-  infer_instance
+  letI : FiniteDimensional K (G.futureRowSpace time) :=
+    G.futureRowSpace_finiteDimensional time
+  exact G.dual_finiteDimensional (G.futureRowSpace time)
 
 end TimeVaryingAffineObserverSystem
 

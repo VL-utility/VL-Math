@@ -32,6 +32,8 @@ import VLMath.Core.FutureObserver
 import VLMath.Examples.FutureObserver
 import VLMath.Core.AffineObserver
 import VLMath.Examples.AffineObserver
+import VLMath.Examples.AffineCoordinateTransport
 import VLMath.Core.AffineObserverCoordinates
+import VLMath.Core.AffineCoordinateTransport
 import VLMath.Core.BinaryAffineCertificate
 import VLMath.Examples.BinaryAffineCertificate

@@ -65,6 +65,16 @@ L_a^C\circ\Phi_{B\to C}.
 The bias transforms under the same map. Therefore migration does not require
 a special-case update rule for affine offsets.
 
+Original observer decoders are invariant as well:
+
+\\[
+D_i^C(\\Phi_{B\\to C}(z))=D_i^B(z).
+\\]
+
+This holds for every coordinate vector, not just source-reachable vectors.
+It ensures that external observer outputs remain stable across a basis
+migration, alongside the internal action law.
+
 The result is stated for all coordinate vectors, not only vectors currently
 reachable as encodings of source states. This gives the transport law a
 stronger algebraic contract than source-state commutation alone.

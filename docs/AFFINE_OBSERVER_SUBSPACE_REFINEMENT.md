@@ -92,6 +92,21 @@ exists_rowCode_extension packages it as an explicit existence result. The
 proof establishes existence only; it does not choose a canonical extension
 algorithm for runtime migration.
 
+## Exact criterion for losslessness
+
+The restriction map is injective if and only if the two row spaces are equal.
+Combined with surjectivity, this gives a complete dichotomy:
+
+- If (W_1=W_2), restriction is a linear equivalence: no feature-code
+  information is lost.
+- If (W_1subsetneq W_2), restriction is surjective but not injective:
+  distinct richer codes necessarily collapse to the same coarse code.
+
+This is an exact algebraic criterion, not a dimension heuristic. The theorem
+rowCodeRestriction_injective_iff_eq proves it directly from the dual-map
+criterion that the dual of a linear map is injective exactly when the
+underlying map is surjective.
+
 ## Dynamics are compatible with restriction
 
 A row space (W) is **RowPullbackStable** when pulling any retained covector

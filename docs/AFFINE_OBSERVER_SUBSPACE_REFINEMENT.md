@@ -96,6 +96,16 @@ feature code in the larger space, including codes not known to be reachable
 from a source state. The source projection also intertwines with the induced
 affine action for every stable row space.
 
+## Why pullback stability is required
+
+A retained feature code is dynamically closed only when the pullback of each
+retained row can still be represented inside the same row space. Without this
+closure, applying a source action asks the quotient to evaluate a covector
+that is not one of its coordinates. There are then two honest choices:
+enlarge the retained row space to its pullback closure, or explicitly model
+the missing output as an external observation. The theorem does not silently
+project an out-of-space row back into the current code.
+
 ## Connection to the least future-observable space
 
 **AffineObserverSystem.futureRowSpace** is already proved to be the least

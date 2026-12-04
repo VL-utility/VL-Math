@@ -546,16 +546,16 @@ theorem packetBasis_linearIndependent
             _ = packet.rightInverse k i *
                   (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) := by
               calc
-                packet.rightInverse k i *
-                    (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) =
-                  packet.rightInverse k i * 0 :=
-                    congrArg (fun value : K => packet.rightInverse k i * value)
-                      (hcoordinate k)
-                _ = 0 := mul_zero _
-                _ = 0 * packet.rightInverse k i := (zero_mul _).symm
-                _ = (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
-                      packet.rightInverse k i :=
+                (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
+                    packet.rightInverse k i =
+                  0 * packet.rightInverse k i :=
                     congrArg (fun value : K => value * packet.rightInverse k i)
+                      (hcoordinate k)
+                _ = 0 := zero_mul _
+                _ = packet.rightInverse k i * 0 := (mul_zero _).symm
+                _ = packet.rightInverse k i *
+                    (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) :=
+                    congrArg (fun value : K => packet.rightInverse k i * value)
                       (hcoordinate k).symm
     _ = 0 := by
       simp [hcoordinate]

@@ -6,7 +6,7 @@ namespace VLMath.Examples.FiniteAffineCertificate
 
 open VLMath.FiniteAffineCertificate
 
-local instance : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 abbrev F3 := ZMod 3
 

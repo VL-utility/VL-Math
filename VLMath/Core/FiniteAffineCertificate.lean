@@ -560,6 +560,9 @@ theorem packetBasis_linearIndependent
       simp [hcoordinate]
 
 /--
+`Set.finrank` is unfolded in the proof below so the packet span is measured
+using the submodule's `Module.finrank`.
+
 The submitted coordinate rank is exactly the dimension of the least
 future-observable row space. This is the minimality consequence of combining
 the exact-span theorem with the right-inverse independence witness.

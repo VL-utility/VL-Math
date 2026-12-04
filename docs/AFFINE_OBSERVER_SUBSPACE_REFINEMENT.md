@@ -74,6 +74,24 @@ The Lean theorem rowCodeProjection_eq_iff states the pointwise form of this
 kernel characterization, and rowCodeProjection_eq_of_larger_eq proves the
 monotonicity implication.
 
+## Extension versus restriction
+
+The restriction map is not merely defined: it is surjective. Every linear
+functional on the smaller row space extends to a linear functional on the
+larger row space. This is the algebraic dual-extension property for vector
+spaces over a field, obtained by extending a basis of the subspace.
+
+The extension need not be unique. Thus a coarse code always has at least one
+richer representative, but the richer representation can contain additional
+degrees of freedom invisible after restriction. Those degrees of freedom
+are precisely why coarsening can discard information even though every
+coarse code is liftable.
+
+The Lean theorem rowCodeRestriction_surjective proves surjectivity, and
+exists_rowCode_extension packages it as an explicit existence result. The
+proof establishes existence only; it does not choose a canonical extension
+algorithm for runtime migration.
+
 ## Dynamics are compatible with restriction
 
 A row space (W) is **RowPullbackStable** when pulling any retained covector

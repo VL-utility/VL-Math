@@ -151,7 +151,9 @@ theorem rowCodeRestriction_surjective
     have hvalue : (inclusion left).1 = (inclusion right).1 :=
       congrArg (fun row : W₂ => row.1) hEqual
     exact Subtype.ext hvalue
-  exact LinearMap.dualMap_surjective_of_injective (f := inclusion) hinj
+  exact
+    @LinearMap.dualMap_surjective_of_injective K W₁ W₂
+      inferInstance inferInstance inferInstance inferInstance inclusion hinj
 
 /--
 Restriction is injective exactly when the two row spaces coincide.
@@ -166,8 +168,12 @@ theorem rowCodeRestriction_injective_iff_eq
   change Function.Injective inclusion.dualMap ↔ W₁ = W₂
   constructor
   · intro hinj
-    have hsurj : Function.Surjective inclusion := by
-      simpa only [LinearMap.dualMap_injective_iff] using hinj
+    have hdual : Function.Injective (LinearMap.dualMap inclusion) := by
+      change Function.Injective inclusion.dualMap
+      exact hinj
+    have hsurj : Function.Surjective inclusion :=
+      (@LinearMap.dualMap_injective_iff K W₁ W₂
+        inferInstance inferInstance inferInstance inferInstance inclusion).mp hdual
     apply le_antisymm h
     intro row hrow
     obtain ⟨smallRow, hsmallRow⟩ := hsurj ⟨row, hrow⟩

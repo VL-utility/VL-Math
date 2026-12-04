@@ -195,8 +195,9 @@ theorem covectorPullback_futureRow
       G.futureRow (horizon + 1) time index := by
   apply LinearMap.ext
   intro state
-  simp [covectorPullback, futureRow, futureTime, futureLinearPart,
-    LinearMap.dualMap_apply, LinearMap.comp_apply]
+  rw [G.covectorPullback_apply]
+  simp only [futureRow, LinearMap.comp_apply]
+  rw [G.futureTime_shift, G.futureLinearPart_shift]
 
 /--
 The next-frame future row space pulls back into the current-frame future

@@ -144,11 +144,11 @@ theorem rowCodeRestriction_surjective
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}
     (h : W₁ ≤ W₂) :
     Function.Surjective (G.rowCodeRestriction h) := by
-  change Function.Surjective (G.rowSubspaceInclusion h).dualMap
-  exact (LinearMap.dualMap_surjective_iff
-    (f := G.rowSubspaceInclusion h)).2 (by
-      intro left right hEqual
-      exact Subtype.ext (congrArg Subtype.val hEqual))
+  let inclusion : W₁ →ₗ[K] W₂ := G.rowSubspaceInclusion h
+  change Function.Surjective inclusion.dualMap
+  apply LinearMap.dualMap_surjective_of_injective
+  intro left right hEqual
+  exact congrArg Subtype.val hEqual
 
 /--
 Restriction is injective exactly when the two row spaces coincide.
@@ -159,26 +159,26 @@ theorem rowCodeRestriction_injective_iff_eq
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}
     (h : W₁ ≤ W₂) :
     Function.Injective (G.rowCodeRestriction h) ↔ W₁ = W₂ := by
-  change Function.Injective (G.rowSubspaceInclusion h).dualMap ↔ W₁ = W₂
+  let inclusion : W₁ →ₗ[K] W₂ := G.rowSubspaceInclusion h
+  change Function.Injective inclusion.dualMap ↔ W₁ = W₂
   constructor
   · intro hinj
-    have hsurj := (LinearMap.dualMap_injective_iff
-      (f := G.rowSubspaceInclusion h)).1 hinj
+    have hsurj : Function.Surjective inclusion :=
+      (LinearMap.dualMap_injective_iff (f := inclusion)).1 hinj
     apply le_antisymm h
     intro row hrow
     obtain ⟨smallRow, hsmallRow⟩ := hsurj row
     have hvalue : smallRow.1 = row.1 := congrArg Subtype.val hsmallRow
     simpa [← hvalue] using smallRow.2
   · intro hEqual
-    have hsurj : Function.Surjective (G.rowSubspaceInclusion h) := by
+    have hsurj : Function.Surjective inclusion := by
       intro row
       refine ⟨⟨row.1, ?_⟩, ?_⟩
       · rw [hEqual]
         exact row.2
       · apply Subtype.ext
         rfl
-    exact (LinearMap.dualMap_injective_iff
-      (f := G.rowSubspaceInclusion h)).2 hsurj
+    exact LinearMap.dualMap_injective_of_surjective hsurj
 
 /-- Every coarse feature code has at least one extension to the richer code. -/
 theorem exists_rowCode_extension

@@ -155,7 +155,6 @@ theorem futureState_affine (horizon : Nat) (time : Time) (state : V) :
       rw [ih]
       simp [sourceStep, futureLinearPart, futureBias, map_add, add_assoc]
 
-/-- The source's time-t linear map acting on covectors by dual pullback. -/
 /--
 The difference between two scheduled future observations is evaluation of the
 corresponding pulled-back row on the original state difference. Affine

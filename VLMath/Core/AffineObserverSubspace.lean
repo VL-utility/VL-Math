@@ -148,7 +148,7 @@ theorem rowCodeRestriction_surjective
   change Function.Surjective (LinearMap.dualMap inclusion)
   rw [LinearMap.dualMap_surjective_iff]
   intro left right hEqual
-  exact congrArg Subtype.val hEqual
+  exact Subtype.ext (congrArg Subtype.val hEqual)
 
 /--
 Restriction is injective exactly when the two row spaces coincide.

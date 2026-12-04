@@ -1,8 +1,9 @@
 name: Lean CI
 
 on:
+  # Run Lean builds on every branch push so research branches receive
+  # immediate compile feedback before a pull request is opened or updated.
   push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:

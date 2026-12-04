@@ -510,41 +510,25 @@ theorem packetBasis_linearIndependent
     _ = ∑ j : Fin packet.rank,
           coefficients j *
             (∑ k : Fin n, packet.basisRows j k * packet.rightInverse k i) := by
-      congr 1
-      funext j
+      apply Finset.sum_congr rfl
+      intro j hj
       rw [hinv j i]
     _ = ∑ k : Fin n,
           (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
             packet.rightInverse k i := by
-      calc
-        _ = ∑ j : Fin packet.rank,
-              ∑ k : Fin n,
-                coefficients j * (packet.basisRows j k * packet.rightInverse k i) := by
-          simp [Finset.mul_sum]
-        _ = ∑ k : Fin n,
-              ∑ j : Fin packet.rank,
-                coefficients j * (packet.basisRows j k * packet.rightInverse k i) := by
-          rw [Finset.sum_comm]
-        _ = ∑ k : Fin n,
-              (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) *
-                packet.rightInverse k i := by
-          congr 1
-          funext k
-          calc
-            (∑ j : Fin packet.rank,
-                coefficients j * (packet.basisRows j k * packet.rightInverse k i)) =
-              (∑ j : Fin packet.rank,
-                coefficients j * packet.basisRows j k) * packet.rightInverse k i := by
-              calc
-                _ = ∑ j : Fin packet.rank,
-                      (coefficients j * packet.basisRows j k) * packet.rightInverse k i := by
-                  apply Finset.sum_congr rfl
-                  intro j hj
-                  simp [mul_assoc]
-                _ = _ := by
-                  rw [← Finset.sum_mul]
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [← Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
     _ = 0 := by
-      simp [hcoordinate]
+      apply Finset.sum_eq_zero
+      intro k hk
+      rw [hcoordinate k]
+      simp
 
 /--
 The submitted coordinate rank is exactly the dimension of the least

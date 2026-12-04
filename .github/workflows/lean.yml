@@ -1,8 +1,9 @@
 name: Lean CI
 
 on:
+  # Validate every branch push, not only main, so experimental formalizations
+  # get compile feedback before they are merged.
   push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:

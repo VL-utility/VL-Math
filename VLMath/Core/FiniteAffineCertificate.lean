@@ -659,3 +659,5 @@ theorem project_sourceStep (source : Source K n Action Observer)
 
 end FiniteAffineCertificate
 end VLMath
+
+-- Rank and independence are discharged by explicit finite-field linear algebra.

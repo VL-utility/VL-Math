@@ -405,7 +405,7 @@ theorem futureRowSpace_finiteDimensional
     [FiniteDimensional K V] (time : Time) :
     FiniteDimensional K (G.futureRowSpace time) := by
   letI : FiniteDimensional K (V →ₗ[K] K) :=
-    G.dual_finiteDimensional V
+    dual_finiteDimensional (K := K) V
   infer_instance
 
 /--
@@ -417,7 +417,7 @@ theorem featureCode_finiteDimensional
     FiniteDimensional K (G.FeatureCode time) := by
   letI : FiniteDimensional K (G.futureRowSpace time) :=
     G.futureRowSpace_finiteDimensional time
-  exact G.dual_finiteDimensional (G.futureRowSpace time)
+  exact dual_finiteDimensional (K := K) (G.futureRowSpace time)
 
 end TimeVaryingAffineObserverSystem
 

@@ -30,7 +30,7 @@ variable [Field K] [AddCommGroup V] [Module K V]
 variable (G : TimeVaryingAffineObserverSystem K V Index Time)
 
 /-- Regard the fixed affine source carrier as a VL-Math structure. -/
-def sourceStructure : Structure where
+def sourceStructure (G : TimeVaryingAffineObserverSystem K V Index Time) : Structure where
   Carrier := V
 
 /-- The affine source transition active at time t. -/
@@ -49,14 +49,17 @@ def representationEvolution :
   step := G.sourceStep
 
 /-- Time at the n-th future observation horizon. -/
-def futureTime (G : TimeVaryingAffineObserverSystem K V Index Time)
-    (horizon : Nat) (time : Time) : Time :=
-  G.representationEvolution.futureTime horizon time
+def futureTime (G : TimeVaryingAffineObserverSystem K V Index Time) :
+    Nat → Time → Time
+  | 0, time => time
+  | horizon + 1, time => G.futureTime horizon (G.next time)
 
 /-- Source state after n scheduled affine transitions. -/
-def futureState (G : TimeVaryingAffineObserverSystem K V Index Time)
-    (horizon : Nat) (time : Time) (state : V) : V :=
-  G.representationEvolution.futureState horizon time state
+def futureState (G : TimeVaryingAffineObserverSystem K V Index Time) :
+    Nat → Time → V → V
+  | 0, _time, state => state
+  | horizon + 1, time, state =>
+      G.futureState horizon (G.next time) (G.sourceStep time state)
 
 /-- The linear part of the n-step scheduled source trajectory. -/
 def futureLinearPart (G : TimeVaryingAffineObserverSystem K V Index Time) :
@@ -106,7 +109,7 @@ theorem futureTime_shift (horizon : Nat) (time : Time) :
 
 /-- The future linear map shifts by precomposition with the current step. -/
 theorem futureLinearPart_shift (horizon : Nat) (time : Time) :
-    G.futureLinearPart horizon (G.next time) |>.comp (G.linearPart time) =
+    (G.futureLinearPart horizon (G.next time)).comp (G.linearPart time) =
       G.futureLinearPart (horizon + 1) time := by
   rfl
 

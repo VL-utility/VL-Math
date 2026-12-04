@@ -81,6 +81,27 @@ theorem coordinateTransport_coordinateBias
   exact G.coordinateEquiv_quotientBias C action
 
 /--
+Every original observer decoder is invariant under coordinate transport:
+reading an observer before or after changing basis yields the same result.
+This holds for every coordinate vector, including vectors not currently
+known to arise from a source state.
+-/
+theorem coordinateTransport_coordinateDecoder
+    (B C : Module.Basis ι K G.futureRowSpace)
+    (index : Observer) (coordinates : ι → K) :
+    G.coordinateDecoder C index
+        (G.coordinateTransport B C coordinates) =
+      G.coordinateDecoder B index coordinates := by
+  change
+    G.observerDecoder index
+      ((G.coordinateEquiv C).symm
+        (G.coordinateEquiv C
+          ((G.coordinateEquiv B).symm coordinates))) =
+    G.observerDecoder index
+      ((G.coordinateEquiv B).symm coordinates)
+  simp
+
+/--
 The matrix-vector action commutes with basis transport. This is the
 executable matrix form of conjugacy, not merely an abstract statement about
 the quotient linear map.

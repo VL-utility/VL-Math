@@ -289,3 +289,5 @@ theorem rowCodeRestriction_affine_commutes
 
 end AffineObserverSystem
 end VLMath
+
+-- The restriction map is dual to the canonical inclusion of row spaces.

@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import VLMath.Core.AffineObserver
 
 universe uK uV uLabel uObserver
@@ -129,6 +130,27 @@ theorem rowCodeRestriction_apply
     (h : W₁ ≤ W₂) (code : G.RowCode W₂) (row : W₁) :
     G.rowCodeRestriction h code row = code ⟨row.1, h row.2⟩ := by
   exact LinearMap.dualMap_apply (G.rowSubspaceInclusion h) code row
+
+/**
+Every linear feature code on the smaller row space extends to a linear
+functional on the larger row space. This is the dual-space extension
+property: dualizing the injective subspace inclusion gives a surjective map.
+The extension is generally not unique.
+-/
+theorem rowCodeRestriction_surjective
+    {W₁ W₂ : Submodule K (V →ₗ[K] K)}
+    (h : W₁ ≤ W₂) :
+    Function.Surjective (G.rowCodeRestriction h) := by
+  apply (LinearMap.dualMap_surjective_iff).2
+  exact (G.rowSubspaceInclusion h).injective
+
+/-- Every coarse feature code has at least one extension to the richer code. -/
+theorem exists_rowCode_extension
+    {W₁ W₂ : Submodule K (V →ₗ[K] K)}
+    (h : W₁ ≤ W₂) (coarse : G.RowCode W₁) :
+    ∃ fine : G.RowCode W₂,
+      G.rowCodeRestriction h fine = coarse :=
+  G.rowCodeRestriction_surjective h coarse
 
 /-- Restricting a larger feature code recovers the smaller source projection. -/
 theorem rowCodeRestriction_projection

@@ -196,7 +196,13 @@ theorem covectorPullback_futureRow
   apply LinearMap.ext
   intro state
   rw [G.covectorPullback_apply]
-  simp only [futureRow, LinearMap.comp_apply]
+  change
+    G.observe (G.futureTime horizon (G.next time)) index
+        (G.futureLinearPart horizon (G.next time)
+          (G.linearPart time state)) =
+      G.observe (G.futureTime (horizon + 1) time) index
+        (G.futureLinearPart (horizon + 1) time state)
+  rw [← LinearMap.comp_apply]
   rw [G.futureTime_shift, G.futureLinearPart_shift]
 
 /--

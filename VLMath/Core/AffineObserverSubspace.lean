@@ -142,7 +142,8 @@ theorem rowCodeRestriction_surjective
     (h : W₁ ≤ W₂) :
     Function.Surjective (G.rowCodeRestriction h) := by
   apply (LinearMap.dualMap_surjective_iff).2
-  exact (G.rowSubspaceInclusion h).injective
+  intro left right hEqual
+  exact Subtype.ext (congrArg Subtype.val hEqual)
 
 /-- Every coarse feature code has at least one extension to the richer code. -/
 theorem exists_rowCode_extension

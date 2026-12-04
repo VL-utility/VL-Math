@@ -131,7 +131,7 @@ theorem rowCodeRestriction_apply
     G.rowCodeRestriction h code row = code ⟨row.1, h row.2⟩ := by
   exact LinearMap.dualMap_apply (G.rowSubspaceInclusion h) code row
 
-/**
+/--
 Every linear feature code on the smaller row space extends to a linear
 functional on the larger row space. This is the dual-space extension
 property: dualizing the injective subspace inclusion gives a surjective map.

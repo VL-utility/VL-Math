@@ -153,7 +153,7 @@ theorem rowCodeRestriction_surjective
     exact Subtype.ext hvalue
   exact
     @LinearMap.dualMap_surjective_of_injective K W₁ W₂
-      inferInstance inferInstance inferInstance inferInstance inclusion hinj
+      inferInstance inferInstance inferInstance inferInstance inferInstance inclusion hinj
 
 /--
 Restriction is injective exactly when the two row spaces coincide.
@@ -173,7 +173,7 @@ theorem rowCodeRestriction_injective_iff_eq
       exact hinj
     have hsurj : Function.Surjective inclusion :=
       (@LinearMap.dualMap_injective_iff K W₁ W₂
-        inferInstance inferInstance inferInstance inferInstance inclusion).mp hdual
+        inferInstance inferInstance inferInstance inferInstance inferInstance inclusion).mp hdual
     apply le_antisymm h
     intro row hrow
     obtain ⟨smallRow, hsmallRow⟩ := hsurj ⟨row, hrow⟩

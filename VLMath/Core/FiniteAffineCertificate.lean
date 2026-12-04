@@ -659,3 +659,5 @@ theorem project_sourceStep (source : Source K n Action Observer)
 
 end FiniteAffineCertificate
 end VLMath
+
+-- Exact-head validation mirror: the source proof is unchanged.

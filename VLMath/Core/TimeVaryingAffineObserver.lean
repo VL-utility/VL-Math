@@ -149,14 +149,9 @@ theorem futureState_affine (horizon : Nat) (time : Time) (state : V) :
   | zero =>
       simp [futureState, futureLinearPart, futureBias]
   | succ horizon ih =>
-      change
-        G.futureState horizon (G.next time) (G.sourceStep time state) =
-          G.futureLinearPart horizon (G.next time)
-              (G.linearPart time state) +
-            G.futureLinearPart horizon (G.next time) (G.bias time) +
-            G.futureBias horizon (G.next time)
+      simp only [futureState, futureLinearPart, futureBias]
       rw [ih]
-      simp [sourceStep, futureLinearPart, futureBias, map_add, add_assoc]
+      simp [sourceStep, map_add, add_assoc]
 
 /--
 The difference between two scheduled future observations is evaluation of the
@@ -301,6 +296,26 @@ theorem project_sourceStep (time : Time) (state : V) :
 def futureIndistinguishable (time : Time) (x y : V) : Prop :=
   (G.representationEvolution.futureFamily time).indistinguishable x y
 
+/-- The local time recursion agrees with the generic evolution schedule. -/
+theorem futureTime_eq_evolution (horizon : Nat) (time : Time) :
+    G.futureTime horizon time =
+      G.representationEvolution.futureTime horizon time := by
+  induction horizon with
+  | zero => rfl
+  | succ horizon ih =>
+      simpa [futureTime, representationEvolution] using ih (G.next time)
+
+/-- The local affine trajectory agrees with the generic representation evolution. -/
+theorem futureState_eq_evolution
+    (horizon : Nat) (time : Time) (state : V) :
+    G.futureState horizon time state =
+      G.representationEvolution.futureState horizon time state := by
+  induction horizon generalizing time state with
+  | zero => rfl
+  | succ horizon ih =>
+      simpa [futureState, representationEvolution] using
+        ih (G.next time) (G.sourceStep time state)
+
 /--
 The abstract future kernel is exactly equality of every scheduled future
 observer output. This is the representation-family bridge used below.
@@ -313,8 +328,8 @@ theorem futureIndistinguishable_iff
             (G.futureState horizon time x) =
           G.observe (G.futureTime horizon time) index
             (G.futureState horizon time y) := by
-  simpa [futureIndistinguishable, futureTime, futureState,
-    representationEvolution] using
+  simpa [futureIndistinguishable, representationEvolution,
+    G.futureTime_eq_evolution, G.futureState_eq_evolution] using
     (RepresentationFamilyEvolution.futureIndistinguishable_iff
       (E := G.representationEvolution) time x y)
 

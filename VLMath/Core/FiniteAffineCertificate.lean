@@ -545,7 +545,8 @@ theorem packetBasis_linearIndependent
                   rw [← Finset.sum_mul]
             _ = packet.rightInverse k i *
                   (∑ j : Fin packet.rank, coefficients j * packet.basisRows j k) := by
-              exact mul_comm _ _
+              rw [hcoordinate k]
+              simp
     _ = 0 := by
       simp [hcoordinate]
 
@@ -558,14 +559,14 @@ theorem packetRank_eq_futureRowSpace_finrank
     (source : Source K n Action Observer)
     (packet : Packet K n Action Observer source)
     (hvalid : IsValid source packet) :
-    packet.rank = (futureRowSpace source).finrank K := by
+    packet.rank = Module.finrank K (futureRowSpace source) := by
   calc
-    packet.rank = (packetRowSpace packet).finrank K := by
+    packet.rank = Module.finrank K (packetRowSpace packet) := by
       have hcard :=
         (linearIndependent_iff_card_eq_finrank_span).mp
           (packetBasis_linearIndependent source packet hvalid)
       simpa [packetRowSpace] using hcard.symm
-    _ = (futureRowSpace source).finrank K := by
+    _ = Module.finrank K (futureRowSpace source) := by
       rw [packetRowSpace_eq_futureRowSpace source packet hvalid]
 
 /--

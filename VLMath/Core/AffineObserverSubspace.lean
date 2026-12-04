@@ -148,7 +148,9 @@ theorem rowCodeRestriction_surjective
   change Function.Surjective inclusion.dualMap
   have hinj : Function.Injective inclusion := by
     intro left right hEqual
-    exact Subtype.ext (congrArg Subtype.val hEqual)
+    have hvalue : (inclusion left).1 = (inclusion right).1 :=
+      congrArg (fun row : W₂ => row.1) hEqual
+    exact Subtype.ext hvalue
   exact LinearMap.dualMap_surjective_of_injective (f := inclusion) hinj
 
 /--
@@ -165,12 +167,13 @@ theorem rowCodeRestriction_injective_iff_eq
   constructor
   · intro hinj
     have hsurj : Function.Surjective inclusion := by
-      have hdual : Function.Injective (LinearMap.dualMap inclusion) := hinj
-      exact (LinearMap.dualMap_injective_iff (f := inclusion)).mp hdual
+      simpa only [LinearMap.dualMap_injective_iff] using hinj
     apply le_antisymm h
     intro row hrow
     obtain ⟨smallRow, hsmallRow⟩ := hsurj ⟨row, hrow⟩
-    have hvalue : smallRow.1 = row := congrArg Subtype.val hsmallRow
+    have hvalue : smallRow.1 = row := by
+      simpa [inclusion, rowSubspaceInclusion] using
+        congrArg (fun value : W₂ => value.1) hsmallRow
     simpa [← hvalue] using smallRow.2
   · intro hEqual
     have hsurj : Function.Surjective inclusion := by

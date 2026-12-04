@@ -21,7 +21,9 @@ def RowPullbackStable
     G.covectorPullback action row ∈ W
 
 /-- The feature code associated with an arbitrary retained row subspace. -/
-abbrev RowCode (W : Submodule K (V →ₗ[K] K)) :=
+abbrev RowCode
+    (_G : AffineObserverSystem K V Label Observer)
+    (W : Submodule K (V →ₗ[K] K)) :=
   W →ₗ[K] K
 
 /--
@@ -102,6 +104,7 @@ theorem rowCodeProjection_sourceStep
 
 /-- The canonical linear inclusion between nested row subspaces. -/
 def rowSubspaceInclusion
+    (_G : AffineObserverSystem K V Label Observer)
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}
     (h : W₁ ≤ W₂) : W₁ →ₗ[K] W₂ where
   toFun row := ⟨row.1, h row.2⟩

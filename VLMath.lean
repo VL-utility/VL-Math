@@ -41,3 +41,5 @@ import VLMath.Core.AffineObserverSubspace
 import VLMath.Core.AffineCoordinateTransport
 import VLMath.Core.BinaryAffineCertificate
 import VLMath.Examples.BinaryAffineCertificate
+import VLMath.Core.FiniteAffineCertificate
+import VLMath.Examples.FiniteAffineCertificate

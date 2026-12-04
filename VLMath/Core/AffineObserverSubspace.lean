@@ -145,10 +145,11 @@ theorem rowCodeRestriction_surjective
     (h : W₁ ≤ W₂) :
     Function.Surjective (G.rowCodeRestriction h) := by
   let inclusion : W₁ →ₗ[K] W₂ := G.rowSubspaceInclusion h
-  change Function.Surjective inclusion.dualMap
-  apply LinearMap.dualMap_surjective_of_injective
-  intro left right hEqual
-  exact congrArg Subtype.val hEqual
+  change Function.Surjective (LinearMap.dualMap inclusion)
+  have hinj : Function.Injective inclusion := by
+    intro left right hEqual
+    exact congrArg Subtype.val hEqual
+  exact LinearMap.dualMap_surjective_of_injective hinj
 
 /--
 Restriction is injective exactly when the two row spaces coincide.
@@ -163,8 +164,10 @@ theorem rowCodeRestriction_injective_iff_eq
   change Function.Injective inclusion.dualMap ↔ W₁ = W₂
   constructor
   · intro hinj
-    have hsurj : Function.Surjective inclusion :=
-      (LinearMap.dualMap_injective_iff (f := inclusion)).1 hinj
+    have hdual : Function.Injective (LinearMap.dualMap inclusion) := hinj
+    have hsurj : Function.Surjective inclusion := by
+      rw [← LinearMap.dualMap_injective_iff]
+      exact hdual
     apply le_antisymm h
     intro row hrow
     obtain ⟨smallRow, hsmallRow⟩ := hsurj row
@@ -178,6 +181,7 @@ theorem rowCodeRestriction_injective_iff_eq
         exact row.2
       · apply Subtype.ext
         rfl
+    change Function.Injective (LinearMap.dualMap inclusion)
     exact LinearMap.dualMap_injective_of_surjective hsurj
 
 /-- Every coarse feature code has at least one extension to the richer code. -/

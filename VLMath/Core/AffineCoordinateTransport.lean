@@ -112,33 +112,33 @@ theorem coordinateTransport_matrix_mulVec
     (B C : Module.Basis ι K G.futureRowSpace)
     (action : Label) (coordinates : ι → K) :
     G.coordinateTransport B C
-        (G.coordinateMatrix B action *ᵥ coordinates) =
-      G.coordinateMatrix C action *
-        G.coordinateTransport B C coordinates := by
+        (Matrix.mulVec (G.coordinateMatrix B action) coordinates) =
+      Matrix.mulVec (G.coordinateMatrix C action)
+        (G.coordinateTransport B C coordinates) := by
   have hB := G.coordinateMatrix_mulVec B action
     ((G.coordinateEquiv B).symm coordinates)
   have hC := G.coordinateMatrix_mulVec C action
     ((G.coordinateEquiv B).symm coordinates)
   have hB' :
-      G.coordinateMatrix B action *ᵥ coordinates =
+      Matrix.mulVec (G.coordinateMatrix B action) coordinates =
         G.coordinateLinear B action coordinates := by
     simpa using hB
   have hC' :
-      G.coordinateMatrix C action *ᵥ
-          G.coordinateTransport B C coordinates =
+      Matrix.mulVec (G.coordinateMatrix C action)
+          (G.coordinateTransport B C coordinates) =
         G.coordinateLinear C action
           (G.coordinateTransport B C coordinates) := by
     simpa [coordinateTransport] using hC
   calc
     G.coordinateTransport B C
-        (G.coordinateMatrix B action *ᵥ coordinates) =
+        (Matrix.mulVec (G.coordinateMatrix B action) coordinates) =
       G.coordinateTransport B C
         (G.coordinateLinear B action coordinates) := by rw [hB']
     _ = G.coordinateLinear C action
           (G.coordinateTransport B C coordinates) :=
       G.coordinateTransport_coordinateLinear B C action coordinates
-    _ = G.coordinateMatrix C action *
-          G.coordinateTransport B C coordinates := by rw [hC']
+    _ = Matrix.mulVec (G.coordinateMatrix C action)
+          (G.coordinateTransport B C coordinates) := by rw [hC']
 
 /--
 The complete affine transition commutes with basis transport: both the
@@ -148,10 +148,10 @@ theorem coordinateTransport_affineStep
     (B C : Module.Basis ι K G.futureRowSpace)
     (action : Label) (coordinates : ι → K) :
     G.coordinateTransport B C
-        (G.coordinateMatrix B action *ᵥ coordinates +
+        (Matrix.mulVec (G.coordinateMatrix B action) coordinates +
           G.coordinateBias B action) =
-      G.coordinateMatrix C action *
-          G.coordinateTransport B C coordinates +
+      Matrix.mulVec (G.coordinateMatrix C action)
+          (G.coordinateTransport B C coordinates) +
         G.coordinateBias C action := by
   rw [map_add, G.coordinateTransport_matrix_mulVec,
     G.coordinateTransport_coordinateBias]

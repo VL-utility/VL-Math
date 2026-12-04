@@ -144,7 +144,8 @@ theorem rowCodeRestriction_surjective
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}
     (h : W₁ ≤ W₂) :
     Function.Surjective (G.rowCodeRestriction h) := by
-  apply (LinearMap.dualMap_surjective_iff).2
+  change Function.Surjective (G.rowSubspaceInclusion h).dualMap
+  rw [LinearMap.dualMap_surjective_iff]
   intro left right hEqual
   exact Subtype.ext (congrArg Subtype.val hEqual)
 
@@ -157,6 +158,7 @@ theorem rowCodeRestriction_injective_iff_eq
     {W₁ W₂ : Submodule K (V →ₗ[K] K)}
     (h : W₁ ≤ W₂) :
     Function.Injective (G.rowCodeRestriction h) ↔ W₁ = W₂ := by
+  change Function.Injective (G.rowSubspaceInclusion h).dualMap ↔ W₁ = W₂
   change Function.Injective (G.rowSubspaceInclusion h).dualMap ↔ W₁ = W₂
   rw [LinearMap.dualMap_injective_iff]
   constructor

@@ -6,6 +6,7 @@ import VLMath.Core.RepresentationFamilyDynamics
 import VLMath.Core.RepresentationFamilyEvolution
 import VLMath.Core.TimeVaryingFutureObserver
 import VLMath.Core.TimeVaryingAffineObserver
+import VLMath.Examples.TimeVaryingAffineObserver
 import VLMath.Core.RepresentationFamilyContinuity
 import VLMath.Core.Observer
 import VLMath.Examples.Finite

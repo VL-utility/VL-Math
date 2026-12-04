@@ -33,9 +33,10 @@ theorem hiddenCopy_basisChange_commutes_with_action
     (B C : Module.Basis ι F2 hiddenCopySystem.futureRowSpace)
     (coordinates : ι → F2) :
     hiddenCopySystem.coordinateTransport B C
-        (hiddenCopySystem.coordinateMatrix B () *ᵥ coordinates) =
-      hiddenCopySystem.coordinateMatrix C () *
-        hiddenCopySystem.coordinateTransport B C coordinates :=
+        (Matrix.mulVec (hiddenCopySystem.coordinateMatrix B ())
+          coordinates) =
+      Matrix.mulVec (hiddenCopySystem.coordinateMatrix C ())
+        (hiddenCopySystem.coordinateTransport B C coordinates) :=
   hiddenCopySystem.coordinateTransport_matrix_mulVec B C () coordinates
 
 end VLMath.Examples

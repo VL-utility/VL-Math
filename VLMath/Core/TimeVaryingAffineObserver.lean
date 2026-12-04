@@ -300,7 +300,7 @@ def futureIndistinguishable (time : Time) (x y : V) : Prop :=
 theorem futureTime_eq_evolution (horizon : Nat) (time : Time) :
     G.futureTime horizon time =
       G.representationEvolution.futureTime horizon time := by
-  induction horizon with
+  induction horizon generalizing time with
   | zero => rfl
   | succ horizon ih =>
       simpa [futureTime, representationEvolution] using ih (G.next time)

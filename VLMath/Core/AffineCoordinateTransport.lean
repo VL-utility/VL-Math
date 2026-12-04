@@ -1,4 +1,5 @@
 import VLMath.Core.AffineObserverCoordinates
+import Mathlib.Data.Matrix.Mul
 
 universe uK uV uLabel uObserver uIndex
 
@@ -6,6 +7,7 @@ namespace VLMath
 namespace AffineObserverSystem
 
 open Matrix
+open scoped Matrix
 
 variable {K : Type uK} {V : Type uV}
 variable {Label : Type uLabel} {Observer : Type uObserver}

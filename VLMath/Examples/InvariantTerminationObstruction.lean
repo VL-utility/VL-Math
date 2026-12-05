@@ -66,6 +66,55 @@ theorem predecessor_trace_terminates_with_resource_bound
       intro n hEnabled
       exact descendingNatTrace_step initial n)
 
+
+/--
+A shortest-progress predecessor processor, with its initial interval as a
+safety region and the three-coordinate resource vector from the Pareto
+examples.
+-/
+def predecessorNavigation (initial : Nat) :
+    NavigationContract natStructure (Fin 3) Nat where
+  rank := exactNatInvariant
+  costs := resourceVectorInvariant
+  goal := fun state => state = 0
+  safe := fun state => state ≤ initial
+  enabled := fun state => 0 < state
+  step := Nat.pred
+  goal_of_disabled := by
+    intro state hDisabled
+    omega
+  rank_strictly_decreases := by
+    intro state hEnabled
+    exact Nat.pred_lt (Nat.ne_of_gt hEnabled)
+  safe_preserved := by
+    intro state _ hSafe
+    exact le_trans (Nat.pred_le state) hSafe
+  pareto_nonIncreasing := by
+    intro state _ coordinate
+    exact Nat.pred_le state
+
+/--
+The navigation contract reaches a goal while remaining safe and preserving
+the initial Pareto upper bounds.
+-/
+theorem predecessor_navigation_reaches_safe_goal
+    (initial : Nat) :
+    ∃ stop,
+      descendingNatTrace initial stop = 0 ∧
+      descendingNatTrace initial stop ≤ initial ∧
+      ∀ coordinate,
+        resourceVectorInvariant.value
+          (descendingNatTrace initial stop) coordinate ≤
+            resourceVectorInvariant.value initial coordinate := by
+  have h :=
+    (predecessorNavigation initial).exists_goal_safe_with_paretoBound
+      (descendingNatTrace initial)
+      (by
+        intro n hEnabled
+        exact descendingNatTrace_step initial n)
+      (by simp [descendingNatTrace, predecessorNavigation])
+  simpa [predecessorNavigation] using h
+
 /--
 The exact natural-number invariant's failure to descend through the erased
 representation has a concrete pair of colliding source states as witness.

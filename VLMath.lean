@@ -20,6 +20,7 @@ import VLMath.Core.RepresentationFamily
 import VLMath.Core.RepresentationFamilyDynamics
 import VLMath.Core.RepresentationFamilyEvolution
 import VLMath.Core.TimeVaryingFutureObserver
+import VLMath.Core.FiniteFutureObserver
 import VLMath.Core.RepresentationFamilyContinuity
 import VLMath.Core.Observer
 import VLMath.Examples.Finite

@@ -117,4 +117,39 @@ theorem exists_dualObstruction_of_not_mem_range
 
 end LinearObstruction
 
+
+namespace LinearObstruction
+
+variable {K : Type u} [DivisionRing K]
+variable {V : Type v} {W : Type w}
+variable [AddCommGroup V] [Module K V]
+variable [AddCommGroup W] [Module K W]
+
+/--
+Over a division ring, a dual obstruction exists exactly when the offset is
+outside the image of the coboundary map.
+
+This is the full algebraic alternative for linear compatibility: either a
+global section solves the equation, or a linear functional separates the
+offset from every coboundary. No finite-dimensional assumption is needed.
+-/
+theorem dualObstruction_iff_not_mem_range
+    (coboundary : V →ₗ[K] W)
+    (offset : W) :
+    HasDualObstruction coboundary offset ↔
+      offset ∉ LinearMap.range coboundary := by
+  constructor
+  · rintro ⟨dual, hAnnihilates, hResidual⟩ hInRange
+    obtain ⟨source, hSource⟩ := hInRange
+    apply hResidual
+    calc
+      dual offset = dual (coboundary source) := by rw [hSource]
+      _ = (dual.comp coboundary) source := rfl
+      _ = 0 := by rw [hAnnihilates]; simp
+  · intro hNotRange
+    exact exists_dualObstruction_of_not_mem_range
+      coboundary offset inferInstance hNotRange
+
+end LinearObstruction
+
 end VLMath

@@ -179,7 +179,10 @@ theorem exists_futurePair_repetition_bounded
   have hSecond :
       (second : Nat) < Nat.card (Time × (S.Carrier × S.Carrier)) + 1 := by
     simpa [stateCard, Nat.card_eq_fintype_card] using second.isLt
-  exact ⟨first, second, hFirst, hSecond, hNe, hSame⟩
+  have hNeNat : (first : Nat) ≠ (second : Nat) := by
+    intro h
+    exact hNe (Fin.ext h)
+  exact ⟨(first : Nat), (second : Nat), hFirst, hSecond, hNeNat, hSame⟩
 
 /-- Closed-form size of the augmented future-pair state space. -/
 theorem futurePairStateSpace_card
@@ -190,7 +193,7 @@ theorem futurePairStateSpace_card
   letI : Fintype Time := Fintype.ofFinite Time
   letI : Fintype S.Carrier := Fintype.ofFinite S.Carrier
   simp [Nat.card_eq_fintype_card, Fintype.card_prod, pow_two,
-    Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
+    Nat.mul_left_comm, Nat.mul_comm]
 
 /--
 Once an augmented future state repeats, determinism forces the entire

@@ -109,14 +109,11 @@ theorem no_wellFounded_navigation_trace_from_closedTrap
         intro hBound
         have hEnabled : N.enabled (trace n) :=
           hEarlierEnabled n (Nat.lt_of_succ_le hBound)
-        calc
-          trace (n + 1) = N.step (trace n) :=
-            followsProcessor n hEnabled
-          _ ∈ C.trapped :=
-            C.closedUnderAllowedStep (trace n)
-              (ih (Nat.le_of_succ_le hBound))
-              (N.step (trace n))
-              (processorUsesAllowedEdges (trace n) hEnabled)
+        rw [followsProcessor n hEnabled]
+        exact C.closedUnderAllowedStep (trace n)
+          (ih (Nat.le_of_succ_le hBound))
+          (N.step (trace n))
+          (processorUsesAllowedEdges (trace n) hEnabled)
   have hGoal : N.goal (trace stop) :=
     N.goal_of_disabled (trace stop) hStop
   exact C.noGoalInTrap (trace stop)

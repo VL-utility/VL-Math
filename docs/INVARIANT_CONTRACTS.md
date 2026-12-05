@@ -331,22 +331,22 @@ under which a choice on one source symmetry orbit extends consistently to a
 target orbit.
 
 Fix actions of one monoid on a source carrier and a target carrier, together
-with points (s) and (t). Two group elements are equivalent at the source
+with points $s$ and $t$. Two acting elements are equivalent at the source
 when they produce the same source point:
 
-[
+$$
 g \sim_s h \quad\Longleftrightarrow\quad g\cdot s=h\cdot s.
-]
+$$
 
-The proposed orbit assignment sends the source representative (g\cdot s)
-to (g\cdot t). It is well-defined precisely when every source coincidence
+The proposed orbit assignment sends the source representative $g\cdot s$
+to $g\cdot t$. It is well-defined precisely when every source coincidence
 is also a target coincidence:
 
-[
+$$
 g\cdot s=h\cdot s
 \quad\Longrightarrow\quad
 g\cdot t=h\cdot t.
-]
+$$
 
 The theorem `exists_orbitFactor_iff_kernelCompatible` proves both directions:
 a factor map from source-orbit classes into the target orbit exists exactly
@@ -357,21 +357,24 @@ When the acting monoid is a group, the theorem
 `kernelCompatible_iff_stabilizerIncluded` identifies this condition with
 stabilizer inclusion:
 
-[
+$$
 \operatorname{Stab}(s)\subseteq\operatorname{Stab}(t).
-]
+$$
 
-This is the reusable algebraic core behind the NCI-001 cyclic-orbit rule.
-For a finite cyclic action, stabilizer inclusion specializes to the familiar
-period divisibility condition: the target orbit size divides the source orbit
-size. The present Lean module proves the general kernel/stabilizer criterion;
-it does **not** yet prove that finite divisibility specialization, enumerate
-the finite target candidates, build the quotient graph, or generate the
-shortest-progress transition family.
+The theorem `targetOrbit_ncard_dvd_sourceOrbit_ncard` then derives the
+corresponding orbit-cardinality divisibility from stabilizer inclusion. For
+finite cyclic actions, this is the familiar period rule: the target orbit
+size divides the source orbit size. This formalizes the algebraic constraint
+used by NCI-001 before any finite geometry is considered.
+
+The present module does **not** enumerate finite geometric target candidates,
+build the quotient graph, compute shortest-goal ranks, or generate the full
+shortest-progress transition family. Those remain separate algorithmic
+extensions.
 
 The abstraction deliberately accepts arbitrary actions and does not assume
 finiteness, faithfulness, or transitivity. It isolates the exact consistency
-condition before any finite geometric, metric, conservation, or goal-rank
+condition before finite geometric, metric, conservation, or goal-rank
 constraints are layered on top.
 
 ## Non-claims and next extensions

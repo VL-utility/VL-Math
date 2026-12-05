@@ -1,5 +1,5 @@
 import VLMath.Core.Representation
-import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Operations
 
 universe u v w
 

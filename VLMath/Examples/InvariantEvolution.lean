@@ -54,6 +54,65 @@ theorem movingFrame_quotient_preserves_invariant (phase : Bool) :
     (movingFrame_source_preserves_invariant phase)
 
 
+
+/-- Kernel compatibility repeats at every phase of the moving observer. -/
+theorem movingFrame_kernelCompatible_atEveryStep :
+    ∀ n, movingFrameEvolution.kernelCompatible
+      (movingFrameEvolution.iterateTime false n) := by
+  intro n
+  exact movingFrame_kernelCompatible _
+
+/-- The moving-frame invariant descends at every successive observer phase. -/
+theorem movingFrame_invariantCompatible_atEveryStep :
+    ∀ n, movingFrameEvolution.invariantCompatible
+      (movingFrameEvolution.iterateTime false n) movingFrameInvariant := by
+  intro n
+  exact movingFrame_invariant_compatible _
+
+/-- The source swap transports the phase-dependent invariant at every step. -/
+theorem movingFrame_sourcePreserved_atEveryStep :
+    ∀ n source,
+      (movingFrameInvariant
+          (movingFrameEvolution.iterateTime false (n + 1))).value
+          (movingFrameEvolution.step
+            (movingFrameEvolution.iterateTime false n) source) =
+        (movingFrameInvariant
+          (movingFrameEvolution.iterateTime false n)).value source := by
+  intro n source
+  change
+    (movingFrameInvariant
+        (! (movingFrameEvolution.iterateTime false n))).value
+        (swapFrameCoordinates source) =
+      (movingFrameInvariant
+        (movingFrameEvolution.iterateTime false n)).value source
+  exact movingFrame_source_preserves_invariant _ source
+
+/--
+The moving observer can be composed for any finite horizon: even though its
+quotient alternates between different observation frames, the induced
+quotient execution preserves the represented invariant exactly.
+-/
+theorem movingFrame_quotientIterate_preservesInvariant
+    (n : Nat)
+    (quotientState : (phaseFamily false).sourceQuotient) :
+    (movingFrameEvolution.quotientInvariant
+        (movingFrameEvolution.iterateTime false n)
+        movingFrameInvariant
+        (movingFrame_invariantCompatible_atEveryStep n)).value
+      (movingFrameEvolution.quotientIterate false
+        movingFrame_kernelCompatible_atEveryStep n quotientState) =
+    (movingFrameEvolution.quotientInvariant false
+        movingFrameInvariant
+        (movingFrame_invariantCompatible_atEveryStep 0)).value
+      quotientState :=
+  movingFrameEvolution.quotientIterate_preservesInvariant
+    false movingFrameInvariant
+    movingFrame_kernelCompatible_atEveryStep
+    movingFrame_invariantCompatible_atEveryStep
+    movingFrame_sourcePreserved_atEveryStep
+    n quotientState
+
+
 /-- The second coordinate remains hidden in the fixed first-coordinate frame. -/
 def hiddenCoordinateInvariant :
     Bool → InvariantSpec movingFrameStructure Bool :=

@@ -98,8 +98,7 @@ is constant on encoder fibers.  The representative is chosen only inside a
 nonempty fiber, so no default value is required.
 -/
 noncomputable def factorThrough
-    (R : Representation S)
-    (hFibers : I.ConstantOnFibers R) :
+    (R : Representation S) :
     Set.range R.encode → Value :=
   fun code => I.value (Classical.choose code.property)
 
@@ -108,7 +107,7 @@ theorem factorThrough_apply
     (R : Representation S)
     (hFibers : I.ConstantOnFibers R)
     (source : S.Carrier) :
-    I.factorThrough R hFibers
+    I.factorThrough R
         ⟨R.encode source, ⟨source, rfl⟩⟩ = I.value source := by
   classical
   change
@@ -140,7 +139,7 @@ theorem factorsThrough_iff_constantOnFibers
       _ = I.value y := hfactor y
   · intro hFibers
     exact
-      ⟨ I.factorThrough R hFibers
+      ⟨ I.factorThrough R
       , I.factorThrough_apply R hFibers ⟩
 
 /--

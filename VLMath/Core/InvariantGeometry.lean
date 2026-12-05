@@ -106,7 +106,8 @@ theorem step_respects_locality_after_symmetry
 /-- Conserved observable value is unchanged by an enabled transition. -/
 theorem conserved_value_after_step
     (state : S.Carrier) (hEnabled : N.enabled state) :
-    VLMath.NavigationGeometryContract.conserved G C.value (N.step state) = VLMath.NavigationGeometryContract.conserved G C.value state :=
+    (VLMath.NavigationGeometryContract.conserved G C).value (N.step state) =
+      (VLMath.NavigationGeometryContract.conserved G C).value state :=
   VLMath.NavigationGeometryContract.transition_conserves G C state hEnabled
 
 /-- A goal state is a fixed point of the declared transition. -/

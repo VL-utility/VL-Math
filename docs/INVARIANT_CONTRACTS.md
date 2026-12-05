@@ -452,6 +452,15 @@ source transition and the supplied future observation schedule. It does not
 claim that arbitrary hidden state becomes observable, nor that a finite
 implementation can inspect an infinite horizon at once.
 
+The new theorem `futureProduct_factorsThrough_iff_compatible` connects the
+future-family product code directly to generic representation adequacy. If
+an invariant still fails to descend even through the complete future family,
+`exists_futureFiberObstruction_of_not_compatible` returns a concrete pair:
+the states have identical codes across the entire future product but
+different invariant values. This reuses the repository's existing
+proof-carrying fiber-obstruction type rather than introducing a second
+incompatible witness format.
+
 ## Invariants descending through orbit representations
 
 `VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action

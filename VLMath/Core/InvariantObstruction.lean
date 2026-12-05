@@ -73,7 +73,7 @@ structure DualObstructionCertificate
   detectsOffset : functional offset ≠ 0
 
 /-- Forget the certificate record and retain its logical obstruction claim. -/
-def DualObstructionCertificate.toHasDualObstruction
+theorem DualObstructionCertificate.toHasDualObstruction
     {coboundary : V →ₗ[K] W} {offset : W}
     (certificate : DualObstructionCertificate coboundary offset) :
     HasDualObstruction coboundary offset :=

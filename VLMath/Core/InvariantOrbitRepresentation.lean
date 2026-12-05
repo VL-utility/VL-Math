@@ -23,7 +23,7 @@ def PreservedUnderAction : Prop :=
 The representation whose codes are complete group-action orbits. Two source
 states receive the same code exactly when they lie in the same orbit.
 -/
-def orbitRepresentation : Representation S where
+def orbitRepresentation (_I : InvariantSpec.{u, v} S Value) : Representation S where
   Code := Quotient (MulAction.orbitRel G S.Carrier)
   encode := fun state => Quotient.mk (MulAction.orbitRel G S.Carrier) state
 
@@ -38,8 +38,7 @@ theorem constantOnOrbitFibers_iff_preservedUnderAction :
   · intro hFibers symmetry state
     apply hFibers state (symmetry • state)
     apply Quotient.sound
-    apply (MulAction.orbitRel_apply).2
-    rw [MulAction.mem_orbit_iff]
+    change state ∈ MulAction.orbit G (symmetry • state)
     exact ⟨symmetry⁻¹, by simp⟩
   · intro hAction left right hEncoded
     have hSameOrbit :
@@ -48,7 +47,7 @@ theorem constantOnOrbitFibers_iff_preservedUnderAction :
     obtain ⟨symmetry, hSymmetry⟩ :=
       (MulAction.orbitRel_apply).1 hSameOrbit
     calc
-      I.value left = I.value (symmetry • right) := by rw [hSymmetry]
+      I.value left = I.value (symmetry • right) := by rw [← hSymmetry]
       _ = I.value right := hAction symmetry right
 
 /--

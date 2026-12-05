@@ -353,6 +353,11 @@ a factor map from source-orbit classes into the target orbit exists exactly
 when this kernel-compatibility condition holds. The map is defined only into
 the target orbit, so it does not invent values outside the reachable orbit.
 
+The theorem `orbitFactor_unique` completes the quotient universal property:
+there is at most one factor map whose values on represented group elements
+agree with the target-orbit assignment. Thus compatible orbit assignments
+descend uniquely, rather than merely admitting some extension.
+
 When the acting monoid is a group, the theorem
 `kernelCompatible_iff_stabilizerIncluded` identifies this condition with
 stabilizer inclusion:

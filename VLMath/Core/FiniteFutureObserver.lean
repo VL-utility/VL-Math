@@ -11,10 +11,8 @@ variable {S : Structure.{u}} {Index : Type wIndex} {Time : Type wTime}
 variable (E : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
 
 /-- The joint scheduled state of two source trajectories and their observer phase. -/
-abbrev FuturePairState := Time × (S.Carrier × S.Carrier)
-
 /-- Advance the observer phase and both source states by one scheduled step. -/
-def futurePairStep (state : FuturePairState) : FuturePairState :=
+def futurePairStep (state : Time × (S.Carrier × S.Carrier)) : Time × (S.Carrier × S.Carrier) :=
   (E.next state.1,
     (E.step state.1 state.2.1, E.step state.1 state.2.2))
 
@@ -25,7 +23,7 @@ certificate below.
 -/
 def futurePairStateAt
     (time : Time) (left right : S.Carrier) (horizon : Nat) :
-    FuturePairState :=
+    Time × (S.Carrier × S.Carrier) :=
   (E.futureTime horizon time,
     (E.futureState horizon time left, E.futureState horizon time right))
 

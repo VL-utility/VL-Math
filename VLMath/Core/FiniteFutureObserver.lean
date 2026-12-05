@@ -254,7 +254,11 @@ theorem futureIndistinguishable_iff_finitePrefix
         E.futureState horizon time right =
           E.futureState representative time right :=
       congrArg Prod.snd hPair
-    cases hPhase
+    have hObserver :
+        (E.family (E.futureTime horizon time)).component index =
+          (E.family (E.futureTime representative time)).component index :=
+      congrArg (fun phase => (E.family phase).component index) hPhase
+    cases hObserver
     rw [hLeft, hRight]
     exact h representative hRepresentative index
 

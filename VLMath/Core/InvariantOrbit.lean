@@ -65,7 +65,7 @@ orbit, so no arbitrary values are assigned to unreachable target states.
 -/
 def descendOrbit
     (source : Source) (target : Target)
-    (compatible : KernelCompatible source target) :
+    (compatible : KernelCompatible (G := G) source target) :
     Quotient (sourceOrbitKernel (G := G) source) → TargetOrbit (G := G) target :=
   Quotient.lift (targetOrbitPoint (G := G) target) (by
     intro left right h
@@ -75,7 +75,7 @@ def descendOrbit
 /-- The descended orbit map agrees with its defining assignment on representatives. -/
 @[simp] theorem descendOrbit_mk
     (source : Source) (target : Target)
-    (compatible : KernelCompatible source target)
+    (compatible : KernelCompatible (G := G) source target)
     (element : G) :
     descendOrbit (G := G) source target compatible
       (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
@@ -128,8 +128,8 @@ stabilizers: every symmetry fixing the source must also fix the target.
 -/
 theorem kernelCompatible_iff_stabilizerIncluded
     (source : Source) (target : Target) :
-    KernelCompatible source target ↔
-      StabilizerIncluded source target := by
+    KernelCompatible (G := G) source target ↔
+      StabilizerIncluded (G := G) source target := by
   constructor
   · intro compatible symmetry hFix
     exact compatible symmetry 1 (by simpa using hFix)
@@ -160,7 +160,7 @@ cyclic orbit-period rule used by NCI-001.
 -/
 theorem targetOrbit_ncard_dvd_sourceOrbit_ncard
     (source : Source) (target : Target)
-    (hStabilizer : StabilizerIncluded source target) :
+    (hStabilizer : StabilizerIncluded (G := G) source target) :
     (MulAction.orbit G target).ncard ∣ (MulAction.orbit G source).ncard := by
   have hLe :
       MulAction.stabilizer G source ≤ MulAction.stabilizer G target := by

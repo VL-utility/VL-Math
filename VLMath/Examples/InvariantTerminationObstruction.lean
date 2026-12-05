@@ -56,7 +56,7 @@ theorem predecessor_trace_terminates_with_resource_bound
     Nat.pred
     (by
       intro state hEnabled
-      exact Nat.pred_lt hEnabled)
+      exact Nat.pred_lt (Nat.ne_of_gt hEnabled))
     (by
       intro state hEnabled coordinate
       exact Nat.pred_le state)

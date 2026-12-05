@@ -34,6 +34,34 @@ theorem predecessor_trace_terminates (initial : Nat) :
       intro n hEnabled
       exact descendingNatTrace_step initial n)
 
+
+/--
+At the first disabled state, every coordinate of the Pareto cost vector is
+still bounded by its initial value.
+-/
+theorem predecessor_trace_terminates_with_resource_bound
+    (initial : Nat) :
+    ∃ stop, ¬ 0 < descendingNatTrace initial stop ∧
+      ∀ coordinate,
+        resourceVectorInvariant.value
+            (descendingNatTrace initial stop) coordinate ≤
+          resourceVectorInvariant.value initial coordinate :=
+  exactNatInvariant.exists_first_disabled_with_paretoBound
+    Nat.lt_wfRel.wf
+    resourceVectorInvariant
+    (fun state => 0 < state)
+    Nat.pred
+    (by
+      intro state hEnabled
+      exact Nat.pred_lt hEnabled)
+    (by
+      intro state hEnabled coordinate
+      exact Nat.pred_le state)
+    (descendingNatTrace initial)
+    (by
+      intro n hEnabled
+      exact descendingNatTrace_step initial n)
+
 /--
 The exact natural-number invariant's failure to descend through the erased
 representation has a concrete pair of colliding source states as witness.

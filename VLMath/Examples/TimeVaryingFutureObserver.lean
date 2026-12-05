@@ -193,11 +193,13 @@ theorem fixedFrame_futurePair_stateSpace_card :
     Nat.card (Bool ×
       (movingFrameStructure.Carrier × movingFrameStructure.Carrier)) = 32 := by
   classical
-  have h :=
-    RepresentationFamilyEvolution.futurePairStateSpace_card
-  rw [fixedFrame_source_state_card] at h
-  norm_num at h ⊢
-  exact h
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  letI : Fintype movingFrameStructure.Carrier :=
+    Fintype.ofFinite movingFrameStructure.Carrier
+  norm_num [Nat.card_eq_fintype_card, Fintype.card_prod,
+    Fintype.card_bool, movingFrameStructure]
 
 /--
 In this concrete observer system, the generic lasso theorem supplies a
@@ -218,9 +220,7 @@ theorem fixedFrame_futurePair_has_lasso_bound_32
   obtain ⟨preperiod, cycleStart, hBound, hCycle, hLasso⟩ :=
     fixedFrameEvolution.exists_futurePair_lasso_bounded false left right
   have hBound32 : cycleStart ≤ 32 := by
-    rw [fixedFrame_source_state_card] at hBound
-    norm_num at hBound ⊢
-    exact hBound
+    simpa only [fixedFrame_futurePair_stateSpace_card] using hBound
   exact ⟨preperiod, cycleStart, hBound32, hCycle, hLasso⟩
 
 /--
@@ -241,10 +241,7 @@ theorem fixedFrame_futureIndistinguishable_iff_first_32
   letI : Finite movingFrameStructure.Carrier := by
     change Finite (Bool × Bool)
     infer_instance
-  have h :=
+  simpa only [fixedFrame_futurePair_stateSpace_card] using
     fixedFrameEvolution.futureIndistinguishable_iff_cardBoundedPrefix
       false left right
-  rw [fixedFrame_source_state_card] at h
-  norm_num at h ⊢
-  exact h
 end VLMath.Examples

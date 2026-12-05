@@ -8,6 +8,7 @@ import VLMath.Core.InvariantNavigation
 import VLMath.Core.InvariantGeometry
 import VLMath.Core.InvariantTrap
 import VLMath.Core.InvariantObstruction
+import VLMath.Core.InvariantOrbit
 import VLMath.Examples.InvariantSpec
 import VLMath.Examples.InvariantOrderMetric
 import VLMath.Examples.InvariantEvolution

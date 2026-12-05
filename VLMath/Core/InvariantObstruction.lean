@@ -61,6 +61,27 @@ def HasDualObstruction
     dual.comp coboundary = 0 ∧ dual offset ≠ 0
 
 /--
+First-class proof-carrying obstruction data. The functional is the
+machine-checkable dual witness; the two propositions certify that it
+annihilates every coboundary and detects the inconsistent offset.
+-/
+structure DualObstructionCertificate
+    (coboundary : V →ₗ[K] W)
+    (offset : W) where
+  functional : W →ₗ[K] K
+  annihilatesCoboundary : functional.comp coboundary = 0
+  detectsOffset : functional offset ≠ 0
+
+/-- Forget the certificate record and retain its logical obstruction claim. -/
+def DualObstructionCertificate.toHasDualObstruction
+    {coboundary : V →ₗ[K] W} {offset : W}
+    (certificate : DualObstructionCertificate coboundary offset) :
+    HasDualObstruction coboundary offset :=
+  ⟨certificate.functional, certificate.annihilatesCoboundary,
+    certificate.detectsOffset⟩
+
+
+/--
 A dual obstruction is a complete impossibility certificate: no global
 section can solve the inhomogeneous linear compatibility equations.
 -/
@@ -76,6 +97,16 @@ theorem no_globalSection_of_dualObstruction
     dual offset = dual (coboundary candidate) := by rw [hCandidate]
     _ = (dual.comp coboundary) candidate := rfl
     _ = 0 := by rw [hAnnihilates]; simp
+
+
+/-- A first-class dual obstruction certificate directly proves no global section exists. -/
+theorem no_globalSection_of_certificate
+    (coboundary : V →ₗ[K] W)
+    (offset : W)
+    (certificate : DualObstructionCertificate coboundary offset) :
+    ¬ ∃ candidate : V, coboundary candidate = offset :=
+  no_globalSection_of_dualObstruction
+    coboundary offset certificate.toHasDualObstruction
 
 end LinearObstruction
 

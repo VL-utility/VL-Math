@@ -14,7 +14,7 @@ variable (E : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
 abbrev FuturePairState := Time × (S.Carrier × S.Carrier)
 
 /-- Advance the observer phase and both source states by one scheduled step. -/
-def futurePairStep (state : E.FuturePairState) : E.FuturePairState :=
+def futurePairStep (state : FuturePairState) : FuturePairState :=
   (E.next state.1,
     (E.step state.1 state.2.1, E.step state.1 state.2.2))
 
@@ -25,7 +25,7 @@ certificate below.
 -/
 def futurePairStateAt
     (time : Time) (left right : S.Carrier) (horizon : Nat) :
-    E.FuturePairState :=
+    FuturePairState :=
   (E.futureTime horizon time,
     (E.futureState horizon time left, E.futureState horizon time right))
 
@@ -128,19 +128,19 @@ theorem futurePairStateAt_shift_of_eq
 
 When both the observer phase and source carrier are finite, every pair of
 source trajectories has an eventually periodic augmented future: there is a
-finite prefix and a later return index such that the paired observer phase
+finite preperiod and a later return index such that the paired observer phase
 and both source states repeat at every equal offset thereafter.
 
 The cycle length is the positive difference between the two returned
 indices. Thus an infinite future comparison can be represented by a finite
-prefix plus a finite cycle certificate.
+preperiod plus a finite cycle certificate.
 -/
 theorem exists_futurePair_lasso
     [Finite Time] [Finite S.Carrier]
     (time : Time) (left right : S.Carrier) :
-    ∃ prefix cycleStart, prefix < cycleStart ∧
+    ∃ preperiod cycleStart, preperiod < cycleStart ∧
       ∀ offset,
-        E.futurePairStateAt time left right (prefix + offset) =
+        E.futurePairStateAt time left right (preperiod + offset) =
           E.futurePairStateAt time left right (cycleStart + offset) := by
   obtain ⟨first, second, hNe, hSame⟩ :=
     E.exists_futurePair_repetition time left right

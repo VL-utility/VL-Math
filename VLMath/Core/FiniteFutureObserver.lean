@@ -175,7 +175,7 @@ theorem futurePairStateAt_representative_below
           E.futurePairStateAt time left right representative := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         by_cases hBefore : n < cycleStart
         · exact ⟨n, hBefore, rfl⟩
         · have hAfter : cycleStart ≤ n := Nat.le_of_not_gt hBefore
@@ -254,8 +254,19 @@ theorem futureIndistinguishable_iff_finitePrefix
         E.futureState horizon time right =
           E.futureState representative time right :=
       congrArg Prod.snd hPair
-    simpa only [hPhase, hLeft, hRight] using
-      h representative hRepresentative index
+    calc
+      ((E.family (E.futureTime horizon time)).component index).encode
+          (E.futureState horizon time left) =
+        ((E.family (E.futureTime representative time)).component index).encode
+          (E.futureState representative time left) := by
+            rw [hPhase, hLeft]
+      _ = ((E.family (E.futureTime representative time)).component index).encode
+            (E.futureState representative time right) :=
+        h representative hRepresentative index
+      _ = ((E.family (E.futureTime horizon time)).component index).encode
+            (E.futureState horizon time right) := by
+            symm
+            rw [hPhase, hRight]
 
 /--
 **Finite verification theorem for future indistinguishability.**

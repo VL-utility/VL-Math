@@ -4,6 +4,12 @@ universe u v w
 
 namespace VLMath
 
+/-- The state reached after n applications of one transformation. -/
+def iterateState {S : Structure.{u}}
+    (step : S.Carrier → S.Carrier) : Nat → S.Carrier → S.Carrier
+  | 0, source => source
+  | n + 1, source => iterateState step n (step source)
+
 /--
 An invariant is a value assigned to each state of a source domain.
 
@@ -44,12 +50,6 @@ theorem preservedUnder_iff_forall_preservedBy
       ∀ transformation, I.PreservedBy (apply transformation) := by
   rfl
 
-/-- The state reached after n applications of one transformation. -/
-def iterate
-    (step : S.Carrier → S.Carrier) : Nat → S.Carrier → S.Carrier
-  | 0, source => source
-  | n + 1, source => iterate step n (step source)
-
 /--
 A one-step preservation proof automatically extends to every finite iterate.
 This is an algebraic closure result; it makes no finiteness assumption on the
@@ -60,7 +60,7 @@ theorem iterate_preserves
     (hStep : I.PreservedBy step)
     (n : Nat)
     (source : S.Carrier) :
-    I.value (I.iterate step n source) = I.value source := by
+    I.value (iterateState step n source) = I.value source := by
   revert source
   induction n with
   | zero =>
@@ -68,7 +68,7 @@ theorem iterate_preserves
       rfl
   | succ n ih =>
       intro source
-      change I.value (I.iterate step n (step source)) = I.value source
+      change I.value (iterateState step n (step source)) = I.value source
       exact (ih (step source)).trans (hStep source)
 
 /--

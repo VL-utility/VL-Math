@@ -36,6 +36,7 @@ theorem constantOnOrbitFibers_iff_preservedUnderAction :
       I.PreservedUnderAction (G := G) := by
   constructor
   · intro hFibers symmetry state
+    symm
     apply hFibers state (symmetry • state)
     apply Quotient.sound
     change state ∈ MulAction.orbit G (symmetry • state)

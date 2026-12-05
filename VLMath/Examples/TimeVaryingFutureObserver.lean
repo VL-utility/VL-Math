@@ -244,4 +244,38 @@ theorem fixedFrame_futureIndistinguishable_iff_first_32
   simpa only [fixedFrame_futurePair_stateSpace_card] using
     fixedFrameEvolution.futureIndistinguishable_iff_cardBoundedPrefix
       false left right
+
+
+/--
+The Boolean fixture's bounded observation profile is a complete finite
+representation of its infinite future: profile equality and future
+indistinguishability are equivalent.
+-/
+theorem fixedFrame_futureProfile_eq_iff
+    (left right : movingFrameStructure.Carrier) :
+    (fixedFrameEvolution.futureFamily false).indistinguishable left right ↔
+      fixedFrameEvolution.futureObservationProfile false left =
+        fixedFrameEvolution.futureObservationProfile false right := by
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  exact fixedFrameEvolution.futureIndistinguishable_iff_profile_eq
+    false left right
+
+/--
+Because this fixture has one observer component and 32 bounded horizons,
+its complete finite verifier profile contains exactly 32 comparison entries.
+-/
+theorem fixedFrame_futureVerifierIndex_card :
+    Nat.card fixedFrameEvolution.FutureVerifierIndex = 32 := by
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  have h := fixedFrameEvolution.futureVerifierIndex_card
+  have hUnit : Nat.card Unit = 1 := by
+    simp [Nat.card_eq_fintype_card]
+  rw [fixedFrame_futurePair_stateSpace_card, hUnit] at h
+  norm_num at h ⊢
+  exact h
+
 end VLMath.Examples

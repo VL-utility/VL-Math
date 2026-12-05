@@ -1,6 +1,7 @@
 import VLMath.Core.InvariantSpec
 import VLMath.Core.Representation
 import Mathlib.Algebra.Module.LinearMap.Basic
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 universe u v w
 
@@ -77,4 +78,43 @@ theorem no_globalSection_of_dualObstruction
     _ = 0 := by rw [hAnnihilates]; simp
 
 end LinearObstruction
+
+namespace LinearObstruction
+
+variable {K : Type u} [Ring K]
+variable {V : Type v} {W : Type w}
+variable [AddCommGroup V] [Module K V]
+variable [AddCommGroup W] [Module K W]
+
+/--
+If the quotient of the target by the coboundary image is projective, every
+offset outside that image admits a dual obstruction witness.
+
+The projectivity hypothesis is the exact algebraic separation condition used
+by the dual-module lemma. It holds in particular for quotients that are
+projective vector spaces over a field; no finite-dimensional assumption is
+built into this theorem.
+-/
+theorem exists_dualObstruction_of_not_mem_range
+    (coboundary : V →ₗ[K] W)
+    (offset : W)
+    (quotientProjective :
+      Projective K (W ⧸ LinearMap.range coboundary))
+    (offsetNotInRange : offset ∉ LinearMap.range coboundary) :
+    HasDualObstruction coboundary offset := by
+  obtain ⟨dual, hOffset, hImage⟩ :=
+    Submodule.exists_dual_map_eq_bot_of_notMem
+      offsetNotInRange quotientProjective
+  refine ⟨dual, ?_, hOffset⟩
+  apply LinearMap.ext
+  intro source
+  have hPair :
+      dual (coboundary source) ∈
+        (LinearMap.range coboundary).map dual := by
+    exact ⟨coboundary source, ⟨source, rfl⟩, rfl⟩
+  rw [hImage] at hPair
+  exact (Submodule.mem_bot K).mp hPair
+
+end LinearObstruction
+
 end VLMath

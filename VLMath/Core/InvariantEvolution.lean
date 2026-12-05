@@ -115,5 +115,90 @@ theorem quotientInvariant_preservedBy_quotientStep
       rw [E.quotientInvariant_mk time invariant currentCompatible source]
       exact sourcePreserved source
 
+
+
+/--
+The observer phase after n successive transitions. Unlike a fixed-time
+quotient, the quotient carrier at each index may be a different type because
+the representation family itself may change.
+-/
+def iterateTime (time : Time) : Nat → Time
+  | 0 => time
+  | n + 1 => E.next (E.iterateTime time n)
+
+/--
+Compose the induced quotient transitions over a finite horizon. The result
+maps the initial observer quotient into the quotient at the n-th observer
+phase, preserving the dependent change of quotient carrier at every step.
+-/
+def quotientIterate
+    (time : Time)
+    (kernelCompatible :
+      ∀ n, E.kernelCompatible (E.iterateTime time n)) :
+    (n : Nat) →
+      (E.family time).sourceQuotient →
+        (E.family (E.iterateTime time n)).sourceQuotient
+  | 0 => id
+  | n + 1 => fun quotientState =>
+      E.quotientStep (E.iterateTime time n) (kernelCompatible n)
+        (E.quotientIterate time kernelCompatible n quotientState)
+
+/-- One more iteration is exactly the next quotient transition after the prefix. -/
+theorem quotientIterate_succ
+    (time : Time)
+    (kernelCompatible :
+      ∀ n, E.kernelCompatible (E.iterateTime time n))
+    (n : Nat)
+    (quotientState : (E.family time).sourceQuotient) :
+    E.quotientIterate time kernelCompatible (n + 1) quotientState =
+      E.quotientStep (E.iterateTime time n) (kernelCompatible n)
+        (E.quotientIterate time kernelCompatible n quotientState) :=
+  rfl
+
+/--
+A value-valued invariant is preserved across every finite composition of
+time-varying observer quotient transitions when it is representable at each
+phase and the source evolution transports its value exactly at every step.
+
+This is the finite-horizon composition theorem: it does not require the
+observer partitions or quotient carriers to remain fixed.
+-/
+theorem quotientIterate_preservesInvariant
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (kernelCompatible :
+      ∀ n, E.kernelCompatible (E.iterateTime time n))
+    (invariantCompatible :
+      ∀ n, E.invariantCompatible (E.iterateTime time n) invariant)
+    (sourcePreserved :
+      ∀ n source,
+        (invariant (E.iterateTime time (n + 1))).value
+            (E.step (E.iterateTime time n) source) =
+          (invariant (E.iterateTime time n)).value source) :
+    ∀ n quotientState,
+      (E.quotientInvariant (E.iterateTime time n) invariant
+          (invariantCompatible n)).value
+        (E.quotientIterate time kernelCompatible n quotientState) =
+      (E.quotientInvariant time invariant (invariantCompatible 0)).value
+        quotientState := by
+  intro n
+  induction n with
+  | zero =>
+      intro quotientState
+      rfl
+  | succ n ih =>
+      intro quotientState
+      rw [E.quotientIterate_succ time kernelCompatible n quotientState]
+      have hOne :=
+        E.quotientInvariant_preservedBy_quotientStep
+          (E.iterateTime time n) invariant
+          (kernelCompatible n)
+          (invariantCompatible n)
+          (by simpa [iterateTime] using invariantCompatible (n + 1))
+          (sourcePreserved n)
+          (E.quotientIterate time kernelCompatible n quotientState)
+      exact hOne.trans (ih quotientState)
+
 end RepresentationFamilyEvolution
 end VLMath

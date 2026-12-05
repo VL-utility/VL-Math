@@ -16,7 +16,7 @@ a per-step locality bound.
 -/
 structure NavigationGeometryContract
     {S : Structure.{u}} {Index : Type v} {Cost : Type w}
-    {G : Type z} [Preorder Cost] [Monoid G]
+    (G : Type z) [Preorder Cost] [Monoid G]
     [MulAction G S.Carrier] [PseudoMetricSpace S.Carrier]
     (N : NavigationContract S Index Cost)
     (Label : Type*) where
@@ -50,11 +50,11 @@ structure NavigationGeometryContract
 namespace NavigationGeometryContract
 
 variable {S : Structure.{u}} {Index : Type v} {Cost : Type w}
-variable {G : Type z} [Preorder Cost] [Monoid G]
+variable (G : Type z) [Preorder Cost] [Monoid G]
 variable [MulAction G S.Carrier] [PseudoMetricSpace S.Carrier]
 variable {N : NavigationContract S Index Cost}
 variable {Label : Type*}
-variable (C : NavigationGeometryContract (G := G) N Label)
+variable (C : NavigationGeometryContract G N Label)
 
 /--
 A symmetry-transformed enabled state retains strict rank progress. This is

@@ -499,7 +499,8 @@ cardinality bound with one observer component. When the observer index type
 is finite, this type enumerates every individual comparison needed by the
 verifier.
 -/
-abbrev FutureVerifierIndex :=
+abbrev FutureVerifierIndex
+    (_e : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time) :=
   Fin (Nat.card (Time × (S.Carrier × S.Carrier))) × Index
 
 /--

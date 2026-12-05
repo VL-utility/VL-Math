@@ -1,4 +1,3 @@
-import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.GroupTheory.Index
 
 universe u v w
@@ -7,12 +6,14 @@ namespace VLMath
 
 namespace InvariantOrbit
 
+section General
+
 variable {G : Type u} [Monoid G]
 variable {Source : Type v} [MulAction G Source]
 variable {Target : Type w} [MulAction G Target]
 
 /--
-Two group elements are equivalent when they produce the same point from a
+Two acting elements are equivalent when they produce the same point from a
 chosen source. This is the kernel relation of the orbit map
 `g ↦ g • source`.
 -/
@@ -34,8 +35,8 @@ def sourceOrbitKernel (source : Source) : Setoid G where
 abbrev TargetOrbit (target : Target) : Type w :=
   Set.range fun element : G => element • target
 
-/-- The target-orbit point associated with a group element. -/
-def targetOrbitPoint (target : Target) (element : G) : TargetOrbit target :=
+/-- The target-orbit point associated with an acting element. -/
+def targetOrbitPoint (target : Target) (element : G) : TargetOrbit (G := G) target :=
   ⟨element • target, ⟨element, rfl⟩⟩
 
 /--
@@ -49,10 +50,10 @@ def KernelCompatible (source : Source) (target : Target) : Prop :=
       left • target = right • target
 
 /--
-For group actions, kernel compatibility is equivalent to inclusion of
-stabilizers: every symmetry fixing the source must also fix the target.
+For an acting monoid, this point-fixing condition is meaningful without
+requiring inverses. For group actions it is the usual inclusion of stabilizers.
 -/
-def StabilizerIncluded [Group G] (source : Source) (target : Target) : Prop :=
+def StabilizerIncluded (source : Source) (target : Target) : Prop :=
   ∀ symmetry : G,
     symmetry • source = source →
       symmetry • target = target
@@ -65,8 +66,8 @@ orbit, so no arbitrary values are assigned to unreachable target states.
 def descendOrbit
     (source : Source) (target : Target)
     (compatible : KernelCompatible source target) :
-    Quotient (sourceOrbitKernel source) → TargetOrbit target :=
-  Quotient.lift (targetOrbitPoint target) (by
+    Quotient (sourceOrbitKernel (G := G) source) → TargetOrbit (G := G) target :=
+  Quotient.lift (targetOrbitPoint (G := G) target) (by
     intro left right h
     apply Subtype.ext
     exact compatible left right h)
@@ -76,9 +77,9 @@ def descendOrbit
     (source : Source) (target : Target)
     (compatible : KernelCompatible source target)
     (element : G) :
-    descendOrbit source target compatible
-      (Quotient.mk (sourceOrbitKernel source) element) =
-        targetOrbitPoint target element := by
+    descendOrbit (G := G) source target compatible
+      (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
+        targetOrbitPoint (G := G) target element := by
   simp [descendOrbit]
 
 /--
@@ -88,36 +89,45 @@ respected by the target action.
 -/
 theorem exists_orbitFactor_iff_kernelCompatible
     (source : Source) (target : Target) :
-    (∃ factor : Quotient (sourceOrbitKernel source) → TargetOrbit target,
+    (∃ factor : Quotient (sourceOrbitKernel (G := G) source) →
+        TargetOrbit (G := G) target,
       ∀ element : G,
-        factor (Quotient.mk (sourceOrbitKernel source) element) =
-          targetOrbitPoint target element) ↔
+        factor (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
+          targetOrbitPoint (G := G) target element) ↔
       KernelCompatible source target := by
   constructor
   · rintro ⟨factor, hFactor⟩ left right hSource
     have hClass :
-        Quotient.mk (sourceOrbitKernel source) left =
-          Quotient.mk (sourceOrbitKernel source) right :=
+        Quotient.mk (sourceOrbitKernel (G := G) source) left =
+          Quotient.mk (sourceOrbitKernel (G := G) source) right :=
       Quotient.sound hSource
     calc
       left • target =
-          (factor (Quotient.mk (sourceOrbitKernel source) left)).1 :=
+          (factor (Quotient.mk (sourceOrbitKernel (G := G) source) left)).1 :=
         (congrArg Subtype.val (hFactor left)).symm
-      _ = (factor (Quotient.mk (sourceOrbitKernel source) right)).1 :=
+      _ = (factor (Quotient.mk (sourceOrbitKernel (G := G) source) right)).1 :=
         congrArg Subtype.val (congrArg factor hClass)
       _ = right • target :=
         congrArg Subtype.val (hFactor right)
   · intro compatible
-    refine ⟨descendOrbit source target compatible, ?_⟩
+    refine ⟨descendOrbit (G := G) source target compatible, ?_⟩
     intro element
     simp [descendOrbit]
 
+end General
+
+section Group
+
+variable {G : Type u} [Group G]
+variable {Source : Type v} [MulAction G Source]
+variable {Target : Type w} [MulAction G Target]
+
 /--
-For group actions, the orbit-factor condition is equivalently the familiar
-stabilizer-inclusion condition `Stab(source) ≤ Stab(target)`.
+For group actions, kernel compatibility is equivalent to inclusion of
+stabilizers: every symmetry fixing the source must also fix the target.
 -/
 theorem kernelCompatible_iff_stabilizerIncluded
-    [Group G] (source : Source) (target : Target) :
+    (source : Source) (target : Target) :
     KernelCompatible source target ↔
       StabilizerIncluded source target := by
   constructor
@@ -143,14 +153,13 @@ theorem kernelCompatible_iff_stabilizerIncluded
       _ = right • ((right⁻¹ * left) • target) := by rw [mul_smul]
       _ = right • target := by rw [hFixTarget]
 
-
 /--
-For a finite orbit, stabilizer inclusion forces the target orbit cardinality
+For group actions, stabilizer inclusion forces the target orbit cardinality
 to divide the source orbit cardinality. This is the cardinal form of the
 cyclic orbit-period rule used by NCI-001.
 -/
 theorem targetOrbit_ncard_dvd_sourceOrbit_ncard
-    [Group G] (source : Source) (target : Target)
+    (source : Source) (target : Target)
     (hStabilizer : StabilizerIncluded source target) :
     (MulAction.orbit G target).ncard ∣ (MulAction.orbit G source).ncard := by
   have hLe :
@@ -161,6 +170,8 @@ theorem targetOrbit_ncard_dvd_sourceOrbit_ncard
   rw [← MulAction.index_stabilizer G target,
     ← MulAction.index_stabilizer G source]
   exact Subgroup.index_dvd_of_le hLe
+
+end Group
 
 end InvariantOrbit
 end VLMath

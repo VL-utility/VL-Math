@@ -207,13 +207,14 @@ $
 
 This is the abstract form of the VLD sheaf solver's dual-cocycle witness.
 The soundness theorem is valid for modules over a declared semiring and does
-not assume finite dimension. A companion converse theorem is available for
-ring modules when the quotient of the target by the coboundary image is
-projective: every offset outside the image then admits a dual obstruction
-witness. The projectivity condition is stated explicitly rather than hidden
-inside a finiteness assumption. The remaining gap is constructive extraction
-of a canonical or minimal-support witness, and its localization to specific
-sheaf edges; the existence theorem itself does not supply that algorithm.
+not assume finite dimension. For modules over a division ring, the quotient
+by the coboundary image is projective, so the converse is also formalized:
+an offset lies outside the coboundary image exactly when a dual obstruction
+exists. No finite-dimensional assumption is required. A more general
+ring-module converse is stated under explicit projectivity of the quotient.
+The remaining gap is constructive extraction of a canonical or
+minimal-support witness, and its localization to specific sheaf edges; the
+existence theorem itself does not supply that algorithm.
 
 The example uses two opposing edge restrictions. A valid global potential
 forces their offsets to sum to zero; the proposed offsets `(1, 0)` have

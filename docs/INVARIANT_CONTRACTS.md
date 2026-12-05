@@ -87,6 +87,49 @@ only justified on the image of the representation map. This prevents a
 local commuting diagram from being silently promoted into a global target
 claim.
 
+## Order and metric contracts
+
+Two companion modules extend exact equality without overloading its meaning.
+
+### Ordered preservation
+
+`VLMath/Core/InvariantOrder.lean` defines:
+
+- `NonIncreasingBy`: the invariant value after a step is less than or
+  equal to its previous value;
+- `NonDecreasingBy`: the invariant value after a step is greater than or
+  equal to its previous value.
+
+Both require only a `Preorder`. Their iteration theorems show that a
+one-step order law composes over every finite trajectory. The non-increasing
+orientation fits rank descent and consumed-resource accounting; the
+non-decreasing orientation fits accumulated counters and progress measures.
+
+These theorems give bounds relative to the same trajectory's initial state.
+They do not by themselves establish a global resource budget or prove that
+a decreasing rank eventually reaches a goal. Termination additionally needs
+a well-founded relation, a suitable codomain, and a strict-decrease law.
+
+### Metric deviation and coordinate transport
+
+`VLMath/Core/InvariantMetric.lean` defines `DeviationAtMost` using a
+`PseudoMetricSpace`. A one-step deviation of at most epsilon accumulates
+to at most n times epsilon after n steps, by the triangle inequality.
+
+This is a worst-case additive bound. It assumes neither independence nor a
+probability distribution, and it does not claim sublinear accumulation.
+Exact preservation is recovered as the zero-error special case.
+
+The companion `NonExpansiveMap` contract states that a coordinate map
+cannot enlarge distances. Consequently, it transports an existing error
+radius without shrinking the stated uncertainty. More general Lipschitz
+maps with factor greater than one can be added when an application requires
+amplification bounds.
+
+A worked example measures a natural-number position in the real metric:
+each successor step adds at most one unit of deviation, and the n-step
+bound is n.
+
 ## Non-claims and next extensions
 
 This first layer covers exact value equality. It does **not** yet formalize:
@@ -109,7 +152,7 @@ must continue to establish that status.
 
 This module is intended to compose with, not replace:
 
-- `Representation`: faithfulness and predicate representability;
+- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive coordinate maps;\n- `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient
   factorization;
 - `RepresentationFamilyEvolution`: time-varying kernel compatibility

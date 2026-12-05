@@ -78,7 +78,6 @@ theorem double_real_is_two_lipschitz :
   rw [Real.dist_eq, Real.dist_eq]
   rw [show 2 * x - 2 * y = 2 * (x - y) by ring, abs_mul,
     abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-  rfl
 
 /-- A doubled coordinate map doubles any certified input error radius. -/
 theorem double_real_transports_error

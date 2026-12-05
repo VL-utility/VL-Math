@@ -158,6 +158,57 @@ The example reuses the alternating moving-frame system from
 be transported through the evolving quotient without confusing source-level
 preservation with observer-level representability.
 
+## Well-founded termination and explicit obstructions
+
+### Termination from strict rank descent
+
+`VLMath/Core/InvariantTermination.lean` defines a transition that strictly
+decreases an invariant whenever its enabled predicate holds. If the rank's
+strict order is well-founded, every trace that follows the transition while
+enabled must eventually reach a disabled state.
+
+The theorem does not assume that the source-state carrier is finite, and it
+does not require a numeric countdown bound. The rank may live in any type
+with a well-founded strict relation. It is important that the enabled
+predicate is explicit: a halted processor need not supply a meaningful
+outgoing transition.
+
+A predecessor-on-natural-numbers example validates the theorem. Its rank
+decreases strictly on positive states and the generic result proves that the
+execution reaches the disabled region.
+
+### Obstruction certificates
+
+`VLMath/Core/InvariantObstruction.lean` introduces two concrete forms of
+failure witness.
+
+First, if an invariant cannot factor through a representation, the theorem
+constructs a pair of source states that the encoder identifies but whose
+invariant values differ. This makes representational failure inspectable.
+
+Second, for a linear compatibility equation
+`coboundary x = offset`, a dual obstruction is a linear functional that
+annihilates the image of the coboundary map but is nonzero on the proposed
+offset. Such a functional proves that no global section exists:
+
+$
+y \circ \delta^0 = 0,
+\qquad y(c) \ne 0
+\quad\Longrightarrow\quad
+\nexists x,\ \delta^0 x = c.
+$
+
+This is the abstract form of the VLD sheaf solver's dual-cocycle witness.
+The theorem is field-generic and does not assume finite dimension. The
+converse—that every inconsistent system admits such a witness—requires
+additional hypotheses, such as finite-dimensional linear algebra, and is
+not claimed here.
+
+The example uses two opposing edge restrictions. A valid global potential
+forces their offsets to sum to zero; the proposed offsets `(1, 0)` have
+nonzero cycle holonomy, witnessed by the cycle-sum functional. This is a
+small exact model of a local-compatibility obstruction.
+
 ## Non-claims and next extensions
 
 This first layer covers exact value equality. It does **not** yet formalize:
@@ -180,7 +231,7 @@ must continue to establish that status.
 
 This module is intended to compose with, not replace:
 
-- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;\n- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;\n- `Representation`: faithfulness and predicate representability;
+- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;\n- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;\n- `InvariantTermination`: finite execution from well-founded strict rank descent;\n- `InvariantObstruction`: explicit representation-fiber and dual linear obstruction witnesses;\n- `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient
   factorization;
 - `RepresentationFamilyEvolution`: time-varying kernel compatibility

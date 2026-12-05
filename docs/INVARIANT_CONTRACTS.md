@@ -130,9 +130,12 @@ Exact preservation is recovered as the zero-error special case.
 
 The companion `NonExpansiveMap` contract states that a coordinate map
 cannot enlarge distances. Consequently, it transports an existing error
-radius without shrinking the stated uncertainty. More general Lipschitz
-maps with factor greater than one can be added when an application requires
-amplification bounds.
+radius without shrinking the stated uncertainty. The module also formalizes general Lipschitz maps with factor K: a
+nonnegative K transports an input radius epsilon to K times epsilon. This
+makes uncertainty amplification explicit rather than incorrectly assuming
+every coordinate conversion is non-expansive. The examples prove that
+doubling a real coordinate is 2-Lipschitz and therefore doubles a certified
+error radius.
 
 A worked example measures a natural-number position in the real metric:
 each successor step adds at most one unit of deviation, and the n-step

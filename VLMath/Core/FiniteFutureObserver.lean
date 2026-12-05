@@ -254,19 +254,9 @@ theorem futureIndistinguishable_iff_finitePrefix
         E.futureState horizon time right =
           E.futureState representative time right :=
       congrArg Prod.snd hPair
-    calc
-      ((E.family (E.futureTime horizon time)).component index).encode
-          (E.futureState horizon time left) =
-        ((E.family (E.futureTime representative time)).component index).encode
-          (E.futureState representative time left) := by
-            rw [hPhase, hLeft]
-      _ = ((E.family (E.futureTime representative time)).component index).encode
-            (E.futureState representative time right) :=
-        h representative hRepresentative index
-      _ = ((E.family (E.futureTime horizon time)).component index).encode
-            (E.futureState horizon time right) := by
-            symm
-            rw [hPhase, hRight]
+    cases hPhase
+    rw [hLeft, hRight]
+    exact h representative hRepresentative index
 
 /--
 **Finite verification theorem for future indistinguishability.**

@@ -127,6 +127,39 @@ theorem erasedNat_has_concrete_fiberObstruction :
     erasedNatRepresentation
     exactNat_not_factorsThrough_erasedRepresentation
 
+
+/-- A tiny directed transition graph whose two non-goal states form a trap. -/
+def twoStateTrapEdge (source target : Nat) : Prop :=
+  (source = 1 ∧ target = 2) ∨ (source = 2 ∧ target = 2)
+
+/-- A closed-trap certificate: the allowed start is 1 and the only goal is 0. -/
+def twoStateTrapCertificate :
+    ClosedTrapCertificate natStructure
+      (fun state => state = 1)
+      (fun state => state = 0)
+      twoStateTrapEdge where
+  initialState := 1
+  initialIsAllowed := rfl
+  trapped := {1, 2}
+  initialInTrap := by simp
+  noGoalInTrap := by
+    intro state hTrap hGoal
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hTrap
+    rcases hTrap with hOne | hTwo <;> subst state <;> norm_num at hGoal
+  closedUnderAllowedStep := by
+    intro state _ next hEdge
+    rcases hEdge with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+
+/-- Every allowed trajectory from the trapped start avoids goal zero forever. -/
+theorem twoStateTrap_blocks_all_goal_reachability
+    (trace : Nat → Nat)
+    (hStart : trace 0 = 1)
+    (hEdges : ∀ n, twoStateTrapEdge (trace n) (trace (n + 1)))
+    (stop : Nat) :
+    trace stop ≠ 0 :=
+  twoStateTrapCertificate.no_finite_goal_reachable
+    trace hStart hEdges stop
+
 section SheafCycleWitness
 
 /--

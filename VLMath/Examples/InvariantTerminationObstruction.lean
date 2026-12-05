@@ -104,23 +104,21 @@ def cycleHolonomy : (ℚ × ℚ) →ₗ[ℚ] ℚ where
 /-- Every coboundary has zero cycle holonomy. -/
 theorem cycleHolonomy_annihilatesCoboundary :
     cycleHolonomy.comp cycleCoboundary = 0 := by
-  ext potential
-  simp [cycleHolonomy, cycleCoboundary]
-  ring
+  ext <;> simp [cycleHolonomy, cycleCoboundary] <;> ring_nf
 
 /--
 The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
 any pair of globally consistent vertex values.
 -/
 theorem inconsistent_cycle_offsets_have_dualObstruction :
-    LinearObstruction.HasDualObstruction cycleCoboundary (1, 0 : ℚ) := by
+    LinearObstruction.HasDualObstruction cycleCoboundary ((1 : ℚ), (0 : ℚ)) := by
   refine ⟨cycleHolonomy, cycleHolonomy_annihilatesCoboundary, ?_⟩
   norm_num [cycleHolonomy]
 
 /-- No global section can satisfy the contradictory pair of edge readings. -/
 theorem inconsistent_cycle_has_no_globalSection :
     ¬ ∃ potential : ℚ × ℚ,
-      cycleCoboundary potential = (1, 0 : ℚ) :=
+      cycleCoboundary potential = ((1 : ℚ), (0 : ℚ)) :=
   LinearObstruction.no_globalSection_of_dualObstruction
     cycleCoboundary (1, 0 : ℚ)
     inconsistent_cycle_offsets_have_dualObstruction

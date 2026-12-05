@@ -17,7 +17,7 @@ def movingFrameInvariant : Bool → InvariantSpec movingFrameStructure Bool :=
 theorem movingFrame_invariant_compatible (phase : Bool) :
     movingFrameEvolution.invariantCompatible phase movingFrameInvariant := by
   intro left right h
-  simpa [movingFrameInvariant, phaseFamily] using h ()
+  simpa [movingFrameInvariant, movingFrameEvolution, phaseFamily] using h ()
 
 /--
 Swapping the source coordinates and advancing the observer phase preserves
@@ -70,6 +70,8 @@ theorem hiddenCoordinate_not_compatible :
   have hSame :
       (fixedFrameEvolution.family false).indistinguishable
         (false, false) (false, true) := by
+    change (phaseFamily false).indistinguishable
+      (false, false) (false, true)
     intro index
     cases index
     rfl

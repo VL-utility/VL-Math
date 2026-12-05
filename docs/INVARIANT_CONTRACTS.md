@@ -206,6 +206,10 @@ y \circ \delta^0 = 0,
 $
 
 This is the abstract form of the VLD sheaf solver's dual-cocycle witness.
+The core also defines a `DualObstructionCertificate` record carrying the
+functional, the proof that it annihilates the coboundary, and the proof that
+it detects the offset. The record can be passed directly to the
+no-global-section theorem; it is not merely a Boolean or existence flag.
 The soundness theorem is valid for modules over a declared semiring and does
 not assume finite dimension. For modules over a division ring, the quotient
 by the coboundary image is projective, so the converse is also formalized:

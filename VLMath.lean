@@ -9,6 +9,7 @@ import VLMath.Core.InvariantGeometry
 import VLMath.Core.InvariantTrap
 import VLMath.Core.InvariantObstruction
 import VLMath.Core.InvariantOrbit
+import VLMath.Core.InvariantOrbitRepresentation
 import VLMath.Examples.InvariantSpec
 import VLMath.Examples.InvariantOrderMetric
 import VLMath.Examples.InvariantEvolution

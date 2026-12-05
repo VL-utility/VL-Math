@@ -83,8 +83,7 @@ def predecessorNavigation (initial : Nat) :
   goal_of_disabled := by
     intro state hDisabled
     change ¬ 0 < state at hDisabled
-    change state = 0
-    omega
+    exact Nat.eq_zero_of_not_pos hDisabled
   rank_strictly_decreases := by
     intro state hEnabled
     exact Nat.pred_lt (Nat.ne_of_gt hEnabled)

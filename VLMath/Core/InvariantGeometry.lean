@@ -66,8 +66,6 @@ theorem rank_strictly_decreases_after_symmetry
     (hEnabled : N.enabled state) :
     N.rank.value (N.step (symmetry • state)) <
       N.rank.value (symmetry • state) := by
-  have hSymEnabled : N.enabled (symmetry • state) :=
-    (C.enabled_invariant symmetry state).2 hEnabled
   calc
     N.rank.value (N.step (symmetry • state)) =
         N.rank.value (symmetry • N.step state) := by
@@ -78,6 +76,32 @@ theorem rank_strictly_decreases_after_symmetry
       N.rank_strictly_decreases state hEnabled
     _ = N.rank.value (symmetry • state) :=
       (C.rank_invariant symmetry state).symm
+
+
+/-- Symmetry transports an enabled state to another enabled state. -/
+theorem symmetry_preserves_enabled
+    (symmetry : G) (state : S.Carrier)
+    (hEnabled : N.enabled state) :
+    N.enabled (symmetry • state) :=
+  (C.enabled_invariant symmetry state).2 hEnabled
+
+/--
+Equivariance plus isometry transports the same locality bound to every
+symmetry-transformed representative.
+-/
+theorem step_respects_locality_after_symmetry
+    (symmetry : G) (state : S.Carrier)
+    (hEnabled : N.enabled state) :
+    dist (N.step (symmetry • state)) (symmetry • state) ≤
+      C.locality_radius := by
+  calc
+    dist (N.step (symmetry • state)) (symmetry • state) =
+        dist (symmetry • N.step state) (symmetry • state) := by
+          rw [C.transition_equivariant symmetry state hEnabled]
+    _ = dist (N.step state) state :=
+      C.symmetry_isometric symmetry (N.step state) state
+    _ ≤ C.locality_radius :=
+      C.transition_is_local state hEnabled
 
 /-- Conserved observable value is unchanged by an enabled transition. -/
 theorem conserved_value_after_step

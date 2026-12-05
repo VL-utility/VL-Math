@@ -179,7 +179,10 @@ with an explicit monoid action on the source carrier. A
 
 The module proves that an equivariant transition still strictly decreases
 the symmetry-invariant rank after any declared symmetry transformation. It
-also exposes direct lemmas for conservation, goal absorption, and locality.
+also derives that transformed enabled states remain enabled, and that
+equivariance plus isometry transports the same locality radius to every
+symmetry-transformed representative. Direct lemmas expose conservation,
+goal absorption, and one-step locality.
 
 This is closer to the structural requirements of NCI-001: orbit-level
 processor construction can be based on an actual action and an isometric
@@ -297,7 +300,8 @@ and soundness plus division-ring completeness of linear dual obstruction witness
 
 It does **not** yet formalize:
 
-- general group actions and equivariance laws;
+- finite symmetry-orbit compilation, orbit-stabilizer candidate enumeration,
+  and a constructive equivariant shortest-progress processor generator;
 - invariant-subspace and spectral invariants, or infinite-dimensional
   closure/density claims;
 - a constructive Lean algorithm that extracts a canonical or minimal-support
@@ -319,6 +323,7 @@ This module is intended to compose with, not replace:
 - `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;
 - `InvariantTermination`: finite execution from well-founded strict rank descent;
 - `InvariantNavigation`: safe goal reachability with Pareto resource bounds;
+- `InvariantGeometry`: monoid-action equivariance, isometry, locality, and conservation contracts;
 - `InvariantObstruction`: explicit representation-fiber witnesses and dual linear obstruction alternatives;
 - `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient factorization;

@@ -3,7 +3,7 @@ import VLMath.Core.InvariantSpec
 namespace VLMath
 
 /-- The natural numbers as a minimal source structure. -/
-def natStructure : Structure where
+abbrev natStructure : Structure where
   Carrier := Nat
 
 /-- An intentionally lossy representation: every natural number has one code. -/

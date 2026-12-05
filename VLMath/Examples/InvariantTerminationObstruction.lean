@@ -144,9 +144,13 @@ def twoStateTrapCertificate :
   trapped := {1, 2}
   initialInTrap := by simp
   noGoalInTrap := by
-    intro state hTrap hGoal
+    intro state hTrap
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hTrap
-    rcases hTrap with hOne | hTwo <;> subst state <;> norm_num at hGoal
+    rcases hTrap with hOne | hTwo
+    · subst state
+      norm_num
+    · subst state
+      norm_num
   closedUnderAllowedStep := by
     intro state _ next hEdge
     rcases hEdge with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp

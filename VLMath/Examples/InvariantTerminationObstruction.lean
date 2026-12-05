@@ -1,8 +1,10 @@
 import VLMath.Core.InvariantTermination
 import VLMath.Core.InvariantObstruction
 import VLMath.Examples.InvariantSpec
+import VLMath.Examples.InvariantOrderMetric
 import Mathlib.Algebra.Module.LinearMap.Basic
-import Mathlib.Data.Rat.Cast.Defs
+import Mathlib.Algebra.Field.Rat
+import Mathlib.Tactic
 
 namespace VLMath
 
@@ -14,7 +16,8 @@ def descendingNatTrace (initial n : Nat) : Nat :=
 theorem descendingNatTrace_step (initial n : Nat) :
     descendingNatTrace initial (n + 1) =
       Nat.pred (descendingNatTrace initial n) := by
-  simp [descendingNatTrace, Nat.sub_succ]
+  change initial - (n + 1) = Nat.pred (initial - n)
+  exact Nat.sub_succ initial n
 
 /--
 The predecessor processor reaches a disabled state. The rank is the natural
@@ -28,7 +31,7 @@ theorem predecessor_trace_terminates (initial : Nat) :
     Nat.pred
     (by
       intro state hEnabled
-      exact Nat.pred_lt hEnabled)
+      exact Nat.pred_lt (Nat.ne_of_gt hEnabled))
     (descendingNatTrace initial)
     (by
       intro n hEnabled
@@ -110,7 +113,7 @@ The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
 any pair of globally consistent vertex values.
 -/
 theorem inconsistent_cycle_offsets_have_dualObstruction :
-    HasDualObstruction cycleCoboundary (1, 0 : ℚ) := by
+    LinearObstruction.HasDualObstruction cycleCoboundary (1, 0 : ℚ) := by
   refine ⟨cycleHolonomy, cycleHolonomy_annihilatesCoboundary, ?_⟩
   norm_num [cycleHolonomy]
 
@@ -118,7 +121,7 @@ theorem inconsistent_cycle_offsets_have_dualObstruction :
 theorem inconsistent_cycle_has_no_globalSection :
     ¬ ∃ potential : ℚ × ℚ,
       cycleCoboundary potential = (1, 0 : ℚ) :=
-  no_globalSection_of_dualObstruction
+  LinearObstruction.no_globalSection_of_dualObstruction
     cycleCoboundary (1, 0 : ℚ)
     inconsistent_cycle_offsets_have_dualObstruction
 

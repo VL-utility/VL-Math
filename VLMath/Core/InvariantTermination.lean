@@ -55,29 +55,5 @@ theorem exists_disabled_index_of_strictDescent
     (wellFounded_iff_isEmpty_descending_chain.mp wellFoundedRank).false
       ⟨fun n => I.value (trace n), hDescending⟩
 
-/--
-A total transition cannot strictly decrease a well-founded rank everywhere
-on a nonempty carrier. This useful sanity check prevents accidentally
-declaring a halted transition system to be total.
--/
-theorem not_strictlyDecreasing_total
-    [LT Value]
-    (wellFoundedRank : WellFounded (fun after before : Value => after < before))
-    [Nonempty S.Carrier]
-    (step : S.Carrier → S.Carrier)
-    (hDecrease : ∀ source,
-      I.value (step source) < I.value source) :
-    False := by
-  obtain ⟨source⟩ := ‹Nonempty S.Carrier›
-  obtain ⟨n, hDisabled⟩ :=
-    I.exists_disabled_index_of_strictDescent
-      wellFoundedRank
-      (fun _ => True)
-      step
-      (by intro state _; exact hDecrease state)
-      (fun _ => source)
-      (by intro; rfl)
-  exact hDisabled True.intro
-
 end InvariantSpec
 end VLMath

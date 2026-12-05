@@ -141,6 +141,23 @@ A worked example measures a natural-number position in the real metric:
 each successor step adds at most one unit of deviation, and the n-step
 bound is n.
 
+## Time-varying observer quotient transport
+
+`VLMath/Core/InvariantEvolution.lean` connects the value-valued invariant
+contract to the existing non-autonomous representation-family dynamics.
+
+At a given time, an invariant descends to the observer quotient exactly
+when it is constant on the family-indistinguishability classes. If the
+source transition preserves that invariant and it remains representable in
+the observer families at both adjacent times, the induced quotient
+transition preserves the corresponding quotient invariant. This works
+even when the current and next quotient carriers differ.
+
+The example reuses the alternating moving-frame system from
+`RepresentationFamilyEvolution`. It verifies that a source invariant can
+be transported through the evolving quotient without confusing source-level
+preservation with observer-level representability.
+
 ## Non-claims and next extensions
 
 This first layer covers exact value equality. It does **not** yet formalize:
@@ -163,7 +180,7 @@ must continue to establish that status.
 
 This module is intended to compose with, not replace:
 
-- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive coordinate maps;\n- `Representation`: faithfulness and predicate representability;
+- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;\n- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;\n- `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient
   factorization;
 - `RepresentationFamilyEvolution`: time-varying kernel compatibility

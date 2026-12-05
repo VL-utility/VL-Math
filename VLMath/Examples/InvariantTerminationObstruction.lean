@@ -104,7 +104,7 @@ def cycleHolonomy : (ℚ × ℚ) →ₗ[ℚ] ℚ where
 /-- Every coboundary has zero cycle holonomy. -/
 theorem cycleHolonomy_annihilatesCoboundary :
     cycleHolonomy.comp cycleCoboundary = 0 := by
-  ext <;> simp [cycleHolonomy, cycleCoboundary] <;> ring_nf
+  ext <;> simp [cycleHolonomy, cycleCoboundary]
 
 /--
 The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
@@ -141,7 +141,6 @@ theorem inconsistent_cycle_offset_not_in_range :
           (cycleCoboundary potential).1 +
             (cycleCoboundary potential).2 := by
               simp [cycleCoboundary]
-              ring
       _ = 1 := by simpa using hCycle
   exact zero_ne_one hContradiction
 

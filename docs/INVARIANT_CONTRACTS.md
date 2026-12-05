@@ -382,6 +382,41 @@ finiteness, faithfulness, or transitivity. It isolates the exact consistency
 condition before finite geometric, metric, conservation, or goal-rank
 constraints are layered on top.
 
+## Finite-horizon composition across changing observers
+
+`VLMath/Core/InvariantEvolution.lean` now composes observer-quotient
+transitions over an arbitrary finite horizon.
+
+The time index is iterated by the evolution's own `next` map. At each
+step the source quotient is built from the current representation family,
+while the target quotient is built from the next family. The quotient
+carriers therefore need not remain the same type or preserve the same
+partition.
+
+The construction `quotientIterate` composes these dependent quotient
+transitions. The theorem `quotientIterate_preservesInvariant` proves that
+a time-indexed value invariant retains its value from the initial quotient
+state through every finite number of steps, provided:
+
+1. the source transition is kernel-compatible at every phase, so each
+   quotient transition is well-defined;
+2. the invariant is constant on every observer kernel at every phase, so it
+   descends to each quotient; and
+3. the source transition transports the current invariant value exactly to
+   the next phase's invariant value.
+
+The theorem allows both the observer partition and the invariant itself to
+change over time. It is a finite composition result; it makes no claim about
+an infinite-time limit or a convergent observer sequence.
+
+The moving-frame example exercises this result. One phase exposes the first
+Boolean coordinate and the next exposes the second, while the source swaps
+the coordinates in lockstep. The new theorem
+`movingFrame_quotientIterate_preservesInvariant` proves exact invariant
+preservation for every finite horizon, not only for a single transition.
+The fixed-frame negative control remains: if the observer does not move
+with the source, the transition does not descend.
+
 ## Invariants descending through orbit representations
 
 `VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action
@@ -413,7 +448,7 @@ choose a preferred representative of an orbit.
 
 The current layer now covers exact preservation, order monotonicity,
 componentwise Pareto descent, bounded metric deviation, Lipschitz error
-transport, time-varying observer-quotient descent, well-founded termination,
+transport, time-varying observer-quotient descent and finite-horizon composition, well-founded termination,
 and soundness plus division-ring completeness of linear dual obstruction witnesses.
 
 It does **not** yet formalize:
@@ -441,7 +476,7 @@ This module is intended to compose with, not replace:
 
 - `InvariantOrder`: monotone ranks and order-valued progress measures;
 - `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;
-- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;
+- `InvariantEvolution`: invariant descent and finite-horizon preservation through time-varying observer quotients;
 - `InvariantTermination`: finite execution from well-founded strict rank descent;
 - `InvariantNavigation`: safe goal reachability with Pareto resource bounds;
 - `InvariantGeometry`: monoid-action equivariance, isometry, locality, and conservation contracts;

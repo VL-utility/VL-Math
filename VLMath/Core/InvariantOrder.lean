@@ -36,10 +36,13 @@ theorem iterate_nonIncreasing
     (n : Nat)
     (source : S.Carrier) :
     I.value (iterateState step n source) ≤ I.value source := by
+  revert source
   induction n with
   | zero =>
+      intro source
       simp [iterateState]
   | succ n ih =>
+      intro source
       change I.value (iterateState step n (step source)) ≤ I.value source
       exact le_trans (ih (step source)) (hStep source)
 
@@ -51,10 +54,13 @@ theorem iterate_nonDecreasing
     (n : Nat)
     (source : S.Carrier) :
     I.value source ≤ I.value (iterateState step n source) := by
+  revert source
   induction n with
   | zero =>
+      intro source
       simp [iterateState]
   | succ n ih =>
+      intro source
       change I.value source ≤ I.value (iterateState step n (step source))
       exact le_trans (hStep source) (ih (step source))
 

@@ -382,6 +382,33 @@ finiteness, faithfulness, or transitivity. It isolates the exact consistency
 condition before finite geometric, metric, conservation, or goal-rank
 constraints are layered on top.
 
+## Invariants descending through orbit representations
+
+`VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action
+quotient to the value-valued invariant and representation-adequacy layers.
+
+The orbit representation assigns each source state its complete group orbit
+as a quotient code. The theorem
+`constantOnOrbitFibers_iff_preservedUnderAction` proves that an invariant
+is constant on these representation fibers exactly when it is unchanged by
+every acting group element:
+
+$
+I(g\cdot x)=I(x) \quad \text{for all } g,x.
+$
+
+Composing this result with
+`InvariantSpec.factorsThrough_iff_constantOnFibers` yields
+`factorsThrough_orbitRepresentation_iff_preservedUnderAction`: an
+invariant descends to a well-defined value on the orbit quotient if and only
+if the group action preserves it.
+
+This is a useful separation of obligations. Orbit equivalence determines
+which states the observer identifies; action preservation determines
+whether a particular observable survives that identification. The result
+does not assert that every source property is orbit-invariant, nor does it
+choose a preferred representative of an orbit.
+
 ## Non-claims and next extensions
 
 The current layer now covers exact preservation, order monotonicity,

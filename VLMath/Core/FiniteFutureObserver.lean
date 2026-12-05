@@ -30,6 +30,16 @@ def futurePairStateAt
     (E.futureState horizon time left, E.futureState horizon time right))
 
 /--
+A phase-indexed observation is packaged with its code type. The outer Sigma
+type is fixed, even when the observer's code type changes with the phase.
+-/
+def phaseObservationCode
+    (phase : Time) (index : Index) (source : S.Carrier) :
+    Σ Code : Type v, Code :=
+  let observer := (E.family phase).component index
+  ⟨observer.Code, observer.encode source⟩
+
+/--
 A type-carrying observation code packages an observer's code type together
 with the value encoded at a future horizon. The package has a phase-independent
 outer type, so observations from different phases can be compared without
@@ -38,9 +48,8 @@ silently identifying their code types.
 def futureObservationCode
     (time : Time) (horizon : Nat) (index : Index)
     (source : S.Carrier) : Σ Code : Type v, Code :=
-  let observer := (E.family (E.futureTime horizon time)).component index
-  ⟨observer.Code,
-    observer.encode (E.futureState horizon time source)⟩
+  E.phaseObservationCode (E.futureTime horizon time) index
+    (E.futureState horizon time source)
 
 /--
 For a fixed horizon and observer index, equality of type-carrying observation
@@ -55,14 +64,12 @@ theorem futureObservationCode_eq_iff
         (E.futureState horizon time left) =
       ((E.family (E.futureTime horizon time)).component index).encode
         (E.futureState horizon time right) := by
-  simp only [futureObservationCode]
+  simp only [futureObservationCode, phaseObservationCode]
   constructor
   · intro h
-    cases h
-    rfl
+    exact heq_iff_eq.mp (Sigma.mk.inj_iff.mp h).2
   · intro h
-    cases h
-    rfl
+    exact Sigma.mk.inj_iff.mpr ⟨rfl, heq_of_eq h⟩
 
 /-- Shifting the initial phase by one step commutes with every finite future horizon. -/
 theorem futureTime_next_commutes (horizon : Nat) (time : Time) :
@@ -368,13 +375,39 @@ theorem futureIndistinguishable_iff_finitePrefix
     have hLeftObservation :
         E.futureObservationCode time horizon index left =
           E.futureObservationCode time representative index left := by
-      cases hPhase
-      simp [futureObservationCode, hLeft]
+      calc
+        E.futureObservationCode time horizon index left =
+            E.phaseObservationCode (E.futureTime horizon time) index
+              (E.futureState horizon time left) := rfl
+        _ = E.phaseObservationCode (E.futureTime representative time) index
+              (E.futureState horizon time left) :=
+          congrArg
+            (fun phase => E.phaseObservationCode phase index
+              (E.futureState horizon time left)) hPhase
+        _ = E.phaseObservationCode (E.futureTime representative time) index
+              (E.futureState representative time left) :=
+          congrArg
+            (fun source => E.phaseObservationCode
+              (E.futureTime representative time) index source) hLeft
+        _ = E.futureObservationCode time representative index left := rfl
     have hRightObservation :
         E.futureObservationCode time horizon index right =
           E.futureObservationCode time representative index right := by
-      cases hPhase
-      simp [futureObservationCode, hRight]
+      calc
+        E.futureObservationCode time horizon index right =
+            E.phaseObservationCode (E.futureTime horizon time) index
+              (E.futureState horizon time right) := rfl
+        _ = E.phaseObservationCode (E.futureTime representative time) index
+              (E.futureState horizon time right) :=
+          congrArg
+            (fun phase => E.phaseObservationCode phase index
+              (E.futureState horizon time right)) hPhase
+        _ = E.phaseObservationCode (E.futureTime representative time) index
+              (E.futureState representative time right) :=
+          congrArg
+            (fun source => E.phaseObservationCode
+              (E.futureTime representative time) index source) hRight
+        _ = E.futureObservationCode time representative index right := rfl
     have hRepresentativeObservation :
         E.futureObservationCode time representative index left =
           E.futureObservationCode time representative index right :=

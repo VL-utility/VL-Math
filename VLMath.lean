@@ -1,6 +1,9 @@
 import VLMath.Core.Structure
 import VLMath.Core.InvariantSpec
+import VLMath.Core.InvariantOrder
+import VLMath.Core.InvariantMetric
 import VLMath.Examples.InvariantSpec
+import VLMath.Examples.InvariantOrderMetric
 import VLMath.Core.Representation
 import VLMath.Core.RepresentationTransformation
 import VLMath.Core.RepresentationFamily

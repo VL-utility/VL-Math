@@ -120,7 +120,7 @@ theorem inconsistent_cycle_has_no_globalSection :
     ¬ ∃ potential : ℚ × ℚ,
       cycleCoboundary potential = ((1 : ℚ), (0 : ℚ)) :=
   LinearObstruction.no_globalSection_of_dualObstruction
-    cycleCoboundary (1, 0 : ℚ)
+    cycleCoboundary ((1 : ℚ), (0 : ℚ))
     inconsistent_cycle_offsets_have_dualObstruction
 
 end SheafCycleWitness

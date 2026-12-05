@@ -28,6 +28,41 @@ def futurePairStateAt
   (E.futureTime horizon time,
     (E.futureState horizon time left, E.futureState horizon time right))
 
+/--
+A type-carrying observation code packages an observer's code type together
+with the value encoded at a future horizon. The package has a phase-independent
+outer type, so observations from different phases can be compared without
+silently identifying their code types.
+-/
+def futureObservationCode
+    (time : Time) (horizon : Nat) (index : Index)
+    (source : S.Carrier) : Σ Code : Type v, Code :=
+  let observer := (E.family (E.futureTime horizon time)).component index
+  ⟨observer.Code,
+    observer.encode (E.futureState horizon time source)⟩
+
+/--
+For a fixed horizon and observer index, equality of type-carrying observation
+codes is equivalent to equality of the ordinary component codes.
+-/
+theorem futureObservationCode_eq_iff
+    (time : Time) (horizon : Nat) (index : Index)
+    (left right : S.Carrier) :
+    E.futureObservationCode time horizon index left =
+      E.futureObservationCode time horizon index right ↔
+    ((E.family (E.futureTime horizon time)).component index).encode
+        (E.futureState horizon time left) =
+      ((E.family (E.futureTime horizon time)).component index).encode
+        (E.futureState horizon time right) := by
+  simp only [futureObservationCode]
+  constructor
+  · intro h
+    cases h
+    rfl
+  · intro h
+    cases h
+    rfl
+
 /-- Shifting the initial phase by one step commutes with every finite future horizon. -/
 theorem futureTime_next_commutes (horizon : Nat) (time : Time) :
     E.futureTime horizon (E.next time) =
@@ -329,13 +364,24 @@ theorem futureIndistinguishable_iff_finitePrefix
         E.futureState horizon time right =
           E.futureState representative time right :=
       congrArg Prod.snd hPair
-    have hObserver :
-        (E.family (E.futureTime horizon time)).component index =
-          (E.family (E.futureTime representative time)).component index :=
-      congrArg (fun phase => (E.family phase).component index) hPhase
-    cases hObserver
-    rw [hLeft, hRight]
-    exact h representative hRepresentative index
+    have hLeftObservation :
+        E.futureObservationCode time horizon index left =
+          E.futureObservationCode time representative index left := by
+      cases hPhase
+      simp [futureObservationCode, hLeft]
+    have hRightObservation :
+        E.futureObservationCode time horizon index right =
+          E.futureObservationCode time representative index right := by
+      cases hPhase
+      simp [futureObservationCode, hRight]
+    have hRepresentativeObservation :
+        E.futureObservationCode time representative index left =
+          E.futureObservationCode time representative index right :=
+      (E.futureObservationCode_eq_iff time representative index left right).2
+        (h representative hRepresentative index)
+    apply (E.futureObservationCode_eq_iff time horizon index left right).1
+    exact hLeftObservation.trans
+      (hRepresentativeObservation.trans hRightObservation.symm)
 
 /--
 **Finite verification theorem for future indistinguishability.**

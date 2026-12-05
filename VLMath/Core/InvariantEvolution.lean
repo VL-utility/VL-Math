@@ -1,6 +1,7 @@
 import VLMath.Core.InvariantSpec
 import VLMath.Core.RepresentationFamilyEvolution
 import VLMath.Core.TimeVaryingFutureObserver
+import VLMath.Core.InvariantObstruction
 
 universe u v wIndex wTime
 
@@ -145,6 +146,50 @@ theorem futureInvariant_descends_iff_compatible
           (invariant time).value compatible
       , (E.futureFamily time).factorThrough_mk
           (invariant time).value compatible ⟩
+
+
+/--
+A value invariant factors through the joint product code of the future
+observer family exactly when it is constant on future-indistinguishability
+classes. The product code is the concrete representation of all finite
+future observations taken together.
+-/
+theorem futureProduct_factorsThrough_iff_compatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value) :
+    (invariant time).FactorsThrough (E.futureFamily time).product ↔
+      E.futureInvariantCompatible time invariant := by
+  rw [(invariant time).factorsThrough_iff_constantOnFibers
+    (E.futureFamily time).product]
+  constructor
+  · intro hFibers x y hFuture
+    exact hFibers x y
+      ((E.futureFamily time).product_encode_eq_iff_componentwise x y).2 hFuture
+  · intro compatible x y hCode
+    exact compatible x y
+      ((E.futureFamily time).product_encode_eq_iff_componentwise x y).1 hCode
+
+/--
+If even the complete future observation family cannot represent an
+invariant, the generic representation-fiber obstruction theorem returns two
+states with identical future product codes but different invariant values.
+This is a concrete certificate that no future-quotient value can recover it.
+-/
+theorem exists_futureFiberObstruction_of_not_compatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (notCompatible : ¬ E.futureInvariantCompatible time invariant) :
+    Nonempty
+      ((invariant time).FiberObstruction (E.futureFamily time).product) :=
+  (invariant time).exists_fiberObstruction_of_not_factorsThrough
+    (E.futureFamily time).product (by
+      intro factors
+      exact notCompatible
+        ((E.futureProduct_factorsThrough_iff_compatible time invariant).1
+          factors))
+
 
 /-- The future-quotient invariant induced by a compatible time-indexed value. -/
 def futureQuotientInvariant

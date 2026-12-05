@@ -122,7 +122,7 @@ The observer phase after n successive transitions. Unlike a fixed-time
 quotient, the quotient carrier at each index may be a different type because
 the representation family itself may change.
 -/
-def iterateTime (time : Time) : Nat → Time
+def iterateTime (E : RepresentationFamilyEvolution S Index Time) (time : Time) : Nat → Time
   | 0 => time
   | n + 1 => E.next (E.iterateTime time n)
 
@@ -132,6 +132,7 @@ maps the initial observer quotient into the quotient at the n-th observer
 phase, preserving the dependent change of quotient carrier at every step.
 -/
 def quotientIterate
+    (E : RepresentationFamilyEvolution S Index Time)
     (time : Time)
     (kernelCompatible :
       ∀ n, E.kernelCompatible (E.iterateTime time n)) :

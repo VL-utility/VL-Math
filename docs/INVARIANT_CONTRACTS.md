@@ -182,6 +182,13 @@ that the trap is a union of complete orbits of a declared monoid action.
 The theorem kernel does not generate the trap or its orbit decomposition;
 it verifies and consumes the supplied certificate.
 
+The core also connects trap closure directly to well-founded navigation:
+if a processor is required to strictly descend until disabled, disabled
+states are goals, and every enabled processor transition is one of the
+allowed edges, a closed trap yields a contradiction. This makes the trap a
+refusal certificate for the whole class of progress-guaranteeing processors,
+not only a statement about arbitrary paths.
+
 The two-state example has initial state 1, goal 0, and only the edges
 1→2 and 2→2. Its trap is {1,2}, so no legal path reaches the goal. This
 captures the logical shape of NCI-001's closed-trap refusal; the finite

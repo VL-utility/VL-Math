@@ -68,4 +68,22 @@ theorem identity_real_nonExpansive :
   intro x y
   rfl
 
+
+/-- Doubling coordinates is Lipschitz with amplification factor two. -/
+theorem double_real_is_two_lipschitz :
+    LipschitzMap 2 (fun x : ℝ => 2 * x) := by
+  intro x y
+  rw [Real.dist_eq, Real.dist_eq]
+  rw [show 2 * x - 2 * y = 2 * (x - y) by ring, abs_mul,
+    abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  rfl
+
+/-- A doubled coordinate map doubles any certified input error radius. -/
+theorem double_real_transports_error
+    (x y epsilon : ℝ)
+    (hBound : dist x y ≤ epsilon) :
+    dist (2 * x) (2 * y) ≤ 2 * epsilon :=
+  LipschitzMap.transportsBound 2 (fun value : ℝ => 2 * value)
+    double_real_is_two_lipschitz (by norm_num) x y epsilon hBound
+
 end VLMath

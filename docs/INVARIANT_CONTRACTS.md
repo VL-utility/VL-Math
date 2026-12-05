@@ -146,17 +146,20 @@ bound is n.
 `VLMath/Core/InvariantEvolution.lean` connects the value-valued invariant
 contract to the existing non-autonomous representation-family dynamics.
 
-At a given time, an invariant descends to the observer quotient exactly
-when it is constant on the family-indistinguishability classes. If the
-source transition preserves that invariant and it remains representable in
-the observer families at both adjacent times, the induced quotient
-transition preserves the corresponding quotient invariant. This works
-even when the current and next quotient carriers differ.
+A time-indexed invariant descends at time t exactly when its value is
+constant on the family-indistinguishability classes at t. If the source
+transition transports the current invariant value to the next invariant
+value, and those values are representable by their respective observer
+families, the induced quotient transition preserves the corresponding
+quotient invariants. This works even when the current and next quotient
+carriers differ and the invariant itself changes with time.
 
-The example reuses the alternating moving-frame system from
-`RepresentationFamilyEvolution`. It verifies that a source invariant can
-be transported through the evolving quotient without confusing source-level
-preservation with observer-level representability.
+The positive example reuses the alternating moving-frame system from
+`RepresentationFamilyEvolution`. Its nonconstant invariant reads whichever
+coordinate the current observer exposes. The source swaps coordinates while
+the observer phase alternates, so the observed invariant remains equal
+across the quotient transition. A negative control proves that a hidden
+coordinate cannot descend through a fixed observer that has erased it.
 
 ## Well-founded termination and explicit obstructions
 
@@ -211,14 +214,20 @@ small exact model of a local-compatibility obstruction.
 
 ## Non-claims and next extensions
 
-This first layer covers exact value equality. It does **not** yet formalize:
+The current layer now covers exact preservation, order monotonicity,
+componentwise Pareto descent, bounded metric deviation, Lipschitz error
+transport, time-varying observer-quotient descent, well-founded termination,
+and soundness of supplied dual obstruction witnesses.
 
-- order-preserving or resource-monotone quantities;
-- approximate preservation with an error budget;
-- group actions and equivariance laws;
-- subspace invariance, spectral invariants, or infinite-dimensional
+It does **not** yet formalize:
+
+- general group actions and equivariance laws;
+- invariant-subspace and spectral invariants, or infinite-dimensional
   closure/density claims;
-- global consistency and sheaf/cohomological obstruction witnesses;
+- a general converse that constructs a dual obstruction from every
+  inconsistent linear system under finite-dimensional hypotheses;
+- a constructive Lean algorithm that extracts a minimal-support dual
+  witness and localizes it to conflicting sheaf edges;
 - provenance, authority, epochs, or evidence-status metadata.
 
 Those should be separate contracts built on demonstrated needs. In particular,

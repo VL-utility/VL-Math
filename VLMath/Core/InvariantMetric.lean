@@ -44,10 +44,13 @@ theorem iterate_deviationAtMost
     (source : S.Carrier) :
     dist (I.value (iterateState step n source)) (I.value source) ≤
       (n : ℝ) * epsilon := by
+  revert source
   induction n with
   | zero =>
+      intro source
       simp [iterateState]
   | succ n ih =>
+      intro source
       change
         dist (I.value (iterateState step n (step source)))
           (I.value source) ≤

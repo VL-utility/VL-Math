@@ -162,6 +162,32 @@ across the quotient transition. A negative control proves that a hidden
 coordinate cannot descend through a fixed observer that has erased it.
 
 
+
+## Closed-trap obstruction certificates
+
+`VLMath/Core/InvariantTrap.lean` formalizes a goal-reachability refusal
+certificate independently of any one selected processor. It contains an
+admissible initial state, a trap containing that state, a goal-exclusion
+proof, and closure under every edge allowed by the declared transition
+relation.
+
+The central theorem proves that every trajectory starting at that state and
+following only allowed edges stays in the trap and therefore never reaches a
+goal. This is stronger than showing that one particular processor fails: it
+rules out every processor whose transitions remain within the declared
+allowed-edge relation.
+
+A companion `SymmetryClosedTrapCertificate` carries the additional proof
+that the trap is a union of complete orbits of a declared monoid action.
+The theorem kernel does not generate the trap or its orbit decomposition;
+it verifies and consumes the supplied certificate.
+
+The two-state example has initial state 1, goal 0, and only the edges
+1→2 and 2→2. Its trap is {1,2}, so no legal path reaches the goal. This
+captures the logical shape of NCI-001's closed-trap refusal; the finite
+geometry constructor and independent orbit-level checker remain outside
+this Lean module.
+
 ## Symmetry-equivariant locality and conservation
 
 `VLMath/Core/InvariantGeometry.lean` refines goal-reaching navigation
@@ -302,6 +328,8 @@ It does **not** yet formalize:
 
 - finite symmetry-orbit compilation, orbit-stabilizer candidate enumeration,
   and a constructive equivariant shortest-progress processor generator;
+- an independent Lean implementation of the finite geometry trap-search and
+  minimal closed-orbit-trap extraction algorithms;
 - invariant-subspace and spectral invariants, or infinite-dimensional
   closure/density claims;
 - a constructive Lean algorithm that extracts a canonical or minimal-support
@@ -324,6 +352,7 @@ This module is intended to compose with, not replace:
 - `InvariantTermination`: finite execution from well-founded strict rank descent;
 - `InvariantNavigation`: safe goal reachability with Pareto resource bounds;
 - `InvariantGeometry`: monoid-action equivariance, isometry, locality, and conservation contracts;
+- `InvariantTrap`: closed-trap certificates that rule out every legal goal-reaching path;
 - `InvariantObstruction`: explicit representation-fiber witnesses and dual linear obstruction alternatives;
 - `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient factorization;

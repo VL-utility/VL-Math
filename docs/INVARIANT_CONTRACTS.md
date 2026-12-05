@@ -206,10 +206,14 @@ y \circ \delta^0 = 0,
 $
 
 This is the abstract form of the VLD sheaf solver's dual-cocycle witness.
-The theorem is valid for modules over a declared semiring and does not
-assume finite dimension. The converse—that every inconsistent system admits
-such a witness—requires additional hypotheses, such as finite-dimensional
-linear algebra, and is not claimed here.
+The soundness theorem is valid for modules over a declared semiring and does
+not assume finite dimension. A companion converse theorem is available for
+ring modules when the quotient of the target by the coboundary image is
+projective: every offset outside the image then admits a dual obstruction
+witness. The projectivity condition is stated explicitly rather than hidden
+inside a finiteness assumption. The remaining gap is constructive extraction
+of a canonical or minimal-support witness, and its localization to specific
+sheaf edges; the existence theorem itself does not supply that algorithm.
 
 The example uses two opposing edge restrictions. A valid global potential
 forces their offsets to sum to zero; the proposed offsets `(1, 0)` have
@@ -228,10 +232,8 @@ It does **not** yet formalize:
 - general group actions and equivariance laws;
 - invariant-subspace and spectral invariants, or infinite-dimensional
   closure/density claims;
-- a general converse that constructs a dual obstruction from every
-  inconsistent linear system under finite-dimensional hypotheses;
-- a constructive Lean algorithm that extracts a minimal-support dual
-  witness and localizes it to conflicting sheaf edges;
+- a constructive Lean algorithm that extracts a canonical or minimal-support
+  dual witness and localizes it to conflicting sheaf edges;
 - provenance, authority, epochs, or evidence-status metadata.
 
 Those should be separate contracts built on demonstrated needs. In particular,

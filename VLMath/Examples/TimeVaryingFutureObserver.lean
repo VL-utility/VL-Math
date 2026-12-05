@@ -169,4 +169,68 @@ theorem fixedFrame_futurePair_has_finite_lasso
       infer_instance
     exact fixedFrameEvolution.exists_futurePair_lasso false left right
 
+
+
+/--
+The augmented state space for the fixed-frame Boolean example contains
+exactly 32 states: two observer phases and four choices for each of the two
+source trajectories.
+-/
+theorem fixedFrame_futurePair_stateSpace_card :
+    Nat.card (Bool ×
+      (movingFrameStructure.Carrier × movingFrameStructure.Carrier)) = 32 := by
+  classical
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  letI : Fintype Bool := Fintype.ofFinite Bool
+  letI : Fintype movingFrameStructure.Carrier :=
+    Fintype.ofFinite movingFrameStructure.Carrier
+  norm_num [Nat.card_eq_fintype_card, Fintype.card_prod,
+    movingFrameStructure]
+
+/--
+In this concrete observer system, the generic lasso theorem supplies a
+return index no greater than 32, the exact cardinality of the paired
+observer/source state space.
+-/
+theorem fixedFrame_futurePair_has_lasso_bound_32
+    (left right : movingFrameStructure.Carrier) :
+    ∃ preperiod cycleStart, cycleStart ≤ 32 ∧ preperiod < cycleStart ∧
+      ∀ offset,
+        fixedFrameEvolution.futurePairStateAt false left right
+            (preperiod + offset) =
+          fixedFrameEvolution.futurePairStateAt false left right
+            (cycleStart + offset) := by
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  obtain ⟨preperiod, cycleStart, hBound, hCycle, hLasso⟩ :=
+    fixedFrameEvolution.exists_futurePair_lasso_bounded false left right
+  have hBound32 : cycleStart ≤ 32 := by
+    simpa [fixedFrame_futurePair_stateSpace_card] using hBound
+  exact ⟨preperiod, cycleStart, hBound32, hCycle, hLasso⟩
+
+/--
+The fixed-frame Boolean system has an exact 32-horizon verifier: agreement
+at horizons 0 through 31 is necessary and sufficient for agreement at every
+future horizon.
+-/
+theorem fixedFrame_futureIndistinguishable_iff_first_32
+    (left right : movingFrameStructure.Carrier) :
+    (fixedFrameEvolution.futureFamily false).indistinguishable left right ↔
+      ∀ horizon, horizon < 32 → ∀ index : Unit,
+        ((fixedFrameEvolution.family
+          (fixedFrameEvolution.futureTime horizon false)).component index).encode
+            (fixedFrameEvolution.futureState horizon false left) =
+          ((fixedFrameEvolution.family
+            (fixedFrameEvolution.futureTime horizon false)).component index).encode
+              (fixedFrameEvolution.futureState horizon false right) := by
+  letI : Finite movingFrameStructure.Carrier := by
+    change Finite (Bool × Bool)
+    infer_instance
+  simpa [fixedFrame_futurePair_stateSpace_card] using
+    fixedFrameEvolution.futureIndistinguishable_iff_cardBoundedPrefix
+      false left right
+
 end VLMath.Examples

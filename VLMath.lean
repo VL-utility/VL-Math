@@ -5,6 +5,7 @@ import VLMath.Core.InvariantMetric
 import VLMath.Core.InvariantEvolution
 import VLMath.Core.InvariantTermination
 import VLMath.Core.InvariantNavigation
+import VLMath.Core.InvariantGeometry
 import VLMath.Core.InvariantObstruction
 import VLMath.Examples.InvariantSpec
 import VLMath.Examples.InvariantOrderMetric

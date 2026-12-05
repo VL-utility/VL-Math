@@ -81,9 +81,9 @@ structure SymmetryClosedTrapCertificate
     (initialAllowed : S.Carrier → Prop)
     (goal : S.Carrier → Prop)
     (allowedStep : S.Carrier → S.Carrier → Prop)
-    (G : Type*) [Monoid G] [MulAction G S.Carrier]
-    extends ClosedTrapCertificate S initialAllowed goal allowedStep where
-  symmetryInvariant : ∀ symmetry state,
-    state ∈ trapped ↔ symmetry • state ∈ trapped
+    (G : Type*) [Monoid G] [MulAction G S.Carrier] where
+  base : ClosedTrapCertificate S initialAllowed goal allowedStep
+  symmetryInvariant : ∀ (symmetry : G) (state : S.Carrier),
+    state ∈ base.trapped ↔ symmetry • state ∈ base.trapped
 
 end VLMath

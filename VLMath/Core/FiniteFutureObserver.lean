@@ -1,6 +1,7 @@
 import VLMath.Core.TimeVaryingFutureObserver
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Prod
+import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Basic.Finite.Prod
 
 universe u v wIndex wTime

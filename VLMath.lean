@@ -1,4 +1,17 @@
 import VLMath.Core.Structure
+import VLMath.Core.InvariantSpec
+import VLMath.Core.InvariantOrder
+import VLMath.Core.InvariantMetric
+import VLMath.Core.InvariantEvolution
+import VLMath.Core.InvariantTermination
+import VLMath.Core.InvariantNavigation
+import VLMath.Core.InvariantGeometry
+import VLMath.Core.InvariantTrap
+import VLMath.Core.InvariantObstruction
+import VLMath.Examples.InvariantSpec
+import VLMath.Examples.InvariantOrderMetric
+import VLMath.Examples.InvariantEvolution
+import VLMath.Examples.InvariantTerminationObstruction
 import VLMath.Core.Representation
 import VLMath.Core.RepresentationTransformation
 import VLMath.Core.RepresentationFamily

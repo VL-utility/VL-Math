@@ -1,0 +1,119 @@
+import VLMath.Core.InvariantSpec
+import VLMath.Core.RepresentationFamilyEvolution
+
+universe u v wIndex wTime
+
+namespace VLMath
+
+namespace RepresentationFamilyEvolution
+
+variable {S : Structure.{u}} {Index : Type wIndex} {Time : Type wTime}
+variable (E : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
+
+/--
+A time-indexed invariant is compatible with the observer family at a time
+when its value is constant on every source equivalence class induced by that
+family. This is exactly the condition required for the invariant to descend
+to the family's information quotient at that time.
+-/
+def invariantCompatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value) : Prop :=
+  ∀ x y,
+    (E.family time).indistinguishable x y →
+      (invariant time).value x = (invariant time).value y
+
+/--
+The time-indexed invariant induced on the observer quotient at a given time.
+The factor map is defined using the canonical representation-family quotient.
+-/
+def quotientInvariant
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (compatible : E.invariantCompatible time invariant) :
+    InvariantSpec (E.family time).quotientStructure Value where
+  value := (E.family time).factorThrough
+    (invariant time).value compatible
+
+/-- The quotient invariant agrees with the time-indexed source invariant on representatives. -/
+theorem quotientInvariant_mk
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (compatible : E.invariantCompatible time invariant)
+    (source : S.Carrier) :
+    (E.quotientInvariant time invariant compatible).value
+      (Quotient.mk (E.family time).setoid source) =
+        (invariant time).value source :=
+  (E.family time).factorThrough_mk
+    (invariant time).value compatible source
+
+/--
+A time-indexed invariant factors through the observer quotient if and only
+if it is constant on the observer's indistinguishability classes. This is the
+quotient-level form of the representation-fiber criterion.
+-/
+theorem invariant_descends_iff_compatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value) :
+    (∃ quotientValue : (E.family time).sourceQuotient → Value,
+      ∀ source,
+        quotientValue (Quotient.mk (E.family time).setoid source) =
+          (invariant time).value source) ↔
+      E.invariantCompatible time invariant := by
+  constructor
+  · rintro ⟨quotientValue, hValue⟩ x y hKernel
+    have hClass :
+        Quotient.mk (E.family time).setoid x =
+          Quotient.mk (E.family time).setoid y :=
+      Quotient.sound hKernel
+    calc
+      (invariant time).value x =
+          quotientValue (Quotient.mk (E.family time).setoid x) :=
+        (hValue x).symm
+      _ = quotientValue (Quotient.mk (E.family time).setoid y) :=
+        congrArg quotientValue hClass
+      _ = (invariant time).value y := hValue y
+  · intro compatible
+    exact
+      ⟨ (E.family time).factorThrough
+          (invariant time).value compatible
+      , (E.family time).factorThrough_mk
+          (invariant time).value compatible ⟩
+
+/--
+If the source evolution transports the current invariant value exactly to
+the next invariant value, and each time-indexed invariant is representable
+by its corresponding observer family, then the induced quotient transition
+preserves the quotient invariants. The quotient carriers may differ between
+times, and the invariant itself may change with time.
+-/
+theorem quotientInvariant_preservedBy_quotientStep
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (stepCompatible : E.kernelCompatible time)
+    (currentCompatible : E.invariantCompatible time invariant)
+    (nextCompatible : E.invariantCompatible (E.next time) invariant)
+    (sourcePreserved :
+      ∀ source,
+        (invariant (E.next time)).value (E.step time source) =
+          (invariant time).value source) :
+    ∀ quotientState,
+      (E.quotientInvariant (E.next time) invariant nextCompatible).value
+          (E.quotientStep time stepCompatible quotientState) =
+        (E.quotientInvariant time invariant currentCompatible).value quotientState := by
+  intro quotientState
+  induction quotientState using Quotient.inductionOn with
+  | _ source =>
+      rw [E.quotientStep_mk time stepCompatible source]
+      rw [E.quotientInvariant_mk (E.next time) invariant nextCompatible
+        (E.step time source)]
+      rw [E.quotientInvariant_mk time invariant currentCompatible source]
+      exact sourcePreserved source
+
+end RepresentationFamilyEvolution
+end VLMath

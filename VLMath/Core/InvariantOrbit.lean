@@ -114,6 +114,30 @@ theorem exists_orbitFactor_iff_kernelCompatible
     intro element
     simp [descendOrbit]
 
+
+/--
+The orbit-factor map is unique: once its values are prescribed on the
+representatives of the source action, quotient descent admits no alternative
+extension.
+-/
+theorem orbitFactor_unique
+    (source : Source) (target : Target)
+    (factor otherFactor :
+      Quotient (sourceOrbitKernel (G := G) source) →
+        TargetOrbit (G := G) target)
+    (hFactor : ∀ element : G,
+      factor (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
+        targetOrbitPoint (G := G) target element)
+    (hOtherFactor : ∀ element : G,
+      otherFactor (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
+        targetOrbitPoint (G := G) target element) :
+    factor = otherFactor := by
+  funext quotient
+  refine Quotient.inductionOn quotient ?_
+  intro element
+  rw [hFactor element, hOtherFactor element]
+
+
 end General
 
 section Group

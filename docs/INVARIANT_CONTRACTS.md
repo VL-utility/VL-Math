@@ -417,6 +417,41 @@ preservation for every finite horizon, not only for a single transition.
 The fixed-frame negative control remains: if the observer does not move
 with the source, the transition does not descend.
 
+## Future completion and delayed observability
+
+`VLMath/Core/TimeVaryingFutureObserver.lean` constructs a future-completed
+representation family. Its component at horizon n applies the observer
+scheduled n transitions ahead to the source state reached after those n
+transitions. Both the source dynamics and the observation frame may change.
+
+The future-indistinguishability kernel is contained in the present
+indistinguishability kernel: states that agree at every future horizon
+necessarily agree now. Consequently, any invariant that already descends
+through the present observer also descends through the future-completed
+observer. `InvariantEvolution` now packages that implication as
+`futureInvariantCompatible_of_presentCompatible` and constructs the
+corresponding future-quotient invariant.
+
+The converse need not hold. Future observations can reveal distinctions
+that the present observer has erased. The fixed-frame Boolean example makes
+this exact: the present observer reads only the first coordinate, while the
+source swaps its coordinates at each step. Horizon zero observes the first
+coordinate; horizon one exposes the original second coordinate through the
+same fixed frame. The theorem
+`fixedFrame_futureFamily_jointlyFaithful` proves that agreement across the
+future family forces equality of both source coordinates. The derived
+`fixedFrame_futureProduct_faithful` proves that its joint product
+representation is faithful.
+
+This yields a sharp contrast: the hidden second-coordinate invariant cannot
+descend through the present-only quotient, but
+`fixedFrame_hiddenCoordinate_descends_through_future` proves that it does
+descend through the future-completed quotient. This is not prediction or
+guessing: it is an exact representation result, conditional on the declared
+source transition and the supplied future observation schedule. It does not
+claim that arbitrary hidden state becomes observable, nor that a finite
+implementation can inspect an infinite horizon at once.
+
 ## Invariants descending through orbit representations
 
 `VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action
@@ -486,7 +521,7 @@ This module is intended to compose with, not replace:
 - `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient factorization;
 - `RepresentationFamilyEvolution`: time-varying kernel compatibility and quotient transitions;
-- `TimeVaryingFutureObserver`: future completion and maximal stable subrelations;
+- `TimeVaryingFutureObserver`: future completion, delayed observability, and maximal stable subrelations;
 - `FiniteAffineCertificate`: exact finite-dimensional observable-space certificates;
 - `Navigable-Compute/NCI-001`: symmetry-equivariant shortest-progress transition synthesis and closed-trap refusal.
 

@@ -1,0 +1,134 @@
+# Invariant contracts and preservation calculus
+
+## Purpose
+
+An invariant is not an unqualified statement that something "does not
+change." It is a value attached to a domain, together with a declared class
+of transformations under which that value is required to remain equal.
+
+The Lean core is in
+`VLMath/Core/InvariantSpec.lean`. It is deliberately small and separates
+three questions:
+
+1. **What is being measured?** An `InvariantSpec` assigns a value to every
+   source state.
+2. **Which transformations must preserve it?** `PreservedBy` and
+   `PreservedUnder` make the transformation scope explicit.
+3. **Can a representation express it?** `FactorsThrough` is equivalent to
+   constancy on the encoder's fibers.
+
+These are independent obligations. A transition may preserve a quantity
+that a lossy observer cannot recover; a representation may encode a
+quantity that the transition does not preserve.
+
+## Formal kernel
+
+### Value-valued invariant
+
+`InvariantSpec S Value` contains a function
+
+```lean
+value : S.Carrier -> Value
+```
+
+Using `Value = Prop` models a state predicate. Other choices model
+conserved labels, algebraic quantities, finite observer codes, and similar
+data. The specification itself makes no preservation claim.
+
+### Preservation scope
+
+For a single state transformation `step`:
+
+```lean
+I.PreservedBy step
+```
+
+means
+
+[
+  \forall x,\quad I(step(x)) = I(x).
+]
+
+For a declared family of transformations `apply : Transform -> Carrier -> Carrier`:
+
+```lean
+I.PreservedUnder Transform apply
+```
+
+means the equality holds for every transformation in that family. No group
+or monoid laws are assumed by this generic layer. Applications that need
+closure, inverses, composition, or an action law must state those separately.
+
+A one-step proof yields preservation under every finite iterate. This is
+proved without assuming the carrier is finite. It does not automatically
+extend to infinite limits, discontinuous maps, or topological closures.
+
+### Representation adequacy
+
+For an encoder (e : X \to C), the invariant descends to the image of the
+representation exactly when
+
+[
+  e(x)=e(y) \implies I(x)=I(y).
+]
+
+The theorem `factorsThrough_iff_constantOnFibers` proves both directions.
+The factor is defined only on `Set.range e`, so it does not require an
+arbitrary default value for codes that no source state can produce.
+
+This is the value-valued generalization of the existing predicate
+representability and quotient-factorization ideas. It provides a direct
+criterion for whether an observer/representation has erased information
+needed by a particular invariant.
+
+### Transport across representations
+
+`preservedBy_of_surjective_intertwining` transfers exact preservation
+between source and target dynamics when:
+
+- the representation map is surjective;
+- corresponding states have equal invariant values; and
+- the map intertwines the two transitions.
+
+The surjectivity hypothesis is deliberate. Without it, the conclusion is
+only justified on the image of the representation map. This prevents a
+local commuting diagram from being silently promoted into a global target
+claim.
+
+## Non-claims and next extensions
+
+This first layer covers exact value equality. It does **not** yet formalize:
+
+- order-preserving or resource-monotone quantities;
+- approximate preservation with an error budget;
+- group actions and equivariance laws;
+- subspace invariance, spectral invariants, or infinite-dimensional
+  closure/density claims;
+- global consistency and sheaf/cohomological obstruction witnesses;
+- provenance, authority, epochs, or evidence-status metadata.
+
+Those should be separate contracts built on demonstrated needs. In particular,
+an evidence label such as *Lean-verified*, *finite checker*, *experiment*,
+or *conjecture* describes the status of an artifact, not a mathematical
+property of the invariant itself. The repository's review and build process
+must continue to establish that status.
+
+## Repository connections
+
+This module is intended to compose with, not replace:
+
+- `Representation`: faithfulness and predicate representability;
+- `RepresentationFamily`: joint indistinguishability and quotient
+  factorization;
+- `RepresentationFamilyEvolution`: time-varying kernel compatibility
+  and quotient transitions;
+- `TimeVaryingFutureObserver`: future completion and maximal stable
+  subrelations;
+- `FiniteAffineCertificate`: exact finite-dimensional observable-space
+  certificates.
+
+The external Anthropic and OpenAI research collections remain comparative
+inputs. Their infinite-dimensional invariant-subspace results and
+transformation-relative geometric quantities should be translated into VL
+contracts only after their domains, maps, and assumptions are stated
+independently.

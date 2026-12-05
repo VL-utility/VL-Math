@@ -489,6 +489,18 @@ the augmented state returns to its initial value. The example theorem
 offsets, while `fixedFrame_futurePair_has_finite_lasso` also exercises the
 generic finite-state result.
 
+The lasso now yields a finite verification criterion, not only a
+periodicity statement. `futurePairStateAt_representative_below` proves that
+every horizon has an equivalent representative strictly before the lasso's
+return index. `futureIndistinguishable_iff_finitePrefix` then proves that
+agreement at every future horizon is equivalent to agreement throughout
+that finite prefix. The combined theorem
+`futureIndistinguishable_iff_lasso_and_finitePrefix` packages both parts:
+a paired lasso witness plus the finite-prefix observer equalities are
+necessary and sufficient for future indistinguishability. With a finite
+observer index type, the prefix criterion is a finite set of component-code
+equalities suitable for an independent verifier.
+
 This result is limited to deterministic systems with finite phase and source
 carriers. For infinite state spaces, no finite lasso is claimed. It does not
 imply a short discovery cost or that arbitrary infinite-time observations

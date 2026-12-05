@@ -47,6 +47,7 @@ def natRealInvariant : InvariantSpec natStructure ℝ where
 theorem natRealInvariant_succ_deviation :
     natRealInvariant.DeviationAtMost Nat.succ 1 := by
   intro position
+  change Nat at position
   change dist ((Nat.succ position : Nat) : ℝ) (position : ℝ) ≤ (1 : ℝ)
   rw [Nat.cast_succ, Real.dist_eq]
   have h : (position : ℝ) + 1 - (position : ℝ) = 1 := by ring
@@ -58,9 +59,10 @@ theorem natRealInvariant_succ_iterated_deviation
     (steps position : Nat) :
     dist
         (natRealInvariant.value (iterateState Nat.succ steps position))
-        (natRealInvariant.value position) ≤ (steps : ℝ) :=
-  natRealInvariant.iterate_deviationAtMost Nat.succ 1
-    natRealInvariant_succ_deviation steps position
+        (natRealInvariant.value position) ≤ (steps : ℝ) := by
+  simpa using
+    natRealInvariant.iterate_deviationAtMost Nat.succ 1
+      natRealInvariant_succ_deviation steps position
 
 /-- Identity coordinate transport is non-expansive. -/
 theorem identity_real_nonExpansive :

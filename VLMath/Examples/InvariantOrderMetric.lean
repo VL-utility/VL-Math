@@ -1,0 +1,51 @@
+import VLMath.Examples.InvariantSpec
+import VLMath.Core.InvariantOrder
+import VLMath.Core.InvariantMetric
+import Mathlib.Topology.MetricSpace.Pseudo.Real
+
+namespace VLMath
+
+/-- Natural-number rank measured exactly. -/
+theorem natRank_pred_is_nonIncreasing :
+    exactNatInvariant.NonIncreasingBy Nat.pred := by
+  intro rank
+  exact Nat.pred_le rank
+
+/-- A natural-number rank cannot increase under predecessor steps. -/
+theorem natRank_pred_iterates_do_not_increase
+    (steps rank : Nat) :
+    exactNatInvariant.value (iterateState Nat.pred steps rank) ≤
+      exactNatInvariant.value rank :=
+  exactNatInvariant.iterate_nonIncreasing Nat.pred
+    natRank_pred_is_nonIncreasing steps rank
+
+/-- Natural-number position embedded into the real metric space. -/
+def natRealInvariant : InvariantSpec natStructure ℝ where
+  value := fun position => (position : ℝ)
+
+/-- Advancing a natural position by one changes its real value by distance one. -/
+theorem natRealInvariant_succ_deviation :
+    natRealInvariant.DeviationAtMost Nat.succ 1 := by
+  intro position
+  change dist ((Nat.succ position : Nat) : ℝ) (position : ℝ) ≤ (1 : ℝ)
+  rw [Nat.cast_succ, Real.dist_eq]
+  have h : (position : ℝ) + 1 - (position : ℝ) = 1 := by ring
+  rw [h]
+  norm_num
+
+/-- The error budget for repeated successor steps accumulates linearly. -/
+theorem natRealInvariant_succ_iterated_deviation
+    (steps position : Nat) :
+    dist
+        (natRealInvariant.value (iterateState Nat.succ steps position))
+        (natRealInvariant.value position) ≤ (steps : ℝ) :=
+  natRealInvariant.iterate_deviationAtMost Nat.succ 1
+    natRealInvariant_succ_deviation steps position
+
+/-- Identity coordinate transport is non-expansive. -/
+theorem identity_real_nonExpansive :
+    NonExpansiveMap (fun x : ℝ => x) := by
+  intro x y
+  rfl
+
+end VLMath

@@ -120,4 +120,42 @@ theorem fixedFrame_future_completion_recovers_hiddenCoordinate :
   ⟨fixedFrame_hiddenCoordinate_descends_through_future,
     hiddenCoordinate_does_not_descend⟩
 
+
+
+/--
+The augmented pair of observer phase and two source trajectories in the
+fixed-frame swap system returns exactly after two steps, even though the
+present observer itself remains fixed.
+-/
+theorem fixedFrame_futurePair_returns_after_two
+    (left right : movingFrameStructure.Carrier) :
+    fixedFrameEvolution.futurePairStateAt false left right 0 =
+      fixedFrameEvolution.futurePairStateAt false left right 2 := by
+  simp [RepresentationFamilyEvolution.futurePairStateAt,
+    RepresentationFamilyEvolution.futureTime,
+    RepresentationFamilyEvolution.futureState,
+    fixedFrameEvolution, swapFrameCoordinates]
+
+/--
+The same two-step return propagates to every later offset. Thus this example's
+future paired trajectory has an exact period-two certificate from horizon zero.
+-/
+theorem fixedFrame_futurePair_periodic_two
+    (left right : movingFrameStructure.Carrier) :
+    ∀ offset,
+      fixedFrameEvolution.futurePairStateAt false left right offset =
+        fixedFrameEvolution.futurePairStateAt false left right (2 + offset) :=
+  fixedFrameEvolution.futurePairStateAt_shift_of_eq
+    false left right 0 2
+    (fixedFrame_futurePair_returns_after_two left right)
+
+/-- The generic finite-state lasso theorem also applies to the fixed-frame system. -/
+theorem fixedFrame_futurePair_has_finite_lasso
+    (left right : movingFrameStructure.Carrier) :
+    ∃ prefix cycleStart, prefix < cycleStart ∧
+      ∀ offset,
+        fixedFrameEvolution.futurePairStateAt false left right (prefix + offset) =
+          fixedFrameEvolution.futurePairStateAt false left right (cycleStart + offset) :=
+  fixedFrameEvolution.exists_futurePair_lasso false left right
+
 end VLMath.Examples

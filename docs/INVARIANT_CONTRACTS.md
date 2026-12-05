@@ -226,7 +226,7 @@ small exact model of a local-compatibility obstruction.
 The current layer now covers exact preservation, order monotonicity,
 componentwise Pareto descent, bounded metric deviation, Lipschitz error
 transport, time-varying observer-quotient descent, well-founded termination,
-and soundness of supplied dual obstruction witnesses.
+and soundness plus division-ring completeness of linear dual obstruction witnesses.
 
 It does **not** yet formalize:
 
@@ -247,15 +247,16 @@ must continue to establish that status.
 
 This module is intended to compose with, not replace:
 
-- `InvariantOrder`: monotone ranks and order-valued progress measures;\n- `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;\n- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;\n- `InvariantTermination`: finite execution from well-founded strict rank descent;\n- `InvariantObstruction`: explicit representation-fiber and dual linear obstruction witnesses;\n- `Representation`: faithfulness and predicate representability;
-- `RepresentationFamily`: joint indistinguishability and quotient
-  factorization;
-- `RepresentationFamilyEvolution`: time-varying kernel compatibility
-  and quotient transitions;
-- `TimeVaryingFutureObserver`: future completion and maximal stable
-  subrelations;
-- `FiniteAffineCertificate`: exact finite-dimensional observable-space
-  certificates.
+- `InvariantOrder`: monotone ranks and order-valued progress measures;
+- `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;
+- `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;
+- `InvariantTermination`: finite execution from well-founded strict rank descent;
+- `InvariantObstruction`: explicit representation-fiber witnesses and dual linear obstruction alternatives;
+- `Representation`: faithfulness and predicate representability;
+- `RepresentationFamily`: joint indistinguishability and quotient factorization;
+- `RepresentationFamilyEvolution`: time-varying kernel compatibility and quotient transitions;
+- `TimeVaryingFutureObserver`: future completion and maximal stable subrelations;
+- `FiniteAffineCertificate`: exact finite-dimensional observable-space certificates.
 
 The external Anthropic and OpenAI research collections remain comparative
 inputs. Their infinite-dimensional invariant-subspace results and

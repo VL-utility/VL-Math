@@ -152,9 +152,9 @@ theorem fixedFrame_futurePair_periodic_two
 /-- The generic finite-state lasso theorem also applies to the fixed-frame system. -/
 theorem fixedFrame_futurePair_has_finite_lasso
     (left right : movingFrameStructure.Carrier) :
-    ∃ prefix cycleStart, prefix < cycleStart ∧
+    ∃ preperiod cycleStart, preperiod < cycleStart ∧
       ∀ offset,
-        fixedFrameEvolution.futurePairStateAt false left right (prefix + offset) =
+        fixedFrameEvolution.futurePairStateAt false left right (preperiod + offset) =
           fixedFrameEvolution.futurePairStateAt false left right (cycleStart + offset) :=
   fixedFrameEvolution.exists_futurePair_lasso false left right
 

@@ -1,4 +1,5 @@
 import VLMath.Core.Representation
+import Mathlib.Data.Set.Basic
 
 universe u v w
 

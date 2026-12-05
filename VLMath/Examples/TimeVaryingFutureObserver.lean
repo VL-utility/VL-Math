@@ -1,5 +1,6 @@
 import VLMath.Core.TimeVaryingFutureObserver
 import VLMath.Core.FiniteFutureObserver
+import Mathlib.Basic.Finite.Prod
 import VLMath.Examples.RepresentationFamilyEvolution
 import VLMath.Examples.InvariantEvolution
 
@@ -132,6 +133,8 @@ theorem fixedFrame_futurePair_returns_after_two
     (left right : movingFrameStructure.Carrier) :
     fixedFrameEvolution.futurePairStateAt false left right 0 =
       fixedFrameEvolution.futurePairStateAt false left right 2 := by
+  rcases left with ⟨leftFirst, leftSecond⟩
+  rcases right with ⟨rightFirst, rightSecond⟩
   simp [RepresentationFamilyEvolution.futurePairStateAt,
     RepresentationFamilyEvolution.futureTime,
     RepresentationFamilyEvolution.futureState,
@@ -146,9 +149,11 @@ theorem fixedFrame_futurePair_periodic_two
     ∀ offset,
       fixedFrameEvolution.futurePairStateAt false left right offset =
         fixedFrameEvolution.futurePairStateAt false left right (2 + offset) :=
-  fixedFrameEvolution.futurePairStateAt_shift_of_eq
-    false left right 0 2
-    (fixedFrame_futurePair_returns_after_two left right)
+  by
+    simpa using
+      fixedFrameEvolution.futurePairStateAt_shift_of_eq
+        false left right 0 2
+        (fixedFrame_futurePair_returns_after_two left right)
 
 /-- The generic finite-state lasso theorem also applies to the fixed-frame system. -/
 theorem fixedFrame_futurePair_has_finite_lasso

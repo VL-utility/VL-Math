@@ -115,6 +115,35 @@ theorem inconsistent_cycle_offsets_have_dualObstruction :
   refine ⟨cycleHolonomy, cycleHolonomy_annihilatesCoboundary, ?_⟩
   norm_num [cycleHolonomy]
 
+
+/-- The contradictory cycle offsets are outside the coboundary image. -/
+theorem inconsistent_cycle_offset_not_in_range :
+    ((1 : ℚ), (0 : ℚ)) ∉ LinearMap.range cycleCoboundary := by
+  rintro ⟨potential, hPotential⟩
+  have hCycle := congrArg
+    (fun reading : ℚ × ℚ => reading.1 + reading.2) hPotential
+  have hContradiction : (0 : ℚ) = 1 := by
+    calc
+      (0 : ℚ) =
+          (cycleCoboundary potential).1 +
+            (cycleCoboundary potential).2 := by
+              simp [cycleCoboundary]
+              ring
+      _ = 1 := by simpa using hCycle
+  exact zero_ne_one hContradiction
+
+/--
+The general division-ring alternative derives the existence of a dual
+obstruction from the failure of a global section, independently of the
+explicit cycle-sum witness above.
+-/
+theorem inconsistent_cycle_dualObstruction_by_separation :
+    LinearObstruction.HasDualObstruction
+      cycleCoboundary ((1 : ℚ), (0 : ℚ)) :=
+  (LinearObstruction.dualObstruction_iff_not_mem_range
+    cycleCoboundary ((1 : ℚ), (0 : ℚ))).2
+      inconsistent_cycle_offset_not_in_range
+
 /-- No global section can satisfy the contradictory pair of edge readings. -/
 theorem inconsistent_cycle_has_no_globalSection :
     ¬ ∃ potential : ℚ × ℚ,

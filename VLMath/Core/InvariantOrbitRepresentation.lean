@@ -25,7 +25,7 @@ states receive the same code exactly when they lie in the same orbit.
 -/
 def orbitRepresentation : Representation S where
   Code := Quotient (MulAction.orbitRel G S.Carrier)
-  encode := fun state => Quotient.mk' state
+  encode := fun state => Quotient.mk (MulAction.orbitRel G S.Carrier) state
 
 /--
 An invariant is constant on the fibers of the orbit representation exactly

@@ -57,6 +57,36 @@ theorem exists_disabled_index_of_strictDescent
       ⟨fun n => I.value (trace n), hDescending⟩
 
 /--
+Strict well-founded descent has a first disabled index. Every earlier trace
+state is enabled, which allows safety and resource contracts to be propagated
+exactly along the valid prefix.
+-/
+theorem exists_first_disabled_index_of_strictDescent
+    [LT Value]
+    (wellFoundedRank : WellFounded (fun after before : Value => after < before))
+    (enabled : S.Carrier → Prop)
+    (step : S.Carrier → S.Carrier)
+    (hDecrease : I.StrictlyDecreasesWhen enabled step)
+    (trace : Nat → S.Carrier)
+    (hTrace : ∀ n, enabled (trace n) →
+      trace (n + 1) = step (trace n)) :
+    ∃ stop, ¬ enabled (trace stop) ∧
+      ∀ m < stop, enabled (trace m) := by
+  classical
+  obtain ⟨someStop, hSomeStop⟩ :=
+    I.exists_disabled_index_of_strictDescent
+      wellFoundedRank enabled step hDecrease trace hTrace
+  let stops : Nat → Prop := fun n => ¬ enabled (trace n)
+  have hStops : ∃ n, stops n := ⟨someStop, hSomeStop⟩
+  let stop := Nat.find hStops
+  have hStop : ¬ enabled (trace stop) := Nat.find_spec hStops
+  have hEarlierEnabled : ∀ m < stop, enabled (trace m) := by
+    intro m hlt
+    have hNotStopped : ¬ stops m := Nat.find_min hStops hlt
+    exact Classical.byContradiction hNotStopped
+  exact ⟨stop, hStop, hEarlierEnabled⟩
+
+/--
 The first disabled state is reached without increasing any coordinate of a
 declared Pareto cost invariant.
 
@@ -80,17 +110,9 @@ theorem exists_first_disabled_with_paretoBound
     ∃ stop, ¬ enabled (trace stop) ∧
       ∀ index, Costs.value (trace stop) index ≤ Costs.value (trace 0) index := by
   classical
-  obtain ⟨someStop, hSomeStop⟩ :=
-    I.exists_disabled_index_of_strictDescent
+  obtain ⟨stop, hStop, hEarlierEnabled⟩ :=
+    I.exists_first_disabled_index_of_strictDescent
       wellFoundedRank enabled step hDecrease trace hTrace
-  let stops : Nat → Prop := fun n => ¬ enabled (trace n)
-  have hStops : ∃ n, stops n := ⟨someStop, hSomeStop⟩
-  let stop := Nat.find hStops
-  have hStop : ¬ enabled (trace stop) := Nat.find_spec hStops
-  have hEarlierEnabled : ∀ m < stop, enabled (trace m) := by
-    intro m hlt
-    have hNotStopped : ¬ stops m := Nat.find_min hStops hlt
-    exact Classical.byContradiction hNotStopped
   have hCostPrefix :
       ∀ m, m ≤ stop →
         ∀ index, Costs.value (trace m) index ≤ Costs.value (trace 0) index := by

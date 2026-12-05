@@ -386,9 +386,9 @@ and soundness plus division-ring completeness of linear dual obstruction witness
 
 It does **not** yet formalize:
 
-- the finite cyclic orbit-period divisibility specialization of stabilizer
-  inclusion, symmetry-orbit candidate enumeration, and a constructive
-  equivariant shortest-progress processor generator;
+- the concrete cyclic-generator representation used by NCI-001, symmetry-orbit
+  candidate enumeration, and a constructive equivariant shortest-progress
+  processor generator;
 - an independent Lean implementation of the finite geometry trap-search and
   minimal closed-orbit-trap extraction algorithms;
 - invariant-subspace and spectral invariants, or infinite-dimensional

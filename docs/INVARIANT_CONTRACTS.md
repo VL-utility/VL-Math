@@ -105,6 +105,14 @@ one-step order law composes over every finite trajectory. The non-increasing
 orientation fits rank descent and consumed-resource accounting; the
 non-decreasing orientation fits accumulated counters and progress measures.
 
+The same module defines `ParetoNonIncreasingBy` for a vector-valued
+invariant. It requires every declared coordinate to be non-increasing, and
+its finite-iterate theorem preserves that relation coordinate by coordinate.
+This is the correct starting point for latency/energy/bytes or
+verification/recovery budgets: it does not hide trade-offs inside an
+arbitrary weighted sum. A three-coordinate natural-valued example exercises
+the rule.
+
 These theorems give bounds relative to the same trajectory's initial state.
 They do not by themselves establish a global resource budget or prove that
 a decreasing rank eventually reaches a goal. Termination additionally needs

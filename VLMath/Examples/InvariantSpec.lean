@@ -25,7 +25,9 @@ theorem exactNat_not_factorsThrough_erasedRepresentation :
   have hFibers :=
     (exactNatInvariant.factorsThrough_iff_constantOnFibers
       erasedNatRepresentation).1 hFactors
-  have hZeroOne : (0 : Nat) = 1 := hFibers 0 1 rfl
+  have hZeroOne : (0 : Nat) = 1 := by
+    have h := hFibers (0 : Nat) (1 : Nat) rfl
+    exact h
   exact Nat.zero_ne_one hZeroOne
 
 /-- A constant-valued quantity is exactly preserved by every state transition. -/

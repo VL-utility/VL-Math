@@ -164,11 +164,16 @@ theorem futureProduct_factorsThrough_iff_compatible
     (E.futureFamily time).product]
   constructor
   · intro hFibers x y hFuture
-    exact hFibers x y
-      ((E.futureFamily time).product_encode_eq_iff_componentwise x y).2 hFuture
+    have hProduct :
+        (E.futureFamily time).product.encode x =
+          (E.futureFamily time).product.encode y :=
+      (E.futureFamily time).product_encode_eq_iff_componentwise x y |>.2 hFuture
+    exact hFibers x y hProduct
   · intro compatible x y hCode
-    exact compatible x y
-      ((E.futureFamily time).product_encode_eq_iff_componentwise x y).1 hCode
+    have hFuture :
+        (E.futureFamily time).indistinguishable x y :=
+      (E.futureFamily time).product_encode_eq_iff_componentwise x y |>.1 hCode
+    exact compatible x y hFuture
 
 /--
 If even the complete future observation family cannot represent an

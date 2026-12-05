@@ -1,4 +1,5 @@
 import VLMath.Core.TimeVaryingFutureObserver
+import VLMath.Core.FiniteFutureObserver
 import VLMath.Examples.RepresentationFamilyEvolution
 import VLMath.Examples.InvariantEvolution
 

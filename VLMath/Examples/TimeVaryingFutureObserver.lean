@@ -163,6 +163,10 @@ theorem fixedFrame_futurePair_has_finite_lasso
       ∀ offset,
         fixedFrameEvolution.futurePairStateAt false left right (preperiod + offset) =
           fixedFrameEvolution.futurePairStateAt false left right (cycleStart + offset) :=
-  fixedFrameEvolution.exists_futurePair_lasso false left right
+  by
+    letI : Finite movingFrameStructure.Carrier := by
+      change Finite (Bool × Bool)
+      infer_instance
+    exact fixedFrameEvolution.exists_futurePair_lasso false left right
 
 end VLMath.Examples

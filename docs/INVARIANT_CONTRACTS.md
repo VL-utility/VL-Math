@@ -161,6 +161,43 @@ the observer phase alternates, so the observed invariant remains equal
 across the quotient transition. A negative control proves that a hidden
 coordinate cannot descend through a fixed observer that has erased it.
 
+
+## Goal-reaching navigation, safety, and Pareto bounds
+
+`VLMath/Core/InvariantNavigation.lean` adds a navigation contract over a
+supplied deterministic transition rule. It requires a natural-valued rank
+that strictly decreases while enabled, an explicit goal condition for every
+disabled state, a safety predicate preserved along enabled transitions, and
+componentwise non-increase of a declared cost vector.
+
+The main theorem proves that any execution trace following this contract
+reaches a state that is simultaneously:
+
+- a goal;
+- safe, provided its initial state was safe; and
+- bounded in every declared resource coordinate by its initial cost vector.
+
+This combines termination, safety preservation, and Pareto accounting in one
+trajectory theorem. It also exposes the *first* disabled index and proves
+that every earlier state was enabled, so the proof obligations apply only to
+the actual execution prefix.
+
+The construction is a formal contract layer for
+[NCI-001 — From required invariants to a transformation space](https://github.com/VL-utility/Navigable-Compute/blob/main/docs/NCI-001.md).
+NCI-001 derives shortest goal-distance ranks on a finite symmetry-orbit
+quotient, and then chooses transitions that reduce rank by exactly one while
+respecting conservation, forbidden-state safety, locality, and equivariance.
+The Lean navigation theorem starts after a transition/rank pair has been
+supplied; it proves goal reachability and safety but does not yet formalize
+NCI-001's orbit compiler, candidate-set enumeration, Bellman-rank audit, or
+closed-trap obstruction generator.
+
+The predecessor example supplies a simple exact instance: the natural number
+is the goal-distance rank, zero is the goal, the initial interval is the
+safety region, and the resource vector is Pareto non-increasing. It proves
+that the trace reaches zero while remaining safe and respecting all resource
+bounds.
+
 ## Well-founded termination and explicit obstructions
 
 ### Termination from strict rank descent
@@ -255,12 +292,14 @@ This module is intended to compose with, not replace:
 - `InvariantMetric`: bounded deviations and non-expansive / Lipschitz coordinate maps;
 - `InvariantEvolution`: invariant descent and preservation through time-varying observer quotients;
 - `InvariantTermination`: finite execution from well-founded strict rank descent;
+- `InvariantNavigation`: safe goal reachability with Pareto resource bounds;
 - `InvariantObstruction`: explicit representation-fiber witnesses and dual linear obstruction alternatives;
 - `Representation`: faithfulness and predicate representability;
 - `RepresentationFamily`: joint indistinguishability and quotient factorization;
 - `RepresentationFamilyEvolution`: time-varying kernel compatibility and quotient transitions;
 - `TimeVaryingFutureObserver`: future completion and maximal stable subrelations;
-- `FiniteAffineCertificate`: exact finite-dimensional observable-space certificates.
+- `FiniteAffineCertificate`: exact finite-dimensional observable-space certificates;
+- `Navigable-Compute/NCI-001`: symmetry-equivariant shortest-progress transition synthesis and closed-trap refusal.
 
 The external Anthropic and OpenAI research collections remain comparative
 inputs. Their infinite-dimensional invariant-subspace results and

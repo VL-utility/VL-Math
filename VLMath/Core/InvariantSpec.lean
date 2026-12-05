@@ -96,7 +96,7 @@ Construct the factor map on the representation image whenever the invariant
 is constant on encoder fibers.  The representative is chosen only inside a
 nonempty fiber, so no default value is required.
 -/
-def factorThrough
+noncomputable def factorThrough
     (R : Representation S)
     (hFibers : I.ConstantOnFibers R) :
     Set.range R.encode → Value :=

@@ -28,18 +28,18 @@ theorem exists_fiberObstruction_of_not_factorsThrough
     (hNotFactor : ¬ I.FactorsThrough R) :
     Nonempty (I.FiberObstruction R) := by
   classical
-  have hNotConstant : ¬ I.ConstantOnFibers R :=
-    fun hConstant => hNotFactor
-      ((I.factorsThrough_iff_constantOnFibers R).2 hConstant)
-  push Not at hNotConstant
-  obtain ⟨left, right, hCode, hValue⟩ := hNotConstant
-  exact ⟨⟨left, right, hCode, hValue⟩⟩
+  by_contra hNoWitness
+  apply hNotFactor
+  apply (I.factorsThrough_iff_constantOnFibers R).2
+  intro left right hCode
+  by_contra hDifferent
+  exact hNoWitness ⟨⟨left, right, hCode, hDifferent⟩⟩
 
 end InvariantSpec
 
-section LinearObstruction
+namespace LinearObstruction
 
-variable {K : Type u} [Field K]
+variable {K : Type u} [Semiring K]
 variable {V : Type v} {W : Type w}
 variable [AddCommGroup V] [Module K V]
 variable [AddCommGroup W] [Module K W]
@@ -50,8 +50,8 @@ coboundary x = offset.
 
 The witness is a linear functional that annihilates the entire image of the
 coboundary map but evaluates nontrivially on the proposed offset. In matrix
-coordinates this is the certificate y in ker((delta-zero) transpose)
-with y paired with c nonzero.
+coordinates this is the certificate y in the left kernel of the coboundary
+matrix with y paired with the offset nonzero.
 -/
 def HasDualObstruction
     (coboundary : V →ₗ[K] W)

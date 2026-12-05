@@ -162,6 +162,32 @@ across the quotient transition. A negative control proves that a hidden
 coordinate cannot descend through a fixed observer that has erased it.
 
 
+## Symmetry-equivariant locality and conservation
+
+`VLMath/Core/InvariantGeometry.lean` refines goal-reaching navigation
+with an explicit monoid action on the source carrier. A
+`NavigationGeometryContract` requires:
+
+- symmetry transformations preserve enabled states, goals, safety, and the
+  declared progress rank;
+- each symmetry acts isometrically in the declared pseudo-metric;
+- enabled source transitions commute with the symmetry action;
+- a separate observable is conserved by enabled transitions and invariant
+  under the symmetry family;
+- goal states are fixed points; and
+- every enabled transition stays within a declared displacement radius.
+
+The module proves that an equivariant transition still strictly decreases
+the symmetry-invariant rank after any declared symmetry transformation. It
+also exposes direct lemmas for conservation, goal absorption, and locality.
+
+This is closer to the structural requirements of NCI-001: orbit-level
+processor construction can be based on an actual action and an isometric
+metric, while rank descent remains compatible with every transformed
+representative. The current structure formalizes the obligations and their
+immediate consequences; it does not construct the symmetry action, derive
+the orbit graph, or prove the finite candidate enumeration theorem.
+
 ## Goal-reaching navigation, safety, and Pareto bounds
 
 `VLMath/Core/InvariantNavigation.lean` adds a navigation contract over a

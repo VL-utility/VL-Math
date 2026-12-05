@@ -176,9 +176,13 @@ with a well-founded strict relation. It is important that the enabled
 predicate is explicit: a halted processor need not supply a meaningful
 outgoing transition.
 
-A predecessor-on-natural-numbers example validates the theorem. Its rank
-decreases strictly on positive states and the generic result proves that the
-execution reaches the disabled region.
+The companion theorem `exists_first_disabled_with_paretoBound` combines
+termination with resource discipline. It finds the first disabled state and
+proves that every coordinate of a declared Pareto cost invariant is no
+greater there than at the initial state. The monotonicity obligation is only
+required while the processor is enabled; behavior after halt is irrelevant.
+A predecessor-on-natural-numbers example checks both termination and the
+componentwise cost bound.
 
 ### Obstruction certificates
 
@@ -202,10 +206,10 @@ y \circ \delta^0 = 0,
 $
 
 This is the abstract form of the VLD sheaf solver's dual-cocycle witness.
-The theorem is field-generic and does not assume finite dimension. The
-converse—that every inconsistent system admits such a witness—requires
-additional hypotheses, such as finite-dimensional linear algebra, and is
-not claimed here.
+The theorem is valid for modules over a declared semiring and does not
+assume finite dimension. The converse—that every inconsistent system admits
+such a witness—requires additional hypotheses, such as finite-dimensional
+linear algebra, and is not claimed here.
 
 The example uses two opposing edge restrictions. A valid global potential
 forces their offsets to sum to zero; the proposed offsets `(1, 0)` have

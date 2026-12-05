@@ -21,23 +21,23 @@ structure NavigationGeometryContract
     (N : NavigationContract S Index Cost)
     (Label : Type*) where
   conserved : InvariantSpec S Label
-  rank_invariant : ∀ symmetry state,
+  rank_invariant : ∀ (symmetry : G) (state : S.Carrier),
     N.rank.value (symmetry • state) = N.rank.value state
-  goal_invariant : ∀ symmetry state,
+  goal_invariant : ∀ (symmetry : G) (state : S.Carrier),
     N.goal (symmetry • state) ↔ N.goal state
-  safety_invariant : ∀ symmetry state,
+  safety_invariant : ∀ (symmetry : G) (state : S.Carrier),
     N.safe (symmetry • state) ↔ N.safe state
-  enabled_invariant : ∀ symmetry state,
+  enabled_invariant : ∀ (symmetry : G) (state : S.Carrier),
     N.enabled (symmetry • state) ↔ N.enabled state
-  symmetry_isometric : ∀ symmetry left right,
+  symmetry_isometric : ∀ (symmetry : G) (left right : S.Carrier),
     dist (symmetry • left) (symmetry • right) = dist left right
-  transition_equivariant : ∀ symmetry state,
+  transition_equivariant : ∀ (symmetry : G) (state : S.Carrier),
     N.enabled state →
       N.step (symmetry • state) = symmetry • N.step state
   transition_conserves : ∀ state,
     N.enabled state →
       conserved.value (N.step state) = conserved.value state
-  symmetry_preserves_conserved : ∀ symmetry state,
+  symmetry_preserves_conserved : ∀ (symmetry : G) (state : S.Carrier),
     conserved.value (symmetry • state) = conserved.value state
   goal_absorbing : ∀ state,
     N.goal state → N.step state = state
@@ -54,7 +54,7 @@ variable {G : Type z} [Preorder Cost] [Monoid G]
 variable [MulAction G S.Carrier] [PseudoMetricSpace S.Carrier]
 variable {N : NavigationContract S Index Cost}
 variable {Label : Type*}
-variable (C : NavigationGeometryContract N Label)
+variable (C : NavigationGeometryContract (G := G) N Label)
 
 /--
 A symmetry-transformed enabled state retains strict rank progress. This is

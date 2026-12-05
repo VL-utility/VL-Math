@@ -19,6 +19,26 @@ theorem natRank_pred_iterates_do_not_increase
   exactNatInvariant.iterate_nonIncreasing Nat.pred
     natRank_pred_is_nonIncreasing steps rank
 
+
+/-- A three-coordinate resource vector, keeping cost dimensions separate. -/
+def resourceVectorInvariant : InvariantSpec natStructure (Fin 3 → Nat) where
+  value := fun size _ => size
+
+/-- Predecessor steps weakly improve every coordinate of the resource vector. -/
+theorem resourceVector_pred_is_paretoNonIncreasing :
+    resourceVectorInvariant.ParetoNonIncreasingBy Nat.pred := by
+  intro size coordinate
+  exact Nat.pred_le size
+
+/-- Componentwise resource descent is preserved along the entire finite path. -/
+theorem resourceVector_pred_iterates_are_paretoNonIncreasing
+    (steps size : Nat) :
+    ∀ coordinate,
+      resourceVectorInvariant.value (iterateState Nat.pred steps size) coordinate ≤
+        resourceVectorInvariant.value size coordinate :=
+  resourceVectorInvariant.iterate_paretoNonIncreasing Nat.pred
+    resourceVector_pred_is_paretoNonIncreasing steps size
+
 /-- Natural-number position embedded into the real metric space. -/
 def natRealInvariant : InvariantSpec natStructure ℝ where
   value := fun position => (position : ℝ)

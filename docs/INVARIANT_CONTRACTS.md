@@ -489,6 +489,26 @@ the augmented state returns to its initial value. The example theorem
 offsets, while `fixedFrame_futurePair_has_finite_lasso` also exercises the
 generic finite-state result.
 
+The bound is now quantitative. The theorem
+`futurePairStateSpace_card` computes the augmented state-space size as
+
+`Nat.card Time * Nat.card Source ^ 2`.
+
+`exists_futurePair_repetition_bounded` applies finite pigeonhole to the
+first one-more-than-cardinality horizons, and
+`exists_futurePair_lasso_bounded` derives a return index no greater than
+the augmented state count. The theorem
+`futureIndistinguishable_iff_cardBoundedPrefix` removes the existential
+lasso witness from the verification interface: it proves that checking
+component observations only for horizons strictly below that state count is
+necessary and sufficient for agreement at every future horizon.
+
+To preserve type correctness when observer code types vary with phase,
+`phaseObservationCode` and `futureObservationCode` package each code type
+with its value in a dependent pair. The finite-prefix proof transports these
+packages using the phase and source-state equalities, while retaining the
+original component-code equality as the public criterion.
+
 The lasso now yields a finite verification criterion, not only a
 periodicity statement. `futurePairStateAt_representative_below` proves that
 every horizon has an equivalent representative strictly before the lasso's
@@ -500,6 +520,14 @@ a paired lasso witness plus the finite-prefix observer equalities are
 necessary and sufficient for future indistinguishability. With a finite
 observer index type, the prefix criterion is a finite set of component-code
 equalities suitable for an independent verifier.
+
+The Boolean fixture makes the numerical bound concrete. It has two
+observer phases and two independent source states, each in
+`Bool × Bool`, so its augmented state space has exactly
+`2 × 4 × 4 = 32` elements. The example theorems
+`fixedFrame_futurePair_has_lasso_bound_32` and
+`fixedFrame_futureIndistinguishable_iff_first_32` prove that a finite
+prefix of 32 observations is sufficient and necessary for this system.
 
 This result is limited to deterministic systems with finite phase and source
 carriers. For infinite state spaces, no finite lasso is claimed. It does not

@@ -1,5 +1,6 @@
 import VLMath.Core.TimeVaryingFutureObserver
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Basic.Finite.Prod
 
 universe u v wIndex wTime
 
@@ -10,7 +11,6 @@ namespace RepresentationFamilyEvolution
 variable {S : Structure.{u}} {Index : Type wIndex} {Time : Type wTime}
 variable (E : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
 
-/-- The joint scheduled state of two source trajectories and their observer phase. -/
 /-- Advance the observer phase and both source states by one scheduled step. -/
 def futurePairStep (state : Time × (S.Carrier × S.Carrier)) : Time × (S.Carrier × S.Carrier) :=
   (E.next state.1,

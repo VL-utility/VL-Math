@@ -461,6 +461,40 @@ different invariant values. This reuses the repository's existing
 proof-carrying fiber-obstruction type rather than introducing a second
 incompatible witness format.
 
+## Finite-state future-observer lasso certificates
+
+`VLMath/Core/FiniteFutureObserver.lean` adds a finite-state reduction for
+future-completed observers.
+
+For two source trajectories, the augmented state records three things at
+each horizon: the current observer phase, the left source state, and the
+right source state. The theorem `exists_futurePair_lasso` proves that when
+the observer-phase type and source carrier are finite, two distinct future
+horizons have the same augmented state. Since the paired transition is
+deterministic, that equality propagates to every equal offset after the
+repeated state.
+
+The resulting certificate is a finite prefix and a later return index. Their
+positive difference is a cycle length, so the infinite paired future is
+described by a finite prefix followed by a repeating cycle. Crucially, the
+certificate tracks both source trajectories in the same augmented state;
+it therefore preserves the comparison needed for observer
+indistinguishability, not merely the periodicity of each source trajectory in
+isolation.
+
+The fixed-frame Boolean swap example has an exact two-step return from
+horizon zero. Its observer phase toggles, both source coordinates swap, and
+the augmented state returns to its initial value. The example theorem
+`fixedFrame_futurePair_periodic_two` propagates that return to all later
+offsets, while `fixedFrame_futurePair_has_finite_lasso` also exercises the
+generic finite-state result.
+
+This result is limited to deterministic systems with finite phase and source
+carriers. For infinite state spaces, no finite lasso is claimed. It does not
+imply a short discovery cost or that arbitrary infinite-time observations
+can be computed in constant time; it provides a finite certificate when the
+declared state space is finite.
+
 ## Invariants descending through orbit representations
 
 `VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action

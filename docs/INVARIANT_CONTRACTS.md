@@ -6,9 +6,8 @@ An invariant is not an unqualified statement that something "does not
 change." It is a value attached to a domain, together with a declared class
 of transformations under which that value is required to remain equal.
 
-The Lean core is in
-`VLMath/Core/InvariantSpec.lean`. It is deliberately small and separates
-three questions:
+The Lean core is in `VLMath/Core/InvariantSpec.lean`. It separates three
+questions:
 
 1. **What is being measured?** An `InvariantSpec` assigns a value to every
    source state.
@@ -25,7 +24,7 @@ quantity that the transition does not preserve.
 
 ### Value-valued invariant
 
-`InvariantSpec S Value` contains a function
+`InvariantSpec S Value` contains a function:
 
 ```lean
 value : S.Carrier -> Value
@@ -37,27 +36,20 @@ data. The specification itself makes no preservation claim.
 
 ### Preservation scope
 
-For a single state transformation `step`:
+For a single state transformation `step`, `I.PreservedBy step` means:
 
-```lean
-I.PreservedBy step
+```
+I.value (step source) = I.value source
 ```
 
-means
+for every source state.
 
-[
-  \forall x,\quad I(step(x)) = I(x).
-]
-
-For a declared family of transformations `apply : Transform -> Carrier -> Carrier`:
-
-```lean
-I.PreservedUnder Transform apply
-```
-
-means the equality holds for every transformation in that family. No group
-or monoid laws are assumed by this generic layer. Applications that need
-closure, inverses, composition, or an action law must state those separately.
+For a declared family of transformations
+`apply : Transform -> Carrier -> Carrier`,
+`I.PreservedUnder Transform apply` means the equality holds for every
+transformation in that family. No group or monoid laws are assumed by this
+generic layer. Applications that need closure, inverses, composition, or an
+action law must state those separately.
 
 A one-step proof yields preservation under every finite iterate. This is
 proved without assuming the carrier is finite. It does not automatically
@@ -65,16 +57,16 @@ extend to infinite limits, discontinuous maps, or topological closures.
 
 ### Representation adequacy
 
-For an encoder (e : X \to C), the invariant descends to the image of the
-representation exactly when
+For an encoder `R.encode`, the invariant descends to the image of the
+representation exactly when:
 
-[
-  e(x)=e(y) \implies I(x)=I(y).
-]
+```
+R.encode x = R.encode y -> I.value x = I.value y
+```
 
 The theorem `factorsThrough_iff_constantOnFibers` proves both directions.
-The factor is defined only on `Set.range e`, so it does not require an
-arbitrary default value for codes that no source state can produce.
+The factor is defined only on `Set.range R.encode`, so it does not require
+an arbitrary default value for codes that no source state can produce.
 
 This is the value-valued generalization of the existing predicate
 representability and quotient-factorization ideas. It provides a direct

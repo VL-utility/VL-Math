@@ -1,7 +1,7 @@
 import VLMath.Core.InvariantSpec
 import Mathlib.Order.Basic
 
-universe u v
+universe u v w
 
 namespace VLMath
 
@@ -63,6 +63,44 @@ theorem iterate_nonDecreasing
       intro source
       change I.value source ≤ I.value (iterateState step n (step source))
       exact le_trans (hStep source) (ih (step source))
+
+
+/--
+For a vector-valued invariant, Pareto non-increase means that no declared
+resource coordinate increases. Coordinates remain separate; they are not
+collapsed into a weighted scalar score.
+-/
+def ParetoNonIncreasingBy
+    {Index : Type w} {Cost : Type v} [Preorder Cost]
+    (I : InvariantSpec S (Index → Cost))
+    (step : S.Carrier → S.Carrier) : Prop :=
+  ∀ source index, I.value (step source) index ≤ I.value source index
+
+/-- The Pareto contract is exactly non-increase in the pointwise function order. -/
+theorem paretoNonIncreasing_iff_nonIncreasingBy
+    {Index : Type w} {Cost : Type v} [Preorder Cost]
+    (I : InvariantSpec S (Index → Cost))
+    (step : S.Carrier → S.Carrier) :
+    I.ParetoNonIncreasingBy step ↔ I.NonIncreasingBy step := by
+  rfl
+
+/--
+Componentwise Pareto non-increase persists along finite transition paths.
+This retains the full vector of resource dimensions.
+-/
+theorem iterate_paretoNonIncreasing
+    {Index : Type w} {Cost : Type v} [Preorder Cost]
+    (I : InvariantSpec S (Index → Cost))
+    (step : S.Carrier → S.Carrier)
+    (hStep : I.ParetoNonIncreasingBy step)
+    (n : Nat)
+    (source : S.Carrier) :
+    ∀ index,
+      I.value (iterateState step n source) index ≤ I.value source index := by
+  intro index
+  have h := I.iterate_nonIncreasing step
+    ((I.paretoNonIncreasing_iff_nonIncreasingBy step).mp hStep) n source
+  exact h index
 
 /--
 A non-increasing invariant remains below its initial value after any finite

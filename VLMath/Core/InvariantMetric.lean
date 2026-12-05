@@ -93,4 +93,35 @@ theorem NonExpansiveMap.transportsBound
     dist (map x) (map y) ≤ epsilon :=
   le_trans (hMap x y) hBound
 
+
+/--
+A map is Lipschitz with constant K when it expands distances by at most
+multiplicative factor K. The constant is required to be nonnegative when
+transporting an upper error bound.
+-/
+def LipschitzMap
+    {A : Type v} {B : Type w}
+    [PseudoMetricSpace A] [PseudoMetricSpace B]
+    (constant : ℝ)
+    (map : A → B) : Prop :=
+  ∀ x y, dist (map x) (map y) ≤ constant * dist x y
+
+/--
+A K-Lipschitz coordinate map transports an input error radius epsilon
+to at most K times epsilon. This includes amplification when K > 1.
+-/
+theorem LipschitzMap.transportsBound
+    {A : Type v} {B : Type w}
+    [PseudoMetricSpace A] [PseudoMetricSpace B]
+    (constant : ℝ)
+    (map : A → B)
+    (hMap : LipschitzMap constant map)
+    (hConstant : 0 ≤ constant)
+    (x y : A)
+    (epsilon : ℝ)
+    (hBound : dist x y ≤ epsilon) :
+    dist (map x) (map y) ≤ constant * epsilon :=
+  le_trans (hMap x y)
+    (mul_le_mul_of_nonneg_left hBound hConstant)
+
 end VLMath

@@ -324,6 +324,56 @@ forces their offsets to sum to zero; the proposed offsets `(1, 0)` have
 nonzero cycle holonomy, witnessed by the cycle-sum functional. This is a
 small exact model of a local-compatibility obstruction.
 
+## Orbit descent and stabilizer compatibility
+
+`VLMath/Core/InvariantOrbit.lean` formalizes the local algebraic condition
+under which a choice on one source symmetry orbit extends consistently to a
+target orbit.
+
+Fix actions of one monoid on a source carrier and a target carrier, together
+with points (s) and (t). Two group elements are equivalent at the source
+when they produce the same source point:
+
+[
+g \sim_s h \quad\Longleftrightarrow\quad g\cdot s=h\cdot s.
+]
+
+The proposed orbit assignment sends the source representative (g\cdot s)
+to (g\cdot t). It is well-defined precisely when every source coincidence
+is also a target coincidence:
+
+[
+g\cdot s=h\cdot s
+\quad\Longrightarrow\quad
+g\cdot t=h\cdot t.
+]
+
+The theorem `exists_orbitFactor_iff_kernelCompatible` proves both directions:
+a factor map from source-orbit classes into the target orbit exists exactly
+when this kernel-compatibility condition holds. The map is defined only into
+the target orbit, so it does not invent values outside the reachable orbit.
+
+When the acting monoid is a group, the theorem
+`kernelCompatible_iff_stabilizerIncluded` identifies this condition with
+stabilizer inclusion:
+
+[
+\operatorname{Stab}(s)\subseteq\operatorname{Stab}(t).
+]
+
+This is the reusable algebraic core behind the NCI-001 cyclic-orbit rule.
+For a finite cyclic action, stabilizer inclusion specializes to the familiar
+period divisibility condition: the target orbit size divides the source orbit
+size. The present Lean module proves the general kernel/stabilizer criterion;
+it does **not** yet prove that finite divisibility specialization, enumerate
+the finite target candidates, build the quotient graph, or generate the
+shortest-progress transition family.
+
+The abstraction deliberately accepts arbitrary actions and does not assume
+finiteness, faithfulness, or transitivity. It isolates the exact consistency
+condition before any finite geometric, metric, conservation, or goal-rank
+constraints are layered on top.
+
 ## Non-claims and next extensions
 
 The current layer now covers exact preservation, order monotonicity,
@@ -333,8 +383,9 @@ and soundness plus division-ring completeness of linear dual obstruction witness
 
 It does **not** yet formalize:
 
-- finite symmetry-orbit compilation, orbit-stabilizer candidate enumeration,
-  and a constructive equivariant shortest-progress processor generator;
+- the finite cyclic orbit-period divisibility specialization of stabilizer
+  inclusion, symmetry-orbit candidate enumeration, and a constructive
+  equivariant shortest-progress processor generator;
 - an independent Lean implementation of the finite geometry trap-search and
   minimal closed-orbit-trap extraction algorithms;
 - invariant-subspace and spectral invariants, or infinite-dimensional
@@ -359,6 +410,7 @@ This module is intended to compose with, not replace:
 - `InvariantTermination`: finite execution from well-founded strict rank descent;
 - `InvariantNavigation`: safe goal reachability with Pareto resource bounds;
 - `InvariantGeometry`: monoid-action equivariance, isometry, locality, and conservation contracts;
+- `InvariantOrbit`: orbit-factor existence and the exact stabilizer-inclusion criterion;
 - `InvariantTrap`: closed-trap certificates that rule out every legal goal-reaching path;
 - `InvariantObstruction`: explicit representation-fiber witnesses and dual linear obstruction alternatives;
 - `Representation`: faithfulness and predicate representability;

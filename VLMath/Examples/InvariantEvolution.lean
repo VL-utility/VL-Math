@@ -1,43 +1,56 @@
 import VLMath.Core.InvariantEvolution
 import VLMath.Examples.RepresentationFamilyEvolution
-import VLMath.Examples.InvariantSpec
 
 namespace VLMath.Examples
 
 open VLMath
 
-/-- A simple invariant to transport through the alternating moving frame. -/
-def movingFrameConstantInvariant :
-    InvariantSpec movingFrameStructure Nat where
-  value := fun _ => 7
+/--
+The invariant follows the coordinate currently exposed by the moving frame:
+the first coordinate in the false phase and the second in the true phase.
+-/
+def movingFrameInvariant : Bool → InvariantSpec movingFrameStructure Bool :=
+  fun phase =>
+    { value := fun state => if phase then state.2 else state.1 }
 
-/-- A constant invariant is representable by every phase of the moving frame. -/
-theorem movingFrame_constantInvariant_compatible (phase : Bool) :
-    movingFrameEvolution.invariantCompatible phase
-      movingFrameConstantInvariant := by
+/-- The time-indexed invariant is exactly the observation made by each frame. -/
+theorem movingFrame_invariant_compatible (phase : Bool) :
+    movingFrameEvolution.invariantCompatible phase movingFrameInvariant := by
   intro left right h
-  rfl
+  simpa [movingFrameInvariant, phaseFamily] using h ()
 
 /--
-The induced observer-quotient transition preserves the descended invariant
-even though the observation frame and source coordinates both change.
+Swapping the source coordinates and advancing the observer phase preserves
+the value currently being observed.
 -/
-theorem movingFrame_quotient_preserves_constantInvariant (phase : Bool) :
+theorem movingFrame_source_preserves_invariant
+    (phase : Bool) (source : movingFrameStructure.Carrier) :
+    (movingFrameInvariant (!phase)).value
+        (swapFrameCoordinates source) =
+      (movingFrameInvariant phase).value source := by
+  cases phase <;> rfl
+
+/--
+The induced quotient transition preserves the nonconstant, time-indexed
+invariant even though the observation frame, source coordinates, and
+quotient carrier evolve together.
+-/
+theorem movingFrame_quotient_preserves_invariant (phase : Bool) :
     ∀ quotientState,
       (movingFrameEvolution.quotientInvariant (!phase)
-          movingFrameConstantInvariant
-          (movingFrame_constantInvariant_compatible (!phase))).value
+          movingFrameInvariant
+          (movingFrame_invariant_compatible (!phase))).value
           (movingFrameEvolution.quotientStep phase
             (movingFrame_kernelCompatible phase) quotientState) =
         (movingFrameEvolution.quotientInvariant phase
-          movingFrameConstantInvariant
-          (movingFrame_constantInvariant_compatible phase)).value
+          movingFrameInvariant
+          (movingFrame_invariant_compatible phase)).value
           quotientState :=
   movingFrameEvolution.quotientInvariant_preservedBy_quotientStep
-    phase movingFrameConstantInvariant
+    phase movingFrameInvariant
     (movingFrame_kernelCompatible phase)
-    (movingFrame_constantInvariant_compatible phase)
-    (movingFrame_constantInvariant_compatible (!phase))
-    (by intro source; rfl)
+    (movingFrame_invariant_compatible phase)
+    (movingFrame_invariant_compatible (!phase))
+    (movingFrame_source_preserves_invariant phase)
 
 end VLMath.Examples

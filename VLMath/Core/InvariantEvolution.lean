@@ -1,5 +1,6 @@
 import VLMath.Core.InvariantSpec
 import VLMath.Core.RepresentationFamilyEvolution
+import VLMath.Core.TimeVaryingFutureObserver
 
 universe u v wIndex wTime
 
@@ -83,6 +84,91 @@ theorem invariant_descends_iff_compatible
           (invariant time).value compatible
       , (E.family time).factorThrough_mk
           (invariant time).value compatible ⟩
+
+
+/--
+An invariant is compatible with the future-completed observer when equal
+codes at every future horizon imply equal invariant values at the initial
+time. The future family may distinguish states that the present family hides.
+-/
+def futureInvariantCompatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value) : Prop :=
+  ∀ x y,
+    (E.futureFamily time).indistinguishable x y →
+      (invariant time).value x = (invariant time).value y
+
+/--
+Future completion refines the present observer, so every invariant already
+representable by the present observer also descends through the future family.
+-/
+theorem futureInvariantCompatible_of_presentCompatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (presentCompatible : E.invariantCompatible time invariant) :
+    E.futureInvariantCompatible time invariant := by
+  intro x y hFuture
+  exact presentCompatible x y (E.future_refines_present time hFuture)
+
+/--
+An invariant descends through the future-completed quotient exactly when it
+is constant on the future family's joint indistinguishability classes.
+-/
+theorem futureInvariant_descends_iff_compatible
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value) :
+    (∃ quotientValue : (E.futureFamily time).sourceQuotient → Value,
+      ∀ source,
+        quotientValue
+          (Quotient.mk (E.futureFamily time).setoid source) =
+            (invariant time).value source) ↔
+      E.futureInvariantCompatible time invariant := by
+  constructor
+  · rintro ⟨quotientValue, hValue⟩ x y hKernel
+    have hClass :
+        Quotient.mk (E.futureFamily time).setoid x =
+          Quotient.mk (E.futureFamily time).setoid y :=
+      Quotient.sound hKernel
+    calc
+      (invariant time).value x =
+          quotientValue (Quotient.mk (E.futureFamily time).setoid x) :=
+        (hValue x).symm
+      _ = quotientValue (Quotient.mk (E.futureFamily time).setoid y) :=
+        congrArg quotientValue hClass
+      _ = (invariant time).value y := hValue y
+  · intro compatible
+    exact
+      ⟨ (E.futureFamily time).factorThrough
+          (invariant time).value compatible
+      , (E.futureFamily time).factorThrough_mk
+          (invariant time).value compatible ⟩
+
+/-- The future-quotient invariant induced by a compatible time-indexed value. -/
+def futureQuotientInvariant
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (compatible : E.futureInvariantCompatible time invariant) :
+    InvariantSpec (E.futureFamily time).quotientStructure Value where
+  value := (E.futureFamily time).factorThrough
+    (invariant time).value compatible
+
+/-- The future-quotient invariant agrees with the source invariant on representatives. -/
+theorem futureQuotientInvariant_mk
+    (time : Time)
+    {Value : Type v}
+    (invariant : Time → InvariantSpec S Value)
+    (compatible : E.futureInvariantCompatible time invariant)
+    (source : S.Carrier) :
+    (E.futureQuotientInvariant time invariant compatible).value
+      (Quotient.mk (E.futureFamily time).setoid source) =
+        (invariant time).value source :=
+  (E.futureFamily time).factorThrough_mk
+    (invariant time).value compatible source
+
 
 /--
 If the source evolution transports the current invariant value exactly to

@@ -1,0 +1,98 @@
+import VLMath.Core.InvariantTermination
+import VLMath.Core.InvariantObstruction
+import VLMath.Examples.InvariantSpec
+import Mathlib.Algebra.Module.LinearMap.Basic
+import Mathlib.Data.Rat.Cast.Defs
+
+namespace VLMath
+
+/-- A natural-number execution that consumes one unit of rank per step. -/
+def descendingNatTrace (initial n : Nat) : Nat :=
+  initial - n
+
+/-- Each enabled step of the trace is exactly predecessor. -/
+theorem descendingNatTrace_step (initial n : Nat) :
+    descendingNatTrace initial (n + 1) =
+      Nat.pred (descendingNatTrace initial n) := by
+  simp [descendingNatTrace, Nat.sub_succ]
+
+/--
+The predecessor processor reaches a disabled state. The rank is the natural
+number itself, and the enabled region is the positive naturals.
+-/
+theorem predecessor_trace_terminates (initial : Nat) :
+    ∃ n, ¬ 0 < descendingNatTrace initial n :=
+  exactNatInvariant.exists_disabled_index_of_strictDescent
+    Nat.lt_wfRel.wf
+    (fun state => 0 < state)
+    Nat.pred
+    (by
+      intro state hEnabled
+      exact Nat.pred_lt hEnabled)
+    (descendingNatTrace initial)
+    (by
+      intro n hEnabled
+      exact descendingNatTrace_step initial n)
+
+/--
+The exact natural-number invariant's failure to descend through the erased
+representation has a concrete pair of colliding source states as witness.
+-/
+theorem erasedNat_has_concrete_fiberObstruction :
+    Nonempty
+      (exactNatInvariant.FiberObstruction erasedNatRepresentation) :=
+  exactNatInvariant.exists_fiberObstruction_of_not_factorsThrough
+    erasedNatRepresentation
+    exactNat_not_factorsThrough_erasedRepresentation
+
+section SheafCycleWitness
+
+/--
+The two edge readings induced by two vertex potentials:
+edge 1 records right minus left; edge 2 records left minus right.
+Any genuine global potential makes the two readings sum to zero.
+-/
+def cycleCoboundary : (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) where
+  toFun potential :=
+    (potential.2 - potential.1, potential.1 - potential.2)
+  map_add' left right := by
+    ext <;> simp <;> ring
+  map_smul' scalar potential := by
+    ext <;> simp <;> ring
+
+/-- The cycle-sum functional adds the two edge readings. -/
+def cycleHolonomy : (ℚ × ℚ) →ₗ[ℚ] ℚ where
+  toFun reading := reading.1 + reading.2
+  map_add' left right := by
+    simp
+    ring
+  map_smul' scalar reading := by
+    simp
+    ring
+
+/-- Every coboundary has zero cycle holonomy. -/
+theorem cycleHolonomy_annihilatesCoboundary :
+    cycleHolonomy.comp cycleCoboundary = 0 := by
+  ext potential
+  simp [cycleHolonomy, cycleCoboundary]
+  ring
+
+/--
+The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
+any pair of globally consistent vertex values.
+-/
+theorem inconsistent_cycle_offsets_have_dualObstruction :
+    HasDualObstruction cycleCoboundary (1, 0 : ℚ) := by
+  refine ⟨cycleHolonomy, cycleHolonomy_annihilatesCoboundary, ?_⟩
+  norm_num [cycleHolonomy]
+
+/-- No global section can satisfy the contradictory pair of edge readings. -/
+theorem inconsistent_cycle_has_no_globalSection :
+    ¬ ∃ potential : ℚ × ℚ,
+      cycleCoboundary potential = (1, 0 : ℚ) :=
+  no_globalSection_of_dualObstruction
+    cycleCoboundary (1, 0 : ℚ)
+    inconsistent_cycle_offsets_have_dualObstruction
+
+end SheafCycleWitness
+end VLMath

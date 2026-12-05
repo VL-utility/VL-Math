@@ -82,6 +82,8 @@ def predecessorNavigation (initial : Nat) :
   step := Nat.pred
   goal_of_disabled := by
     intro state hDisabled
+    change ¬ 0 < state at hDisabled
+    change state = 0
     omega
   rank_strictly_decreases := by
     intro state hEnabled
@@ -113,7 +115,7 @@ theorem predecessor_navigation_reaches_safe_goal
         intro n hEnabled
         exact descendingNatTrace_step initial n)
       (by simp [descendingNatTrace, predecessorNavigation])
-  simpa [predecessorNavigation] using h
+  simpa [predecessorNavigation, descendingNatTrace] using h
 
 /--
 The exact natural-number invariant's failure to descend through the erased
@@ -156,10 +158,6 @@ theorem cycleHolonomy_annihilatesCoboundary :
     cycleHolonomy.comp cycleCoboundary = 0 := by
   ext <;> simp [cycleHolonomy, cycleCoboundary]
 
-/--
-The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
-any pair of globally consistent vertex values.
--/
 /--
 An explicit proof-carrying certificate for the inconsistent edge readings.
 Its functional is the cycle-sum observable; its residual is exactly one.

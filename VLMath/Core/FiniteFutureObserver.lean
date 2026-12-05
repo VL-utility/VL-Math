@@ -148,6 +148,149 @@ theorem exists_futurePair_lasso
   · exact ⟨second, first, hSecondFirst,
       E.futurePairStateAt_shift_of_eq time left right second first hSame.symm⟩
 
+
+
+/--
+Every horizon of a finite paired future has an equivalent representative
+strictly before the lasso's return index. This is the finite-prefix reduction:
+after the cycle return, move backward by one cycle until the horizon lies
+inside the finite prefix.
+-/
+theorem futurePairStateAt_representative_below
+    [Finite Time] [Finite S.Carrier]
+    (time : Time) (left right : S.Carrier)
+    (preperiod cycleStart : Nat)
+    (hCycle : preperiod < cycleStart)
+    (hLasso :
+      ∀ offset,
+        E.futurePairStateAt time left right (preperiod + offset) =
+          E.futurePairStateAt time left right (cycleStart + offset))
+    (horizon : Nat) :
+    ∃ representative, representative < cycleStart ∧
+      E.futurePairStateAt time left right horizon =
+        E.futurePairStateAt time left right representative := by
+  have reduce :
+      ∀ n, ∃ representative, representative < cycleStart ∧
+        E.futurePairStateAt time left right n =
+          E.futurePairStateAt time left right representative := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+        by_cases hBefore : n < cycleStart
+        · exact ⟨n, hBefore, rfl⟩
+        · have hAfter : cycleStart ≤ n := Nat.le_of_not_gt hBefore
+          let earlier := preperiod + (n - cycleStart)
+          have hEarlierLt : earlier < n := by
+            dsimp [earlier]
+            calc
+              preperiod + (n - cycleStart) <
+                  cycleStart + (n - cycleStart) :=
+                Nat.add_lt_add_right hCycle _
+              _ = n := Nat.add_sub_of_le hAfter
+          have hEarlierEq :
+              E.futurePairStateAt time left right n =
+                E.futurePairStateAt time left right earlier := by
+            calc
+              E.futurePairStateAt time left right n =
+                  E.futurePairStateAt time left right
+                    (cycleStart + (n - cycleStart)) := by
+                  rw [Nat.add_sub_of_le hAfter]
+              _ = E.futurePairStateAt time left right
+                    (preperiod + (n - cycleStart)) :=
+                  (hLasso (n - cycleStart)).symm
+          obtain ⟨representative, hRepresentative, hReduced⟩ :=
+            ih earlier hEarlierLt
+          exact ⟨representative, hRepresentative,
+            hEarlierEq.trans hReduced⟩
+  exact reduce horizon
+
+/--
+For a finite deterministic observer system, agreement of two source states
+at every future horizon is equivalent to agreement over the finite horizon
+prefix ending at a lasso return index. The paired lasso carries both source
+states and the observer phase, so equality of augmented states transports
+every component observation at a horizon to its finite-prefix representative.
+-/
+theorem futureIndistinguishable_iff_finitePrefix
+    [Finite Time] [Finite S.Carrier]
+    (time : Time) (left right : S.Carrier)
+    (preperiod cycleStart : Nat)
+    (hCycle : preperiod < cycleStart)
+    (hLasso :
+      ∀ offset,
+        E.futurePairStateAt time left right (preperiod + offset) =
+          E.futurePairStateAt time left right (cycleStart + offset)) :
+    (E.futureFamily time).indistinguishable left right ↔
+      ∀ horizon, horizon < cycleStart → ∀ index,
+        ((E.family (E.futureTime horizon time)).component index).encode
+            (E.futureState horizon time left) =
+          ((E.family (E.futureTime horizon time)).component index).encode
+            (E.futureState horizon time right) := by
+  constructor
+  · intro h horizon hBound index
+    exact (E.futureIndistinguishable_iff time left right).1 h
+      horizon index
+  · intro h
+    apply (E.futureIndistinguishable_iff time left right).2
+    intro horizon index
+    obtain ⟨representative, hRepresentative, hState⟩ :=
+      E.futurePairStateAt_representative_below time left right
+        preperiod cycleStart hCycle hLasso horizon
+    have hPhase :
+        E.futureTime horizon time =
+          E.futureTime representative time :=
+      congrArg Prod.fst hState
+    have hPair :
+        (E.futureState horizon time left,
+          E.futureState horizon time right) =
+        (E.futureState representative time left,
+          E.futureState representative time right) :=
+      congrArg Prod.snd hState
+    have hLeft :
+        E.futureState horizon time left =
+          E.futureState representative time left :=
+      congrArg Prod.fst hPair
+    have hRight :
+        E.futureState horizon time right =
+          E.futureState representative time right :=
+      congrArg Prod.snd hPair
+    simpa only [hPhase, hLeft, hRight] using
+      h representative hRepresentative index
+
+/--
+**Finite verification theorem for future indistinguishability.**
+
+Under finite observer-phase and source-state assumptions, two states are
+future-indistinguishable exactly when there is a lasso certificate and all
+component observations agree up to its return index. If the observer index
+type is finite as well, this is a finite family of equality checks.
+-/
+theorem futureIndistinguishable_iff_lasso_and_finitePrefix
+    [Finite Time] [Finite S.Carrier]
+    (time : Time) (left right : S.Carrier) :
+    (E.futureFamily time).indistinguishable left right ↔
+      ∃ preperiod cycleStart,
+        preperiod < cycleStart ∧
+        (∀ offset,
+          E.futurePairStateAt time left right (preperiod + offset) =
+            E.futurePairStateAt time left right (cycleStart + offset)) ∧
+        (∀ horizon, horizon < cycleStart → ∀ index,
+          ((E.family (E.futureTime horizon time)).component index).encode
+              (E.futureState horizon time left) =
+            ((E.family (E.futureTime horizon time)).component index).encode
+              (E.futureState horizon time right)) := by
+  constructor
+  · intro hFuture
+    obtain ⟨preperiod, cycleStart, hCycle, hLasso⟩ :=
+      E.exists_futurePair_lasso time left right
+    refine ⟨preperiod, cycleStart, hCycle, hLasso, ?_⟩
+    intro horizon hBound index
+    exact (E.futureIndistinguishable_iff time left right).1 hFuture
+      horizon index
+  · rintro ⟨preperiod, cycleStart, hCycle, hLasso, hPrefix⟩
+    exact (E.futureIndistinguishable_iff_finitePrefix
+      time left right preperiod cycleStart hCycle hLasso).2 hPrefix
+
 end RepresentationFamilyEvolution
 
 end VLMath

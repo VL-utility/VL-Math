@@ -69,6 +69,59 @@ theorem no_finite_goal_reachable
   (C.all_allowed_paths_remain_trapped
     trace startsAtInitial followsAllowedEdges stop).2
 
+
+/--
+A closed-trap certificate contradicts any processor that is required to
+terminate by well-founded rank descent, declare disabled states as goals,
+and use only edges from the supplied allowed-transition relation.
+
+This is the bridge from a graph-level trap witness to refusal of an entire
+class of otherwise progress-guaranteeing navigation processors.
+-/
+theorem no_wellFounded_navigation_trace_from_closedTrap
+    {Index : Type v} {Cost : Type w} [Preorder Cost]
+    (N : NavigationContract S Index Cost)
+    (C : ClosedTrapCertificate S initialAllowed N.goal allowedStep)
+    (trace : Nat → S.Carrier)
+    (startsAtInitial : trace 0 = C.initialState)
+    (followsProcessor : ∀ n, N.enabled (trace n) →
+      trace (n + 1) = N.step (trace n))
+    (processorUsesAllowedEdges : ∀ state, N.enabled state →
+      allowedStep state (N.step state)) :
+    False := by
+  obtain ⟨stop, hStop, hEarlierEnabled⟩ :=
+    N.rank.exists_first_disabled_index_of_strictDescent
+      Nat.lt_wfRel.wf
+      N.enabled
+      N.step
+      (by
+        intro state hEnabled
+        exact N.rank_strictly_decreases state hEnabled)
+      trace followsProcessor
+  have hTrapPrefix : ∀ n, n ≤ stop → trace n ∈ C.trapped := by
+    intro n
+    induction n with
+    | zero =>
+        intro _
+        rw [startsAtInitial]
+        exact C.initialInTrap
+    | succ n ih =>
+        intro hBound
+        have hEnabled : N.enabled (trace n) :=
+          hEarlierEnabled n (Nat.lt_of_succ_le hBound)
+        calc
+          trace (n + 1) = N.step (trace n) :=
+            followsProcessor n hEnabled
+          _ ∈ C.trapped :=
+            C.closedUnderAllowedStep (trace n)
+              (ih (Nat.le_of_succ_le hBound))
+              (N.step (trace n))
+              (processorUsesAllowedEdges (trace n) hEnabled)
+  have hGoal : N.goal (trace stop) :=
+    N.goal_of_disabled (trace stop) hStop
+  exact C.noGoalInTrap (trace stop)
+    (hTrapPrefix stop le_rfl) hGoal
+
 end ClosedTrapCertificate
 
 /--

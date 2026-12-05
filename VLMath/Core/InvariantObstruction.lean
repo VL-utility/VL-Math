@@ -99,7 +99,7 @@ theorem exists_dualObstruction_of_not_mem_range
     (coboundary : V →ₗ[K] W)
     (offset : W)
     (quotientProjective :
-      Projective K (W ⧸ LinearMap.range coboundary))
+      Module.Projective K (W ⧸ LinearMap.range coboundary))
     (offsetNotInRange : offset ∉ LinearMap.range coboundary) :
     HasDualObstruction coboundary offset := by
   obtain ⟨dual, hOffset, hImage⟩ :=

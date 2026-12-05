@@ -110,10 +110,23 @@ theorem cycleHolonomy_annihilatesCoboundary :
 The offset pair (1, 0) has nonzero cycle holonomy, so it cannot arise from
 any pair of globally consistent vertex values.
 -/
+/--
+An explicit proof-carrying certificate for the inconsistent edge readings.
+Its functional is the cycle-sum observable; its residual is exactly one.
+-/
+def inconsistent_cycle_certificate :
+    LinearObstruction.DualObstructionCertificate
+      cycleCoboundary ((1 : ℚ), (0 : ℚ)) where
+  functional := cycleHolonomy
+  annihilatesCoboundary := cycleHolonomy_annihilatesCoboundary
+  detectsOffset := by
+    norm_num [cycleHolonomy]
+
+/-- Forgetting the proof-carrying record yields the proposition-level contract. -/
 theorem inconsistent_cycle_offsets_have_dualObstruction :
-    LinearObstruction.HasDualObstruction cycleCoboundary ((1 : ℚ), (0 : ℚ)) := by
-  refine ⟨cycleHolonomy, cycleHolonomy_annihilatesCoboundary, ?_⟩
-  norm_num [cycleHolonomy]
+    LinearObstruction.HasDualObstruction
+      cycleCoboundary ((1 : ℚ), (0 : ℚ)) :=
+  inconsistent_cycle_certificate.toHasDualObstruction
 
 
 /-- The contradictory cycle offsets are outside the coboundary image. -/
@@ -148,9 +161,9 @@ theorem inconsistent_cycle_dualObstruction_by_separation :
 theorem inconsistent_cycle_has_no_globalSection :
     ¬ ∃ potential : ℚ × ℚ,
       cycleCoboundary potential = ((1 : ℚ), (0 : ℚ)) :=
-  LinearObstruction.no_globalSection_of_dualObstruction
+  LinearObstruction.no_globalSection_of_certificate
     cycleCoboundary ((1 : ℚ), (0 : ℚ))
-    inconsistent_cycle_offsets_have_dualObstruction
+    inconsistent_cycle_certificate
 
 end SheafCycleWitness
 end VLMath

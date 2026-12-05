@@ -1,5 +1,6 @@
 import VLMath.Core.Structure
 import VLMath.Core.InvariantSpec
+import VLMath.Examples.InvariantSpec
 import VLMath.Core.Representation
 import VLMath.Core.RepresentationTransformation
 import VLMath.Core.RepresentationFamily

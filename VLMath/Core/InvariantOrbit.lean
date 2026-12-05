@@ -1,4 +1,5 @@
 import Mathlib.GroupTheory.GroupAction.Basic
+import Mathlib.GroupTheory.Index
 
 universe u v w
 
@@ -141,6 +142,25 @@ theorem kernelCompatible_iff_stabilizerIncluded
           (right * (right⁻¹ * left)) • target := by rw [hCancel]
       _ = right • ((right⁻¹ * left) • target) := by rw [mul_smul]
       _ = right • target := by rw [hFixTarget]
+
+
+/--
+For a finite orbit, stabilizer inclusion forces the target orbit cardinality
+to divide the source orbit cardinality. This is the cardinal form of the
+cyclic orbit-period rule used by NCI-001.
+-/
+theorem targetOrbit_ncard_dvd_sourceOrbit_ncard
+    [Group G] (source : Source) (target : Target)
+    (hStabilizer : StabilizerIncluded source target) :
+    (MulAction.orbit G target).ncard ∣ (MulAction.orbit G source).ncard := by
+  have hLe :
+      MulAction.stabilizer G source ≤ MulAction.stabilizer G target := by
+    intro symmetry hMem
+    exact MulAction.mem_stabilizer_iff.mpr
+      (hStabilizer symmetry (MulAction.mem_stabilizer_iff.mp hMem))
+  rw [← MulAction.index_stabilizer G target,
+    ← MulAction.index_stabilizer G source]
+  exact Subgroup.index_dvd_of_le hLe
 
 end InvariantOrbit
 end VLMath

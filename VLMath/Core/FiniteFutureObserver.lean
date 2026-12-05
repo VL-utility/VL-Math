@@ -493,6 +493,70 @@ theorem futureIndistinguishable_iff_cardBoundedPrefix
       time left right preperiod cycleStart hCycle hLasso).2 hFinitePrefix
 
 
+/--
+The finite verification index pairs a horizon below the augmented-state
+cardinality bound with one observer component. When the observer index type
+is finite, this type enumerates every individual comparison needed by the
+verifier.
+-/
+abbrev FutureVerifierIndex :=
+  Fin (Nat.card (Time × (S.Carrier × S.Carrier))) × Index
+
+/--
+The bounded future-observation profile of one source state. Each entry
+packages its observer code type and encoded value, so the profile remains
+well-typed even when the observer representation varies with time.
+-/
+def futureObservationProfile
+    (time : Time) (source : S.Carrier) :
+    E.FutureVerifierIndex → Σ Code : Type v, Code :=
+  fun horizonAndIndex =>
+    E.futureObservationCode time horizonAndIndex.1.val
+      horizonAndIndex.2 source
+
+/--
+The finite profile exactly captures infinite future indistinguishability:
+two source states are future-indistinguishable iff their bounded profiles
+are equal as dependent functions.
+-/
+theorem futureIndistinguishable_iff_profile_eq
+    [Finite Time] [Finite S.Carrier]
+    (time : Time) (left right : S.Carrier) :
+    (E.futureFamily time).indistinguishable left right ↔
+      E.futureObservationProfile time left =
+        E.futureObservationProfile time right := by
+  constructor
+  · intro hFuture
+    funext check
+    rcases check with ⟨horizon, index⟩
+    exact (E.futureObservationCode_eq_iff time horizon.val index left right).2
+      ((E.futureIndistinguishable_iff time left right).1 hFuture
+        horizon.val index)
+  · intro hProfile
+    apply (E.futureIndistinguishable_iff_cardBoundedPrefix
+      time left right).2
+    intro horizon hBound index
+    have hEntry := congrFun hProfile (⟨⟨horizon, hBound⟩, index⟩)
+    exact (E.futureObservationCode_eq_iff time horizon index left right).1 hEntry
+
+/--
+Exact operation count for the bounded profile. For finite observer indices,
+the verifier compares one code per pair (bounded horizon, observer component),
+so the number of component comparisons is the augmented paired-state
+cardinality multiplied by the number of observer components.
+-/
+theorem futureVerifierIndex_card
+    [Finite Time] [Finite S.Carrier] [Finite Index] :
+    Nat.card E.FutureVerifierIndex =
+      Nat.card (Time × (S.Carrier × S.Carrier)) * Nat.card Index := by
+  classical
+  letI : Fintype Time := Fintype.ofFinite Time
+  letI : Fintype S.Carrier := Fintype.ofFinite S.Carrier
+  letI : Fintype Index := Fintype.ofFinite Index
+  simp [FutureVerifierIndex, Nat.card_eq_fintype_card,
+    Fintype.card_prod, Fintype.card_fin]
+
+
 end RepresentationFamilyEvolution
 
 end VLMath

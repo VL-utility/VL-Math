@@ -1,4 +1,5 @@
 import VLMath.Core.InvariantTermination
+import VLMath.Core.InvariantNavigation
 import VLMath.Core.InvariantObstruction
 import VLMath.Examples.InvariantSpec
 import VLMath.Examples.InvariantOrderMetric

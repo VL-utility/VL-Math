@@ -509,6 +509,24 @@ with its value in a dependent pair. The finite-prefix proof transports these
 packages using the phase and source-state equalities, while retaining the
 original component-code equality as the public criterion.
 
+The verifier is now packaged as a finite profile. The type
+`FutureVerifierIndex` is the product of the bounded horizon range and the
+observer index set. `futureObservationProfile` maps each source state to its
+type-carrying observation at every verifier index, and
+`futureIndistinguishable_iff_profile_eq` proves that two states are
+future-indistinguishable exactly when these finite profiles are equal.
+`futureVerifierIndex_card` gives the exact number of profile entries:
+`Nat.card (Time × (Source × Source)) * Nat.card Index`. Thus the verification
+workload is the augmented paired-state count multiplied by the number of
+observer components, when the index set is finite.
+
+The Boolean fixture uses a single observer component, so its profile has
+exactly 32 entries. `fixedFrame_futureProfile_eq_iff` exercises the profile
+equivalence, and `fixedFrame_futureVerifierIndex_card` proves the exact
+32-entry count. The finite profile is a concrete object that can be compared
+or serialized by an independent verifier; each entry retains its own code
+type as well as its encoded value.
+
 The lasso now yields a finite verification criterion, not only a
 periodicity statement. `futurePairStateAt_representative_below` proves that
 every horizon has an equivalent representative strictly before the lasso's

@@ -94,7 +94,7 @@ theorem exists_orbitFactor_iff_kernelCompatible
       ∀ element : G,
         factor (Quotient.mk (sourceOrbitKernel (G := G) source) element) =
           targetOrbitPoint (G := G) target element) ↔
-      KernelCompatible source target := by
+      KernelCompatible (G := G) source target := by
   constructor
   · rintro ⟨factor, hFactor⟩ left right hSource
     have hClass :
@@ -132,7 +132,7 @@ theorem kernelCompatible_iff_stabilizerIncluded
       StabilizerIncluded (G := G) source target := by
   constructor
   · intro compatible symmetry hFix
-    exact compatible symmetry 1 (by simpa using hFix)
+    simpa using compatible symmetry 1 (by simpa using hFix)
   · intro hStabilizer left right hSameSource
     have hFixSource : (right⁻¹ * left) • source = source := by
       calc

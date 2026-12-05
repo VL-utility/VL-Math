@@ -67,13 +67,13 @@ theorem no_globalSection_of_dualObstruction
     (coboundary : V →ₗ[K] W)
     (offset : W)
     (hObstruction : HasDualObstruction coboundary offset) :
-    ¬ ∃ section : V, coboundary section = offset := by
-  rintro ⟨section, hSection⟩
+    ¬ ∃ candidate : V, coboundary candidate = offset := by
+  rintro ⟨candidate, hCandidate⟩
   obtain ⟨dual, hAnnihilates, hResidual⟩ := hObstruction
   apply hResidual
   calc
-    dual offset = dual (coboundary section) := by rw [hSection]
-    _ = (dual.comp coboundary) section := rfl
+    dual offset = dual (coboundary candidate) := by rw [hCandidate]
+    _ = (dual.comp coboundary) candidate := rfl
     _ = 0 := by rw [hAnnihilates]; simp
 
 end LinearObstruction

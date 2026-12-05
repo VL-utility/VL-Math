@@ -54,7 +54,6 @@ variable {G : Type z} [Preorder Cost] [Monoid G]
 variable [MulAction G S.Carrier] [PseudoMetricSpace S.Carrier]
 variable {N : NavigationContract S Index Cost}
 variable {Label : Type*}
-variable (C : NavigationGeometryContract (G := G) N Label)
 
 /--
 A symmetry-transformed enabled state retains strict rank progress. This is
@@ -62,6 +61,7 @@ the key compatibility law between equivariant transitions and
 symmetry-invariant progress measures.
 -/
 theorem rank_strictly_decreases_after_symmetry
+    (C : NavigationGeometryContract (G := G) N Label)
     (symmetry : G) (state : S.Carrier)
     (hEnabled : N.enabled state) :
     N.rank.value (N.step (symmetry • state)) <
@@ -80,6 +80,7 @@ theorem rank_strictly_decreases_after_symmetry
 
 /-- Symmetry transports an enabled state to another enabled state. -/
 theorem symmetry_preserves_enabled
+    (C : NavigationGeometryContract (G := G) N Label)
     (symmetry : G) (state : S.Carrier)
     (hEnabled : N.enabled state) :
     N.enabled (symmetry • state) :=
@@ -90,6 +91,7 @@ Equivariance plus isometry transports the same locality bound to every
 symmetry-transformed representative.
 -/
 theorem step_respects_locality_after_symmetry
+    (C : NavigationGeometryContract (G := G) N Label)
     (symmetry : G) (state : S.Carrier)
     (hEnabled : N.enabled state) :
     dist (N.step (symmetry • state)) (symmetry • state) ≤
@@ -105,6 +107,7 @@ theorem step_respects_locality_after_symmetry
 
 /-- Conserved observable value is unchanged by an enabled transition. -/
 theorem conserved_value_after_step
+    (C : NavigationGeometryContract (G := G) N Label)
     (state : S.Carrier) (hEnabled : N.enabled state) :
     (C.conserved).value (N.step state) =
       (C.conserved).value state :=
@@ -112,12 +115,14 @@ theorem conserved_value_after_step
 
 /-- A goal state is a fixed point of the declared transition. -/
 theorem step_fixes_goal
+    (C : NavigationGeometryContract (G := G) N Label)
     (state : S.Carrier) (hGoal : N.goal state) :
     N.step state = state :=
   NavigationGeometryContract.goal_absorbing C state hGoal
 
 /-- Every enabled transition respects the declared geometric locality radius. -/
 theorem step_respects_locality
+    (C : NavigationGeometryContract (G := G) N Label)
     (state : S.Carrier) (hEnabled : N.enabled state) :
     dist (N.step state) state ≤ C.locality_radius :=
   NavigationGeometryContract.transition_is_local C state hEnabled

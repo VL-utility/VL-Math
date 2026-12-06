@@ -606,11 +606,42 @@ The Boolean coordinate-swap fixture proves that the first-coordinate
 observable pulls back to the second coordinate and vice versa. The span of
 those two observables is stable, so the infinite sequence of future readings
 is represented inside one finite-dimensional invariant feature space.
+The theorem `booleanSwap_koopmanIterate_periodic_two` further proves that
+every observable's future pullback repeats after two steps under the swap;
+`booleanFirst_futurePullbacks_periodic_two` specializes this recurrence to
+the first-coordinate sensor.
 
 This is the exact algebraic compression condition relevant to AlgoSolve's
 finite-field Koopman models. It is distinct from an attempted closure that
 was truncated by a search or term limit: only an actually proved stable
 subspace justifies exact future-observable compression.
+
+### Adaptive routing evidence
+
+\`VLMath/Core/AdaptiveRouting.lean\` formalizes the regime-level part of
+AlgoSolve's learned routing score. \`RegimeRoutingCounts\` records trials,
+successful outcomes, and obstruction-tagged failures, with bounds ensuring
+that each count is consistent with the sample total.
+
+\`betaPosteriorSuccess\` states the Beta-Bernoulli posterior mean used to
+estimate the probability that a perspective succeeds in a structural regime.
+The theorems \`betaPosteriorSuccess_pos\`,
+\`betaPosteriorSuccess_lt_one\`, and
+\`betaPosteriorSuccess_mono_successes\` prove that proper positive priors
+yield a valid nontrivial estimate and that, at fixed trial count, additional
+successes cannot lower it.
+
+\`routingObstructionRate\` and \`routingObstructionPenalty\` encode the
+smoothed, regime-conditioned obstruction factor. The theorem
+\`routingObstructionPenalty_mono\` proves that additional obstruction evidence
+cannot lower the penalty when the trial count is fixed.
+\`obstructionAdjustedRoutingScore_mono\` lifts that result to a nonnegative
+base score.
+
+This is a formal contract for how telemetry changes a routing preference.
+It does not prove that a chosen perspective is correct, optimal, satisfiable,
+or complete. Exact solver witnesses still need their independent verifier;
+a heuristic search failure remains a non-proof.
 
 ### Incremental finite verifier
 

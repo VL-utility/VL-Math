@@ -180,4 +180,44 @@ theorem booleanCoordinateFeatureSpace_finiteDimensional :
     FiniteDimensional (ZMod 2) booleanCoordinateFeatureSpace := by
   infer_instance
 
+/--
+The Boolean coordinate swap is an involution, so its Koopman pullback is
+also an involution on observables.
+-/
+theorem booleanSwap_pullback_involutive
+    (observable : BooleanObserverState → ZMod 2) :
+    koopmanPullback booleanCoordinateSwap
+      (koopmanPullback booleanCoordinateSwap observable) = observable := by
+  funext state
+  rcases state with ⟨first, second⟩
+  rfl
+
+/--
+The Koopman orbit of any Boolean observable under coordinate swap has period
+dividing two. This exact two-step recurrence is the observable-space analogue
+of the finite lasso certificate in the time-varying observer development.
+-/
+theorem booleanSwap_koopmanIterate_periodic_two
+    (horizon : Nat) (observable : BooleanObserverState → ZMod 2) :
+    koopmanIterate booleanCoordinateSwap (horizon + 2) observable =
+      koopmanIterate booleanCoordinateSwap horizon observable := by
+  change
+    koopmanPullback booleanCoordinateSwap
+      (koopmanPullback booleanCoordinateSwap
+        (koopmanIterate booleanCoordinateSwap horizon observable)) =
+      koopmanIterate booleanCoordinateSwap horizon observable
+  exact booleanSwap_pullback_involutive _
+
+/--
+The future pullbacks of the first-coordinate observable repeat with period
+two. Therefore the stable feature space stores two coordinate sensors rather
+than an unbounded list of horizon-specific observables.
+-/
+theorem booleanFirst_futurePullbacks_periodic_two (horizon : Nat) :
+    koopmanIterate booleanCoordinateSwap (horizon + 2)
+      booleanFirstObservable =
+    koopmanIterate booleanCoordinateSwap horizon
+      booleanFirstObservable :=
+  booleanSwap_koopmanIterate_periodic_two horizon booleanFirstObservable
+
 end VLMath

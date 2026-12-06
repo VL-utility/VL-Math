@@ -15,7 +15,8 @@ A verifier cursor holds the current observer phase, both source states being
 compared, and the absolute future horizon. It is the mutable state of the
 incremental verifier, expressed as an immutable Lean value.
 -/
-structure FutureVerifierCursor (S : Structure.{u}) (Time : Type wTime) where
+structure FutureVerifierCursor
+    (E : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time) where
   horizon : Nat
   phase : Time
   left : S.Carrier
@@ -23,14 +24,14 @@ structure FutureVerifierCursor (S : Structure.{u}) (Time : Type wTime) where
 
 /-- The augmented paired state carried by a verifier cursor. -/
 def FutureVerifierCursor.pairedState
-    (cursor : FutureVerifierCursor S Time) :
+    (cursor : E.FutureVerifierCursor) :
     Time × (S.Carrier × S.Carrier) :=
   (cursor.phase, (cursor.left, cursor.right))
 
 /-- Start a comparison at the supplied observer phase and source pair. -/
 def initialFutureVerifierCursor
     (time : Time) (left right : S.Carrier) :
-    FutureVerifierCursor S Time :=
+    E.FutureVerifierCursor :=
   ⟨0, time, left, right⟩
 
 /--
@@ -39,8 +40,8 @@ schedule as the source dynamics: the current phase selects both source
 transitions and the next observer phase.
 -/
 def advanceFutureVerifierCursor
-    (cursor : FutureVerifierCursor S Time) :
-    FutureVerifierCursor S Time :=
+    (cursor : E.FutureVerifierCursor) :
+    E.FutureVerifierCursor :=
   ⟨cursor.horizon + 1,
     E.next cursor.phase,
     E.step cursor.phase cursor.left,
@@ -48,7 +49,7 @@ def advanceFutureVerifierCursor
 
 /-- Iterate the cursor transition by a finite number of observation steps. -/
 def iterateFutureVerifierCursor
-    (cursor : FutureVerifierCursor S Time) : Nat → FutureVerifierCursor S Time
+    (cursor : E.FutureVerifierCursor) : Nat → E.FutureVerifierCursor
   | 0 => cursor
   | horizon + 1 =>
       E.advanceFutureVerifierCursor
@@ -56,7 +57,7 @@ def iterateFutureVerifierCursor
 
 /-- Advancing a cursor before iterating is the same as iterating one step farther. -/
 theorem iterateFutureVerifierCursor_advance
-    (cursor : FutureVerifierCursor S Time) (horizon : Nat) :
+    (cursor : E.FutureVerifierCursor) (horizon : Nat) :
     E.iterateFutureVerifierCursor
         (E.advanceFutureVerifierCursor cursor) horizon =
       E.iterateFutureVerifierCursor cursor (horizon + 1) := by
@@ -67,7 +68,7 @@ theorem iterateFutureVerifierCursor_advance
 
 /-- The cursor reached from an initial state has the requested absolute horizon. -/
 theorem iterateFutureVerifierCursor_horizon
-    (cursor : FutureVerifierCursor S Time) (horizon : Nat) :
+    (cursor : E.FutureVerifierCursor) (horizon : Nat) :
     (E.iterateFutureVerifierCursor cursor horizon).horizon =
       cursor.horizon + horizon := by
   induction horizon with
@@ -81,7 +82,7 @@ The augmented source pair in a cursor follows the deterministic paired
 transition used by the lasso theorem.
 -/
 theorem advanceFutureVerifierCursor_pairedState
-    (cursor : FutureVerifierCursor S Time) :
+    (cursor : E.FutureVerifierCursor) :
     (E.advanceFutureVerifierCursor cursor).pairedState =
       E.futurePairStep cursor.pairedState := by
   rfl
@@ -155,7 +156,7 @@ theorem futureVerifierMismatchesAt_eq_empty_iff
 def FutureVerifierCursor.mismatches
     [Fintype Index] [DecidableEq Index]
     [∀ phase index, DecidableEq ((E.family phase).component index).Code]
-    (cursor : FutureVerifierCursor S Time) : Finset Index :=
+    (cursor : E.FutureVerifierCursor) : Finset Index :=
   E.futureVerifierMismatchesAt cursor.phase cursor.left cursor.right
 
 /-- Mismatches at the cursor's n-th successor are the mismatches at future horizon n. -/
@@ -187,7 +188,7 @@ mismatch.
 def scanFutureVerifierCursor
     [Fintype Index] [DecidableEq Index]
     [∀ phase index, DecidableEq ((E.family phase).component index).Code]
-    (cursor : FutureVerifierCursor S Time) :
+    (cursor : E.FutureVerifierCursor) :
     Nat → Option (Nat × Finset Index)
   | 0 => none
   | fuel + 1 =>
@@ -205,7 +206,7 @@ inside its finite fuel window has equal component observations.
 theorem scanFutureVerifierCursor_none_iff
     [Fintype Index] [DecidableEq Index]
     [∀ phase index, DecidableEq ((E.family phase).component index).Code]
-    (cursor : FutureVerifierCursor S Time) (fuel : Nat) :
+    (cursor : E.FutureVerifierCursor) (fuel : Nat) :
     E.scanFutureVerifierCursor cursor fuel = none ↔
       ∀ offset, offset < fuel →
         (E.iterateFutureVerifierCursor cursor offset).mismatches = ∅ := by

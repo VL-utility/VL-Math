@@ -30,8 +30,9 @@ def FutureVerifierCursor.pairedState
 
 /-- Start a comparison at the supplied observer phase and source pair. -/
 def initialFutureVerifierCursor
+    (evolution : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
     (time : Time) (left right : S.Carrier) :
-    E.FutureVerifierCursor :=
+    FutureVerifierCursor evolution :=
   ⟨0, time, left, right⟩
 
 /--
@@ -40,20 +41,22 @@ schedule as the source dynamics: the current phase selects both source
 transitions and the next observer phase.
 -/
 def advanceFutureVerifierCursor
-    (cursor : E.FutureVerifierCursor) :
-    E.FutureVerifierCursor :=
+    (evolution : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
+    (cursor : FutureVerifierCursor evolution) :
+    FutureVerifierCursor evolution :=
   ⟨cursor.horizon + 1,
-    E.next cursor.phase,
-    E.step cursor.phase cursor.left,
-    E.step cursor.phase cursor.right⟩
+    evolution.next cursor.phase,
+    evolution.step cursor.phase cursor.left,
+    evolution.step cursor.phase cursor.right⟩
 
 /-- Iterate the cursor transition by a finite number of observation steps. -/
 def iterateFutureVerifierCursor
-    (cursor : E.FutureVerifierCursor) : Nat → E.FutureVerifierCursor
+    (evolution : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
+    (cursor : FutureVerifierCursor evolution) : Nat → FutureVerifierCursor evolution
   | 0 => cursor
   | horizon + 1 =>
-      E.advanceFutureVerifierCursor
-        (iterateFutureVerifierCursor E cursor horizon)
+      advanceFutureVerifierCursor evolution
+        (iterateFutureVerifierCursor evolution cursor horizon)
 
 /-- Advancing a cursor before iterating is the same as iterating one step farther. -/
 theorem iterateFutureVerifierCursor_advance
@@ -186,16 +189,18 @@ proceeds in horizon order, any returned horizon is the first horizon with a
 mismatch.
 -/
 def scanFutureVerifierCursor
+    (evolution : RepresentationFamilyEvolution.{u, v, wIndex, wTime} S Index Time)
     [Fintype Index] [DecidableEq Index]
-    [∀ phase index, DecidableEq ((E.family phase).component index).Code]
-    (cursor : E.FutureVerifierCursor) :
+    [∀ phase index, DecidableEq ((evolution.family phase).component index).Code]
+    (cursor : FutureVerifierCursor evolution) :
     Nat → Option (Nat × Finset Index)
   | 0 => none
   | fuel + 1 =>
-      let mismatches := cursor.mismatches
+      let mismatches := futureVerifierMismatchesAt
+        (E := evolution) cursor.phase cursor.left cursor.right
       if mismatches = ∅ then
-        scanFutureVerifierCursor E
-          (E.advanceFutureVerifierCursor cursor) fuel
+        scanFutureVerifierCursor evolution
+          (advanceFutureVerifierCursor evolution cursor) fuel
       else
         some (cursor.horizon, mismatches)
 
@@ -224,7 +229,7 @@ theorem scanFutureVerifierCursor_none_iff
               Nat.exists_eq_succ_of_ne_zero hZero
             have hPrevious : previous < fuel := by omega
             have hTail :
-                scanFutureVerifierCursor E
+                E.scanFutureVerifierCursor
                   (E.advanceFutureVerifierCursor cursor) fuel = none := by
               simpa [scanFutureVerifierCursor, hEmpty] using hScan
             have hMismatch := (ih

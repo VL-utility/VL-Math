@@ -553,6 +553,80 @@ imply a short discovery cost or that arbitrary infinite-time observations
 can be computed in constant time; it provides a finite certificate when the
 declared state space is finite.
 
+## Cross-repository evidence and operation continuity
+
+The new FileVisor and AlgoSolve forks expose contracts that are now being
+formalized in \`VLMath/Core/ObservationContinuity.lean\` and
+\`VLMath/Core/KoopmanObserver.lean\`.
+
+### Revision-bound observation
+
+\`RevisionPin\` records source identity, revision identity, and validator
+strength. \`RevisionPin.reusableUnder\` permits reuse only for a matching
+source and revision with matching strength: a strong pin is directly
+reusable, a weak pin requires explicit opt-in, and an unknown pin never
+authorizes reuse. These are reuse-admissibility rules; they do not authenticate
+a remote server or prove that the source itself is truthful.
+
+\`ObservationReceipt\` binds the pin to an exact range, payload digest,
+evidence scope, and resource vector. \`EvidenceScope.covers\` makes the
+scope-order explicit: a complete-object receipt can support a verified-range
+claim, but a verified range alone cannot support a complete-object claim.
+This prevents a downstream interpretation from silently strengthening
+the scope of its input evidence.
+
+\`ResourceVector.le\` and \`ResourceVector.within\` express componentwise
+budgets. \`ResourceVector.within_of_le\` proves that reducing consumption in
+each resource coordinate preserves budget compliance.
+
+### Pure operation replay
+
+\`PureOperationState\` models the prepared, committed, and published phases
+of FileVisor's deterministic operation ledger. The transition functions
+\`commitPureOperation\` and \`publishPureOperation\` support:
+- commit from prepared;
+- idempotent recommit of the same result digest;
+- rejection of a conflicting result digest;
+- publication only after commit; and
+- idempotent republishing of an already published result.
+
+The model is deliberately about pure result artifacts. It does not claim
+exactly-once behavior for arbitrary external side effects; that requires
+cooperation from the system that owns each effect.
+
+### Koopman-stable observer features
+
+\`VLMath/Core/KoopmanObserver.lean\` defines the Koopman pullback
+\(U_F(g)=g\\circ F\) on Boolean-valued observables over \`ZMod 2\`.
+\`KoopmanPullbackStable\` states that a feature subspace is preserved by
+one-step pullback, and \`koopmanStable_iterates\` proves that every finite
+future pullback remains in the same subspace.
+
+The Boolean coordinate-swap fixture proves that the first-coordinate
+observable pulls back to the second coordinate and vice versa. The span of
+those two observables is stable, so the infinite sequence of future readings
+is represented inside one finite-dimensional invariant feature space.
+
+This is the exact algebraic compression condition relevant to AlgoSolve's
+finite-field Koopman models. It is distinct from an attempted closure that
+was truncated by a search or term limit: only an actually proved stable
+subspace justifies exact future-observable compression.
+
+### Incremental finite verifier
+
+\`VLMath/Core/IncrementalFutureVerifier.lean\` adds a cursor that advances
+the observer phase and both candidate source states under the declared
+evolution. Its scan reports the first horizon with a nonempty component
+mismatch set. A paired lasso certificate bounds the required scan to the
+finite prefix before the repeated paired state. The theorem
+\`verifyFutureWithLassoCertificate_none_iff\` connects this finite scan to
+infinite-future indistinguishability.
+
+The finite lasso and Koopman closure serve complementary roles. A lasso
+provides finite completeness for a finite deterministic paired-state
+system; an exact Koopman invariant subspace may provide a smaller algebraic
+representation for future observables. Neither theorem implies the other.
+
 ## Invariants descending through orbit representations
 
 `VLMath/Core/InvariantOrbitRepresentation.lean` connects the group-action

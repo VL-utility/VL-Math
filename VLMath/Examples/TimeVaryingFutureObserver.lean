@@ -304,6 +304,14 @@ The incremental cursor verifier is complete on the fixed-frame Boolean
 system: it finds no mismatch in the certified prefix exactly when the two
 states are indistinguishable under every future observation.
 -/
+/-- The fixed-frame fixture's single observer code is Boolean in every phase. -/
+local instance fixedFrameObserverCodeDecidableEq :
+    (phase : Bool) → (index : Unit) →
+      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
+  intro phase index
+  change DecidableEq Bool
+  infer_instance
+
 theorem fixedFrame_incrementalVerifier_complete
     (left right : movingFrameStructure.Carrier) :
     fixedFrameEvolution.verifyFutureWithLassoCertificate false left right

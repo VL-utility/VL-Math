@@ -281,6 +281,14 @@ theorem fixedFrame_futureVerifierIndex_card :
 
 
 
+/-- The fixed-frame fixture's single observer code is Boolean in every phase. -/
+local instance fixedFrameObserverCodeDecidableEq :
+    (phase : Bool) → (index : Unit) →
+      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
+  intro phase index
+  change DecidableEq Bool
+  infer_instance
+
 /--
 A concrete certificate for the fixed-frame Boolean swap. The paired observer
 phase and the two source states return after two transitions, with the exact
@@ -304,25 +312,11 @@ The incremental cursor verifier is complete on the fixed-frame Boolean
 system: it finds no mismatch in the certified prefix exactly when the two
 states are indistinguishable under every future observation.
 -/
-/-- The fixed-frame fixture's single observer code is Boolean in every phase. -/
-local instance fixedFrameObserverCodeDecidableEq :
-    (phase : Bool) → (index : Unit) →
-      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
-  intro phase index
-  change DecidableEq Bool
-  infer_instance
-
 theorem fixedFrame_incrementalVerifier_complete
     (left right : movingFrameStructure.Carrier) :
     fixedFrameEvolution.verifyFutureWithLassoCertificate false left right
         (fixedFrame_futurePair_lassoCertificate left right) = none ↔
       (fixedFrameEvolution.futureFamily false).indistinguishable left right := by
-  letI : Fintype Unit := inferInstance
-  letI : DecidableEq Unit := inferInstance
-  letI : ∀ phase : Bool, ∀ index : Unit,
-      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
-    intro phase index
-    infer_instance
   exact fixedFrameEvolution.verifyFutureWithLassoCertificate_none_iff
     false left right (fixedFrame_futurePair_lassoCertificate left right)
 

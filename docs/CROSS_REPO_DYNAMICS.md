@@ -183,7 +183,36 @@ Observation, interpretation, and realization should carry explicit vectors for b
 
 The finite lasso verifier already being developed in `FiniteFutureObserver` and `IncrementalFutureVerifier` complements Koopman closure. Lasso certificates provide a finite completeness bound for finite deterministic paired-state systems. Exact Koopman closure can compress the representation of future observables when a small invariant subspace exists. Neither subsumes the other: one is a finite-state periodicity certificate, the other an algebraic invariant-observable representation.
 
-## 5. Explicit limits
+## 5. Formal progress in VL-Math
+
+The initial formal layer is now represented by Lean modules on the
+\`feat/invariant-contract-calculus\` branch:
+
+| Cross-repo contract | Lean formalization | Current scope |
+|---|---|---|
+| Finite future observation | \`FiniteFutureObserver\`, \`IncrementalFutureVerifier\` | Paired lasso bound, incremental first-mismatch scan, and completeness for finite deterministic systems |
+| Evidence continuity | \`ObservationContinuity\` | Source/revision pin equality, strong/weak/unknown reuse policy, evidence-scope order, componentwise resource budgets |
+| Pure-operation continuity | \`ObservationContinuity\` | Prepared/committed/published state machine, same-result idempotence, conflicting-result rejection |
+| Exact observable closure | \`KoopmanObserver\` | Pullback-stable subspaces, all-future closure, finite-dimensional Boolean coordinate feature space, period-two swap recurrence |
+| Adaptive routing telemetry | \`AdaptiveRouting\` | Beta-Bernoulli posterior range/monotonicity and monotone obstruction-adjusted routing score |
+
+The formal models deliberately capture mathematical contracts rather than
+the full Python/C runtime. In particular, \`AdaptiveRouting\` proves how
+valid regime counts affect a rationalized routing score; it does not prove
+the accuracy of a Bayesian regression fit or that the chosen strategy is
+globally optimal. \`ObservationContinuity\` proves admissibility under
+supplied current revision pins; it does not fetch or authenticate external
+sources. \`KoopmanObserver\` proves exact closure for the declared map and
+feature subspace; it does not certify that a discovered Python basis is
+complete unless the basis is accompanied by the corresponding proof.
+
+The next integration layer is a common evidence-bearing result type that
+carries source revision, input artifact digest, interpretation/solver
+version, verifier identity, resource consumption, and any result certificate
+through the FileVisor → Structural Vision → AlgoSolve → FileVisor cycle.
+The end-to-end composition theorem remains future work.
+
+## 6. Explicit limits
 
 - A digest gives content integrity, not a digital signature, trusted timestamp, remote-server authenticity, or semantic correctness.
 - FileVisor's Phase 10 document is partly implemented and partly a design contract; the R4–R8 work must not be described as complete.

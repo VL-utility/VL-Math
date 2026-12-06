@@ -1,4 +1,6 @@
 import Mathlib.Algebra.Module.Submodule.Basic
+import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Data.ZMod.Basic
 
 namespace VLMath
@@ -70,9 +72,10 @@ finite-dimensional, its finite basis is sufficient for all future readings
 of its observables.
 -/
 structure KoopmanInvariantObserver (State : Type) where
-  features : Submodule (ZMod 2) (State → ZMod 2)
-  stable : KoopmanPullbackStable (State := State) transition features
   transition : State → State
+  features : Submodule (ZMod 2) (State → ZMod 2)
+  stable : KoopmanPullbackStable transition features
+  finiteDimensional : FiniteDimensional (ZMod 2) features
 
 /-- Encode a Boolean coordinate as an element of the field with two elements. -/
 def boolAsF2 : Bool → ZMod 2

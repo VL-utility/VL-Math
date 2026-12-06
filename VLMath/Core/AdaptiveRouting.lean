@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Tactic
 
 namespace VLMath
 
@@ -68,8 +69,11 @@ theorem betaPosteriorSuccess_mono_successes
       betaPosteriorSuccess priorSuccess priorFailure right := by
   unfold betaPosteriorSuccess
   rw [hSameTrials]
+  have hSuccessRat :
+      (left.successes : ℚ) ≤ (right.successes : ℚ) := by
+    exact_mod_cast hSuccesses
   apply div_le_div_of_nonneg_right
-  · exact add_le_add_left (by exact_mod_cast hSuccesses) priorSuccess
+  · exact add_le_add_left hSuccessRat priorSuccess
   · positivity
 
 /--
@@ -110,8 +114,9 @@ theorem routingObstructionPenalty_mono
   unfold routingObstructionPenalty
   have hRate := routingObstructionRate_mono left right
     hSameTrials hObstructions
-  exact add_le_add_left
-    (mul_le_mul_of_nonneg_left hRate hGamma) 1
+  simpa [add_comm] using
+    (add_le_add_left
+      (mul_le_mul_of_nonneg_left hRate hGamma) 1)
 
 /-- Risk score with the obstruction penalty and a fixed nonnegative base score. -/
 def obstructionAdjustedRoutingScore

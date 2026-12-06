@@ -1,5 +1,6 @@
 import VLMath.Core.TimeVaryingFutureObserver
 import VLMath.Core.FiniteFutureObserver
+import VLMath.Core.IncrementalFutureVerifier
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Basic.Finite.Defs
 import Mathlib.Data.Fintype.Card
@@ -277,5 +278,70 @@ theorem fixedFrame_futureVerifierIndex_card :
   rw [fixedFrame_futurePair_stateSpace_card, hUnit] at h
   norm_num at h ⊢
   exact h
+
+
+
+/--
+A concrete certificate for the fixed-frame Boolean swap. The paired observer
+phase and the two source states return after two transitions, with the exact
+32-state cardinality bound established above.
+-/
+def fixedFrame_futurePair_lassoCertificate
+    (left right : movingFrameStructure.Carrier) :
+    fixedFrameEvolution.FuturePairLassoCertificate false left right where
+  preperiod := 0
+  cycleStart := 2
+  cycleStart_bound := by
+    simpa only [fixedFrame_futurePair_stateSpace_card] using
+      (show 2 ≤ 32 by decide)
+  preperiod_lt_cycleStart := by decide
+  repeats := by
+    intro offset
+    simpa using fixedFrame_futurePair_periodic_two left right offset
+
+/--
+The incremental cursor verifier is complete on the fixed-frame Boolean
+system: it finds no mismatch in the certified prefix exactly when the two
+states are indistinguishable under every future observation.
+-/
+theorem fixedFrame_incrementalVerifier_complete
+    (left right : movingFrameStructure.Carrier) :
+    fixedFrameEvolution.verifyFutureWithLassoCertificate false left right
+        (fixedFrame_futurePair_lassoCertificate left right) = none ↔
+      (fixedFrameEvolution.futureFamily false).indistinguishable left right := by
+  letI : Fintype Unit := inferInstance
+  letI : DecidableEq Unit := inferInstance
+  letI : ∀ phase : Bool, ∀ index : Unit,
+      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
+    intro phase index
+    infer_instance
+  exact fixedFrameEvolution.verifyFutureWithLassoCertificate_none_iff
+    false left right (fixedFrame_futurePair_lassoCertificate left right)
+
+/--
+The scan is genuinely incremental: these two states agree at horizon zero
+but differ at horizon one, so the verifier advances once and reports the
+single observer component as the first mismatch.
+-/
+theorem fixedFrame_incrementalVerifier_firstMismatch :
+    fixedFrameEvolution.verifyFutureWithLassoCertificate
+        false (false, false) (false, true)
+        (fixedFrame_futurePair_lassoCertificate
+          (false, false) (false, true)) =
+      some (1, {()}) := by
+  letI : Fintype Unit := inferInstance
+  letI : DecidableEq Unit := inferInstance
+  letI : ∀ phase : Bool, ∀ index : Unit,
+      DecidableEq ((fixedFrameEvolution.family phase).component index).Code := by
+    intro phase index
+    infer_instance
+  simp [RepresentationFamilyEvolution.verifyFutureWithLassoCertificate,
+    RepresentationFamilyEvolution.scanFutureVerifierCursor,
+    RepresentationFamilyEvolution.FutureVerifierCursor.mismatches,
+    RepresentationFamilyEvolution.futureVerifierMismatchesAt,
+    RepresentationFamilyEvolution.initialFutureVerifierCursor,
+    RepresentationFamilyEvolution.advanceFutureVerifierCursor,
+    fixedFrame_futurePair_lassoCertificate,
+    fixedFrameEvolution, phaseFamily, swapFrameCoordinates]
 
 end VLMath.Examples

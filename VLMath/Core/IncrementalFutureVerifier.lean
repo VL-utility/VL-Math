@@ -262,7 +262,7 @@ theorem scanFutureVerifierCursor_none_iff
         · intro hAll
           have hAtZero : cursor.mismatches = ∅ := by
             simpa [iterateFutureVerifierCursor] using hAll 0 (by omega)
-          exact hEmpty hAtZero
+          exact (hEmpty hAtZero).elim
 
 /--
 A paired lasso certificate carries the preperiod, the cycle return index,

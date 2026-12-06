@@ -23,6 +23,7 @@ import VLMath.Core.TimeVaryingFutureObserver
 import VLMath.Core.FiniteFutureObserver
 import VLMath.Core.IncrementalFutureVerifier
 import VLMath.Core.ObservationContinuity
+import VLMath.Core.KoopmanObserver
 import VLMath.Core.RepresentationFamilyContinuity
 import VLMath.Core.Observer
 import VLMath.Examples.Finite

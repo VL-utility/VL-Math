@@ -1,4 +1,4 @@
-import Mathlib.Data.Rat.Basic
+import Mathlib.Algebra.Order.Field.Rat
 
 namespace VLMath
 
@@ -48,8 +48,8 @@ theorem betaPosteriorSuccess_lt_one
     betaPosteriorSuccess priorSuccess priorFailure counts < 1 := by
   unfold betaPosteriorSuccess
   have hSuccess :
-      (counts.successes : ℚ) ≤ (counts.trials : ℚ) :=
-    Nat.cast_le.mpr counts.successes_le_trials
+      (counts.successes : ℚ) ≤ (counts.trials : ℚ) := by
+    exact_mod_cast counts.successes_le_trials
   rw [div_lt_iff₀ (by positivity : 0 < priorSuccess + priorFailure + counts.trials)]
   linarith
 
@@ -60,7 +60,8 @@ cannot reduce the Beta-Bernoulli posterior mean.
 theorem betaPosteriorSuccess_mono_successes
     (priorSuccess priorFailure : ℚ)
     (left right : RegimeRoutingCounts)
-    (hLeftPrior : 0 ≤ priorSuccess)
+    (hPriorSuccess : 0 ≤ priorSuccess)
+    (hPriorFailure : 0 ≤ priorFailure)
     (hSameTrials : left.trials = right.trials)
     (hSuccesses : left.successes ≤ right.successes) :
     betaPosteriorSuccess priorSuccess priorFailure left ≤

@@ -228,10 +228,13 @@ theorem scanFutureVerifierCursor_none_iff
           · obtain ⟨previous, rfl⟩ :=
               Nat.exists_eq_succ_of_ne_zero hZero
             have hPrevious : previous < fuel := by omega
+            have hEmpty' :
+                E.futureVerifierMismatchesAt cursor.phase cursor.left cursor.right = ∅ := by
+              simpa [FutureVerifierCursor.mismatches] using hEmpty
             have hTail :
                 E.scanFutureVerifierCursor
                   (E.advanceFutureVerifierCursor cursor) fuel = none := by
-              simpa [scanFutureVerifierCursor, hEmpty] using hScan
+              simpa [scanFutureVerifierCursor, hEmpty'] using hScan
             have hMismatch := (ih
               (E.advanceFutureVerifierCursor cursor)).1 hTail
               previous hPrevious
@@ -246,13 +249,20 @@ theorem scanFutureVerifierCursor_none_iff
             simpa [E.iterateFutureVerifierCursor_advance] using hAtNext
           have hScanTail := (ih
             (E.advanceFutureVerifierCursor cursor)).2 hTail
-          simpa [scanFutureVerifierCursor, hEmpty] using hScanTail
+          have hEmpty' :
+              E.futureVerifierMismatchesAt cursor.phase cursor.left cursor.right = ∅ := by
+            simpa [FutureVerifierCursor.mismatches] using hEmpty
+          simpa [scanFutureVerifierCursor, hEmpty'] using hScanTail
       · constructor
         · intro hScan
-          simp [scanFutureVerifierCursor, hEmpty] at hScan
+          have hNonempty' :
+              E.futureVerifierMismatchesAt cursor.phase cursor.left cursor.right ≠ ∅ := by
+            simpa [FutureVerifierCursor.mismatches] using hEmpty
+          simp [scanFutureVerifierCursor, hNonempty'] at hScan
         · intro hAll
-          have hAtZero := hAll 0 (by omega)
-          exact (hEmpty (by simpa [iterateFutureVerifierCursor] using hAtZero)).elim
+          have hAtZero : cursor.mismatches = ∅ := by
+            simpa [iterateFutureVerifierCursor] using hAll 0 (by omega)
+          exact hEmpty hAtZero
 
 /--
 A paired lasso certificate carries the preperiod, the cycle return index,

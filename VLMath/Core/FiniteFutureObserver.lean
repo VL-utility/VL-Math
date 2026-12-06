@@ -278,7 +278,6 @@ after the cycle return, move backward by one cycle until the horizon lies
 inside the finite prefix.
 -/
 theorem futurePairStateAt_representative_below
-    [Finite Time] [Finite S.Carrier]
     (time : Time) (left right : S.Carrier)
     (preperiod cycleStart : Nat)
     (hCycle : preperiod < cycleStart)
@@ -333,7 +332,6 @@ states and the observer phase, so equality of augmented states transports
 every component observation at a horizon to its finite-prefix representative.
 -/
 theorem futureIndistinguishable_iff_finitePrefix
-    [Finite Time] [Finite S.Carrier]
     (time : Time) (left right : S.Carrier)
     (preperiod cycleStart : Nat)
     (hCycle : preperiod < cycleStart)

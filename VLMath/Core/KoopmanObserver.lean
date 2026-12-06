@@ -6,6 +6,8 @@ import Mathlib.Data.ZMod.Basic
 
 namespace VLMath
 
+private instance instPrimeTwo : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 /--
 The Koopman pullback sends an observable on the state space to the same
 observable evaluated after one system transition.

@@ -53,7 +53,7 @@ def iterateFutureVerifierCursor
   | 0 => cursor
   | horizon + 1 =>
       E.advanceFutureVerifierCursor
-        (E.iterateFutureVerifierCursor cursor horizon)
+        (iterateFutureVerifierCursor E cursor horizon)
 
 /-- Advancing a cursor before iterating is the same as iterating one step farther. -/
 theorem iterateFutureVerifierCursor_advance
@@ -62,9 +62,9 @@ theorem iterateFutureVerifierCursor_advance
         (E.advanceFutureVerifierCursor cursor) horizon =
       E.iterateFutureVerifierCursor cursor (horizon + 1) := by
   induction horizon with
-  | zero => simp [E.iterateFutureVerifierCursor]
+  | zero => simp [iterateFutureVerifierCursor]
   | succ horizon ih =>
-      simp [E.iterateFutureVerifierCursor, ih]
+      simp [iterateFutureVerifierCursor, ih]
 
 /-- The cursor reached from an initial state has the requested absolute horizon. -/
 theorem iterateFutureVerifierCursor_horizon
@@ -74,7 +74,7 @@ theorem iterateFutureVerifierCursor_horizon
   induction horizon with
   | zero => rfl
   | succ horizon ih =>
-      simp only [E.iterateFutureVerifierCursor, advanceFutureVerifierCursor, ih]
+      simp only [iterateFutureVerifierCursor, advanceFutureVerifierCursor, ih]
       omega
 
 /--
@@ -194,7 +194,7 @@ def scanFutureVerifierCursor
   | fuel + 1 =>
       let mismatches := cursor.mismatches
       if mismatches = ∅ then
-        E.scanFutureVerifierCursor
+        scanFutureVerifierCursor E
           (E.advanceFutureVerifierCursor cursor) fuel
       else
         some (cursor.horizon, mismatches)
@@ -224,7 +224,7 @@ theorem scanFutureVerifierCursor_none_iff
               Nat.exists_eq_succ_of_ne_zero hZero
             have hPrevious : previous < fuel := by omega
             have hTail :
-                E.scanFutureVerifierCursor
+                scanFutureVerifierCursor E
                   (E.advanceFutureVerifierCursor cursor) fuel = none := by
               simpa [scanFutureVerifierCursor, hEmpty] using hScan
             have hMismatch := (ih
@@ -244,7 +244,7 @@ theorem scanFutureVerifierCursor_none_iff
           simpa [scanFutureVerifierCursor, hEmpty] using hScanTail
       · constructor
         · intro hScan
-          simp [E.scanFutureVerifierCursor, hEmpty] at hScan
+          simp [scanFutureVerifierCursor, hEmpty] at hScan
         · intro hAll
           have hAtZero := hAll 0 (by omega)
           exact (hEmpty (by simpa [iterateFutureVerifierCursor] using hAtZero)).elim

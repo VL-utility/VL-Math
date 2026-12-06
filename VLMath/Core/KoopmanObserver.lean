@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Module.Submodule.Basic
+import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Data.ZMod.Basic

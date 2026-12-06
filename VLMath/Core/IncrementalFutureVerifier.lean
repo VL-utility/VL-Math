@@ -53,30 +53,29 @@ def iterateFutureVerifierCursor
   | 0 => cursor
   | horizon + 1 =>
       advanceFutureVerifierCursor
-        (iterateFutureVerifierCursor (E := E) cursor horizon)
+        (iterateFutureVerifierCursor cursor horizon)
 
 /-- Advancing a cursor before iterating is the same as iterating one step farther. -/
 theorem iterateFutureVerifierCursor_advance
     (cursor : E.FutureVerifierCursor) (horizon : Nat) :
-    E.iterateFutureVerifierCursor
-        (E.advanceFutureVerifierCursor cursor) horizon =
-      E.iterateFutureVerifierCursor cursor (horizon + 1) := by
+    iterateFutureVerifierCursor
+        (advanceFutureVerifierCursor cursor) horizon =
+      iterateFutureVerifierCursor cursor (horizon + 1) := by
   induction horizon with
-  | zero =>
-      simp [iterateFutureVerifierCursor, advanceFutureVerifierCursor]
+  | zero => simp [iterateFutureVerifierCursor]
   | succ horizon ih =>
       simp [iterateFutureVerifierCursor, ih]
 
 /-- The cursor reached from an initial state has the requested absolute horizon. -/
 theorem iterateFutureVerifierCursor_horizon
     (cursor : E.FutureVerifierCursor) (horizon : Nat) :
-    (E.iterateFutureVerifierCursor cursor horizon).horizon =
+    (iterateFutureVerifierCursor cursor horizon).horizon =
       cursor.horizon + horizon := by
   induction horizon with
-  | zero => simp [iterateFutureVerifierCursor]
+  | zero => rfl
   | succ horizon ih =>
-      simp [iterateFutureVerifierCursor,
-        advanceFutureVerifierCursor, ih, Nat.add_assoc]
+      simp only [iterateFutureVerifierCursor, advanceFutureVerifierCursor, ih]
+      omega
 
 /--
 The augmented source pair in a cursor follows the deterministic paired
@@ -84,24 +83,24 @@ transition used by the lasso theorem.
 -/
 theorem advanceFutureVerifierCursor_pairedState
     (cursor : E.FutureVerifierCursor) :
-    (E.advanceFutureVerifierCursor cursor).pairedState =
+    (advanceFutureVerifierCursor cursor).pairedState =
       E.futurePairStep cursor.pairedState := by
   rfl
 
 /-- The cursor generated from an initial pair tracks the formal future pair exactly. -/
 theorem futureVerifierCursorAt_pairedState
     (time : Time) (left right : S.Carrier) (horizon : Nat) :
-    (E.iterateFutureVerifierCursor
+    (iterateFutureVerifierCursor
       (initialFutureVerifierCursor (E := E) time left right) horizon).pairedState =
       E.futurePairStateAt time left right horizon := by
   induction horizon with
   | zero => rfl
   | succ horizon ih =>
       calc
-        (E.iterateFutureVerifierCursor
+        (iterateFutureVerifierCursor
           (initialFutureVerifierCursor (E := E) time left right) (horizon + 1)).pairedState =
             E.futurePairStep
-              ((E.iterateFutureVerifierCursor
+              ((iterateFutureVerifierCursor
                 (initialFutureVerifierCursor (E := E) time left right) horizon).pairedState) := by
                   rfl
         _ = E.futurePairStep (E.futurePairStateAt time left right horizon) :=
@@ -165,7 +164,7 @@ theorem futureVerifierCursorAt_mismatches
     [Fintype Index] [DecidableEq Index]
     [∀ phase index, DecidableEq ((E.family phase).component index).Code]
     (time : Time) (left right : S.Carrier) (horizon : Nat) :
-    (E.iterateFutureVerifierCursor
+    (iterateFutureVerifierCursor
       (initialFutureVerifierCursor (E := E) time left right) horizon).mismatches =
       E.futureVerifierMismatchesAt
         (E.futureTime horizon time)
@@ -195,8 +194,8 @@ def scanFutureVerifierCursor
   | fuel + 1 =>
       let mismatches := cursor.mismatches
       if mismatches = ∅ then
-        scanFutureVerifierCursor (E := E)
-          (E.advanceFutureVerifierCursor cursor) fuel
+        scanFutureVerifierCursor
+          (advanceFutureVerifierCursor cursor) fuel
       else
         some (cursor.horizon, mismatches)
 
@@ -208,9 +207,9 @@ theorem scanFutureVerifierCursor_none_iff
     [Fintype Index] [DecidableEq Index]
     [∀ phase index, DecidableEq ((E.family phase).component index).Code]
     (cursor : E.FutureVerifierCursor) (fuel : Nat) :
-    E.scanFutureVerifierCursor cursor fuel = none ↔
+    scanFutureVerifierCursor cursor fuel = none ↔
       ∀ offset, offset < fuel →
-        (E.iterateFutureVerifierCursor cursor offset).mismatches = ∅ := by
+        (iterateFutureVerifierCursor cursor offset).mismatches = ∅ := by
   induction fuel generalizing cursor with
   | zero =>
       simp [scanFutureVerifierCursor]
@@ -226,22 +225,22 @@ theorem scanFutureVerifierCursor_none_iff
             have hPrevious : previous < fuel := by omega
             have hTail :
                 scanFutureVerifierCursor (E := E)
-                  (E.advanceFutureVerifierCursor cursor) fuel = none := by
+                  (advanceFutureVerifierCursor cursor) fuel = none := by
               simpa [scanFutureVerifierCursor, hEmpty] using hScan
             have hMismatch := (ih
-              (E.advanceFutureVerifierCursor cursor)).1 hTail
+              (advanceFutureVerifierCursor cursor)).1 hTail
               previous hPrevious
             simpa [iterateFutureVerifierCursor_advance] using hMismatch
         · intro hAll
           have hTail :
               ∀ offset, offset < fuel →
-                (E.iterateFutureVerifierCursor
-                  (E.advanceFutureVerifierCursor cursor) offset).mismatches = ∅ := by
+                (iterateFutureVerifierCursor
+                  (advanceFutureVerifierCursor cursor) offset).mismatches = ∅ := by
             intro offset hOffset
             have hAtNext := hAll (offset + 1) (by omega)
             simpa [iterateFutureVerifierCursor_advance] using hAtNext
           have hScanTail := (ih
-            (E.advanceFutureVerifierCursor cursor)).2 hTail
+            (advanceFutureVerifierCursor cursor)).2 hTail
           simpa [scanFutureVerifierCursor, hEmpty] using hScanTail
       · constructor
         · intro hScan

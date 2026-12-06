@@ -89,6 +89,44 @@ inductive EvidenceScope where
   | completeObject
   deriving DecidableEq, Repr
 
+namespace EvidenceScope
+
+/--
+A scope covers a requested scope when the recorded evidence is at least as
+strong as the requested claim. A complete object can support range claims;
+a verified range cannot establish completeness of the whole object.
+-/
+def covers : EvidenceScope → EvidenceScope → Prop
+  | .verifiedRange, .verifiedRange => True
+  | .verifiedRange, .completeObject => False
+  | .completeObject, _ => True
+
+/-- Complete-object evidence can support a verified-range claim. -/
+theorem completeObject_covers_verifiedRange :
+    covers .completeObject .verifiedRange := by
+  trivial
+
+/-- A verified range alone cannot establish complete-object coverage. -/
+theorem verifiedRange_does_not_cover_completeObject :
+    ¬ covers .verifiedRange .completeObject := by
+  simp [covers]
+
+/-- Every evidence scope covers itself. -/
+theorem covers_refl (scope : EvidenceScope) :
+    covers scope scope := by
+  cases scope <;> trivial
+
+/-- Scope coverage is transitive: downstream claims cannot exceed the original evidence. -/
+theorem covers_trans
+    (recorded intermediate requested : EvidenceScope)
+    (hRecorded : covers recorded intermediate)
+    (hRequested : covers intermediate requested) :
+    covers recorded requested := by
+  cases recorded <;> cases intermediate <;> cases requested <;>
+    simp_all [covers]
+
+end EvidenceScope
+
 /-- Resource consumption recorded by an observation or realization. -/
 structure ResourceVector where
   bytesRead : Nat
@@ -141,6 +179,21 @@ structure ObservationReceipt (Source Revision : Type) where
   resources : ResourceVector
 
 namespace ObservationReceipt
+
+/-- A receipt can support only claims covered by its recorded evidence scope. -/
+def supportsScope
+    {Source Revision : Type}
+    (receipt : ObservationReceipt Source Revision)
+    (requested : EvidenceScope) : Prop :=
+  EvidenceScope.covers receipt.scope requested
+
+/-- Receipt scope can support a downstream scope exactly when it covers it. -/
+theorem supportsScope_iff
+    {Source Revision : Type}
+    (receipt : ObservationReceipt Source Revision)
+    (requested : EvidenceScope) :
+    receipt.supportsScope requested ↔ EvidenceScope.covers receipt.scope requested :=
+  Iff.rfl
 
 /-- Reuse is governed by the receipt's original source pin. -/
 def reusableUnder

@@ -11,6 +11,59 @@ Structural Vision is the natural typed boundary between these layers. VL-Math sh
 
 This document records existing code and tests separately from proposed formal work. The presence of an adapter or design contract is not evidence that every planned runtime capability is implemented.
 
+## Latest fork developments (December 6, 2026)
+
+The current fork heads add two relevant closed-loop improvements beyond the
+initial integration map.
+
+### AlgoSolve: robust calibration and parity-aware routing
+
+Commit [1a37a62](https://github.com/VL-utility/Algosolve/commit/1a37a6263a09504048c8fb41ec3bfcefcb60d038)
+adds several safeguards and routing behaviors:
+
+- The routing feature extractor sanitizes non-finite telemetry and clamps
+  selected geometric features to bounded ranges.
+- The calibrator ignores non-finite elapsed-time samples and non-finite feature
+  vectors, preventing invalid observations from poisoning its sufficient
+  statistics.
+- Calibration can be disabled without mutating the shared default calibrator;
+  a regression test asserts that the update count remains unchanged.
+- Obstruction telemetry adds a regime-conditioned penalty to the candidate
+  routing score. A regression test checks that obstruction-tagged failures
+  raise the score and can demote a calibrated but failing candidate.
+- \`RadialCascade\` detects an \`XOR_PARITY_SHELL\` pattern in signed 3-variable
+  constraints and routes that regime toward the exact GF(2)/CDCL strategy
+  before the generic portfolio. A regression fixture checks an UNSAT case
+  and verifies the returned solver result independently.
+- Native kernels now provide a single-thread timing fallback when OpenMP is
+  unavailable.
+
+These changes make calibration safer and routing more structure-sensitive.
+They do not turn predicted runtime, success probability, or obstruction
+telemetry into proof. The verified solver result remains a separate contract
+from the policy that chose which solver to run.
+
+### FileVisor: restart recovery of a committed pure result
+
+Commit [e62996b](https://github.com/VL-utility/FileVisor/commit/e62996b2570bb84d5a0a82db9ac271481d794b47)
+strengthens \`tests/test_operations.py\`. The regression scenario now:
+- commits a pure operation result;
+- captures a journal checkpoint;
+- appends an uncommitted tail event;
+- closes and resumes the journal from the checkpoint;
+- reconstructs the operation ledger from verified history;
+- republishes the committed result; and
+- reopens the journal and checks that the operation is published.
+
+This is a useful executable test of the R0/R3 interaction: journal recovery
+reconstructs the committed result without re-entering the original operation.
+It remains scoped to the deterministic pure-operation ledger.
+
+The repositories' current public heads expose these source changes and
+regression tests. No passing CI result for either fork is claimed here; the
+formal verification in this repository is independently checked through the
+VL-Math Lean workflow.
+
 ## 1. The concrete composition already present
 
 ### FileVisor: qualified observation and continuity

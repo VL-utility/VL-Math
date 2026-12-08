@@ -59,3 +59,46 @@ def additive_signal(values: HistoryInput, t: float) -> complex:
         (exp(1j * float(frequency) * t) for frequency in exact_history(values)),
         0j,
     )
+
+
+def power_sum_fingerprint(values: HistoryInput) -> tuple[Fraction, ...]:
+    """Return p_1,...,p_m; history length supplies the known m."""
+    history = exact_history(values)
+    return tuple(
+        sum((frequency**power for frequency in history), Fraction(0))
+        for power in range(1, len(history) + 1)
+    )
+
+
+def characteristic_coefficients_from_power_sums(
+    power_sums: Iterable[FrequencyInput],
+) -> tuple[Fraction, ...]:
+    """Recover coefficients of product (X - frequency) using Newton identities.
+
+    The input contains p_1,...,p_m. Its length m is the degree of the
+    characteristic polynomial. Output coefficients are in ascending degree.
+    """
+    powers = tuple(
+        value if isinstance(value, Fraction) else Fraction(value)
+        for value in power_sums
+    )
+
+    # elementary[k] is e_k, with e_0 = 1
+    elementary = [Fraction(1)]
+    for k in range(1, len(powers) + 1):
+        numerator = sum(
+            (
+                Fraction(1 if j % 2 == 1 else -1)
+                * elementary[k - j]
+                * powers[j - 1]
+                for j in range(1, k + 1)
+            ),
+            Fraction(0),
+        )
+        elementary.append(numerator / k)
+
+    degree = len(powers)
+    return tuple(
+        Fraction((-1) ** (degree - power)) * elementary[degree - power]
+        for power in range(degree + 1)
+    )

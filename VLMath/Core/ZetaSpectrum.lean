@@ -239,4 +239,15 @@ theorem spectrumPolynomial_eq_of_powerSums
     have hj' := Finset.mem_filter.mp hj
     exact Nat.le_of_lt_succ (Finset.mem_range.mp hj'.1))]
 
+
+/-- The first `card spectrum` power sums uniquely recover the finite spectrum. -/
+theorem spectrum_eq_of_powerSums
+    (left right : FiniteSpectrum)
+    (hcard : left.card = right.card)
+    (hpowers : ∀ k, k ≤ left.card →
+      spectrumPowerSum left k = spectrumPowerSum right k) :
+    left = right :=
+  spectrumPolynomial_injective
+    (spectrumPolynomial_eq_of_powerSums left right hcard hpowers)
+
 end VLMath

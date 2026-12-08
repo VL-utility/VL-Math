@@ -1,5 +1,6 @@
 import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Data.Multiset.Count
+import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import VLMath.Core.Representation
 

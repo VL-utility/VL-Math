@@ -1,5 +1,6 @@
 import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Data.Multiset.Count
+import Mathlib.Algebra.Polynomial.Roots
 import VLMath.Core.Representation
 
 namespace VLMath
@@ -73,3 +74,37 @@ theorem finiteSpectrumRepresentation_faithful :
   spectrumFingerprint_injective
 
 end VLMath
+
+/--
+The monic polynomial whose roots are the frequencies, with multiplicity.
+This is a finite coefficient encoding of the spectrum.
+-/
+def spectrumPolynomial (spectrum : FiniteSpectrum) : Polynomial ℝ :=
+  (spectrum.map fun frequency => Polynomial.X - Polynomial.C frequency).prod
+
+/-- The roots of the spectrum polynomial recover the complete multiset. -/
+theorem spectrumPolynomial_roots (spectrum : FiniteSpectrum) :
+    (spectrumPolynomial spectrum).roots = spectrum := by
+  classical
+  exact Polynomial.roots_multiset_prod_X_sub_C spectrum
+
+/--
+The polynomial fingerprint is injective: equal polynomials have exactly the
+same roots, including multiplicity.
+-/
+theorem spectrumPolynomial_injective :
+    Function.Injective spectrumPolynomial := by
+  intro left right h
+  have hRoots := congrArg Polynomial.roots h
+  simpa only [spectrumPolynomial_roots] using hRoots
+
+/-- A finite polynomial is a faithful, coefficient-level spectrum code. -/
+noncomputable def finiteSpectrumPolynomialRepresentation :
+    Representation finiteSpectrumStructure where
+  Code := Polynomial ℝ
+  encode := spectrumPolynomial
+
+theorem finiteSpectrumPolynomialRepresentation_faithful :
+    finiteSpectrumPolynomialRepresentation.faithful :=
+  spectrumPolynomial_injective
+

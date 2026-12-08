@@ -45,3 +45,5 @@ import VLMath.Core.FiniteAffineCertificate
 import VLMath.Examples.FiniteAffineCertificate
 import VLMath.Core.FiniteSpectrum
 import VLMath.Examples.FiniteSpectrum
+import VLMath.Core.ZetaSpectrum
+import VLMath.Examples.ZetaSpectrum

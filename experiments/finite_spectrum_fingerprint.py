@@ -102,3 +102,32 @@ def characteristic_coefficients_from_power_sums(
         Fraction((-1) ** (degree - power)) * elementary[degree - power]
         for power in range(degree + 1)
     )
+
+def paired_spectrum(positive_values: HistoryInput) -> tuple[Fraction, ...]:
+    """Build a conjugate-symmetric frequency history from positive ordinates.
+
+    Each input occurrence gamma contributes both +gamma and -gamma.
+    Exact Fraction values are retained and the output is sorted canonically.
+    """
+    positive = exact_history(positive_values)
+    if any(value <= 0 for value in positive):
+        raise ValueError("paired_spectrum expects strictly positive ordinates")
+    return tuple(sorted(positive + tuple(-value for value in positive)))
+
+
+def paired_product_phase(positive_values: HistoryInput, t: float) -> complex:
+    """Return the product-phase signal of the conjugate-paired spectrum."""
+    return product_phase(paired_spectrum(positive_values), t)
+
+
+def paired_additive_signal(positive_values: HistoryInput, t: float) -> complex:
+    """Return the additive exponential signal of the conjugate-paired spectrum."""
+    return additive_signal(paired_spectrum(positive_values), t)
+
+
+def paired_characteristic_coefficients(
+    positive_values: HistoryInput,
+) -> tuple[Fraction, ...]:
+    """Return the exact characteristic polynomial of the paired spectrum."""
+    return characteristic_coefficients(paired_spectrum(positive_values))
+

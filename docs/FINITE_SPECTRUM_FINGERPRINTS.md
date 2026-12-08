@@ -137,6 +137,48 @@ arithmetic. A Lean proof of the corresponding polynomial injectivity theorem
 is a follow-on formalization task; the present verified result is the
 multiplicity profile.
 
+
+### A finite derivative signature
+
+The additive signal contains more information in its derivatives at zero:
+
+\[
+S_H^{(k)}(0)=i^k p_k,
+\qquad
+p_k=\sum_{j=1}^{m}\gamma_j^k.
+\]
+
+The value \(p_0=m\) is the number of frequencies. Once \(m\) is known, the
+first \(m\) positive power sums \(p_1,\ldots,p_m\) determine every
+coefficient of the characteristic polynomial by Newton's identities:
+
+\[
+k e_k=\sum_{j=1}^{k}(-1)^{j-1}e_{k-j}p_j,
+\qquad e_0=1.
+\]
+
+Here \(e_k\) is the \(k\)-th elementary symmetric sum. The polynomial is
+
+\[
+Q_H(X)=X^m-e_1X^{m-1}+e_2X^{m-2}-\cdots+(-1)^m e_m.
+\]
+
+Thus the finite derivative signature, together with its length, reconstructs
+the exact characteristic polynomial. Over the real numbers, its roots with
+multiplicity recover the finite spectrum.
+
+The Python engine implements this recurrence with exact Fraction
+arithmetic in power_sum_fingerprint and
+characteristic_coefficients_from_power_sums. Tests compare the reconstructed
+coefficients with direct multiplication for spectra containing zero,
+repeated values, negative values and rational values.
+
+This is different from taking finitely many ordinary values S_H(t_r).
+A finite set of signal samples can alias distinct spectra. The derivative
+signature is a finite set of exact derivatives at one point, and its
+uniqueness relies on knowing the history length and the exact values of the
+derivatives.
+
 ## 5. Finite samples can alias
 
 The all-time uniqueness statement must not be confused with uniqueness from

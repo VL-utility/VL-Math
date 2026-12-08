@@ -37,3 +37,18 @@ theorem finiteSpectrumFingerprint_is_faithful :
   spectrumFingerprint_injective
 
 end VLMath.Examples
+
+theorem sumCollision_has_different_polynomials :
+    spectrumPolynomial sumCollisionLeft ≠
+      spectrumPolynomial sumCollisionRight := by
+  intro h
+  have hRoots := congrArg Polynomial.roots h
+  have hSpectra : sumCollisionLeft = sumCollisionRight := by
+    simpa only [spectrumPolynomial_roots] using hRoots
+  norm_num [sumCollisionLeft, sumCollisionRight] at hSpectra
+
+/-- The coefficient-level polynomial representation is faithful. -/
+theorem finiteSpectrumPolynomial_is_faithful :
+    Function.Injective finiteSpectrumPolynomialRepresentation.encode :=
+  spectrumPolynomial_injective
+

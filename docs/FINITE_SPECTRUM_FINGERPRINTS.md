@@ -132,10 +132,16 @@ Over the real numbers, equality of these monic polynomials determines the
 same roots with the same multiplicities. This gives a compact, finite
 coefficient representation of the collection.
 
-The Python experiment computes these coefficients using exact rational
-arithmetic. A Lean proof of the corresponding polynomial injectivity theorem
-is a follow-on formalization task; the present verified result is the
-multiplicity profile.
+The Lean module VLMath.Core.FiniteSpectrum defines this polynomial as
+spectrumPolynomial. The theorem spectrumPolynomial_roots proves that its
+root multiset is exactly the source multiset, including repeated roots;
+spectrumPolynomial_injective then proves that the polynomial encoding is
+faithful. This uses Mathlib's existing theorem
+Polynomial.roots_multiset_prod_X_sub_C.
+
+The Python experiment computes the coefficient tuple directly using exact
+rational arithmetic. The Lean polynomial result is stronger than a test:
+it is a kernel-checked injectivity theorem for finite real spectra.
 
 
 ### A finite derivative signature

@@ -8,6 +8,8 @@ from finite_spectrum_fingerprint import (
     additive_signal,
     characteristic_coefficients,
     multiplicity_fingerprint,
+    power_sum_fingerprint,
+    characteristic_coefficients_from_power_sums,
     product_phase,
     total_frequency,
 )
@@ -69,6 +71,33 @@ class FiniteSpectrumFingerprintTests(unittest.TestCase):
             multiplicity_fingerprint(left),
             multiplicity_fingerprint(right),
         )
+
+
+    def test_power_sum_signature_separates_equal_total_histories(self) -> None:
+        left = [0, 2]
+        right = [1, 1]
+        self.assertEqual(power_sum_fingerprint(left)[0],
+                         power_sum_fingerprint(right)[0])
+        self.assertNotEqual(power_sum_fingerprint(left),
+                            power_sum_fingerprint(right))
+
+    def test_newton_reconstruction_recovers_exact_polynomial(self) -> None:
+        histories = (
+            [0, 2],
+            [1, 1],
+            [1, 2, 1],
+            [Fraction(1, 3), Fraction(-2, 5), Fraction(1, 3)],
+            [],
+        )
+        for history in histories:
+            with self.subTest(history=history):
+                reconstructed = characteristic_coefficients_from_power_sums(
+                    power_sum_fingerprint(history)
+                )
+                self.assertEqual(
+                    reconstructed,
+                    characteristic_coefficients(history),
+                )
 
 
 if __name__ == "__main__":

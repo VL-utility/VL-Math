@@ -36,8 +36,6 @@ theorem finiteSpectrumFingerprint_is_faithful :
     Function.Injective finiteSpectrumRepresentation.encode :=
   spectrumFingerprint_injective
 
-end VLMath.Examples
-
 theorem sumCollision_has_different_polynomials :
     spectrumPolynomial sumCollisionLeft ≠
       spectrumPolynomial sumCollisionRight := by
@@ -52,3 +50,4 @@ theorem finiteSpectrumPolynomial_is_faithful :
     Function.Injective finiteSpectrumPolynomialRepresentation.encode :=
   spectrumPolynomial_injective
 
+end VLMath.Examples

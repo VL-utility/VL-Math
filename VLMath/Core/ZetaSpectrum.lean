@@ -235,9 +235,7 @@ theorem spectrumPolynomial_eq_of_powerSums
   simp only [hcard]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [he j (by
-    have hj' := Finset.mem_filter.mp hj
-    exact Nat.le_of_lt_succ (Finset.mem_range.mp hj'.1))]
+  rw [he j (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
 
 
 /-- The first `card spectrum` power sums uniquely recover the finite spectrum. -/

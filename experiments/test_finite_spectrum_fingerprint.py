@@ -10,6 +10,10 @@ from finite_spectrum_fingerprint import (
     multiplicity_fingerprint,
     power_sum_fingerprint,
     characteristic_coefficients_from_power_sums,
+    paired_spectrum,
+    paired_product_phase,
+    paired_additive_signal,
+    paired_characteristic_coefficients,
     product_phase,
     total_frequency,
 )
@@ -98,6 +102,36 @@ class FiniteSpectrumFingerprintTests(unittest.TestCase):
                     reconstructed,
                     characteristic_coefficients(history),
                 )
+
+
+    def test_paired_spectrum_has_zero_total_and_constant_product_phase(self) -> None:
+        positive = [Fraction(1, 3), Fraction(2, 3), Fraction(2, 3)]
+        paired = paired_spectrum(positive)
+        self.assertEqual(
+            paired,
+            (Fraction(-2, 3), Fraction(-2, 3), Fraction(-1, 3),
+             Fraction(1, 3), Fraction(2, 3), Fraction(2, 3)),
+        )
+        self.assertEqual(total_frequency(paired), Fraction(0))
+        for t in (0.0, 0.2, 1.0, 3.5):
+            self.assertAlmostEqual(abs(paired_product_phase(positive, t) - 1), 0.0, places=12)
+
+    def test_paired_signal_and_polynomial_retain_positive_ordinates(self) -> None:
+        first = [1]
+        second = [2]
+        t = math.pi / 2
+        self.assertLess(abs(paired_additive_signal(first, t)), 1e-12)
+        self.assertAlmostEqual(paired_additive_signal(second, t).real, -2.0, places=12)
+        self.assertNotEqual(
+            paired_characteristic_coefficients(first),
+            paired_characteristic_coefficients(second),
+        )
+
+    def test_paired_spectrum_rejects_nonpositive_inputs(self) -> None:
+        for invalid in (0, -1, Fraction(-1, 7)):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    paired_spectrum([invalid])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Data.Multiset.Count
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import VLMath.Core.Representation
 
@@ -42,7 +42,8 @@ theorem spectrumFingerprint_eq_iff
     (left right : FiniteSpectrum) :
     spectrumFingerprint left = spectrumFingerprint right ↔ left = right := by
   constructor
-  · exact spectrumFingerprint_injective
+  · intro h
+    exact spectrumFingerprint_injective h
   · intro h
     cases h
     rfl
@@ -73,8 +74,6 @@ noncomputable def finiteSpectrumRepresentation :
 theorem finiteSpectrumRepresentation_faithful :
     finiteSpectrumRepresentation.faithful :=
   spectrumFingerprint_injective
-
-end VLMath
 
 /--
 The monic polynomial whose roots are the frequencies, with multiplicity.
@@ -109,3 +108,4 @@ theorem finiteSpectrumPolynomialRepresentation_faithful :
     finiteSpectrumPolynomialRepresentation.faithful :=
   spectrumPolynomial_injective
 
+end VLMath

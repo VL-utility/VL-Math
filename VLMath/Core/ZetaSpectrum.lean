@@ -150,6 +150,27 @@ theorem pairedSpectrumPolynomial_injective :
   intro left right h
   exact pairedSpectrum_injective (spectrumPolynomial_injective h)
 
+/--
+Vieta's formula expresses the finite-spectrum polynomial in terms of the
+elementary symmetric coefficients of its frequencies.
+-/
+theorem spectrumPolynomial_eq_esymm_sum (spectrum : FiniteSpectrum) :
+    spectrumPolynomial spectrum =
+      ∑ j ∈ Finset.range (spectrum.card + 1),
+        (-1 : ℝ) ^ j *
+          (Polynomial.C (spectrum.esymm j) *
+            Polynomial.X ^ (spectrum.card - j)) := by
+  simpa [spectrumPolynomial] using
+    (Multiset.prod_X_sub_X_eq_sum_esymm spectrum)
+
+/-- Vieta's coefficient formula for the finite-spectrum polynomial. -/
+theorem spectrumPolynomial_coeff (spectrum : FiniteSpectrum) {k : ℕ}
+    (hk : k ≤ spectrum.card) :
+    (spectrumPolynomial spectrum).coeff k =
+      (-1 : ℝ) ^ (spectrum.card - k) * spectrum.esymm (spectrum.card - k) := by
+  simpa [spectrumPolynomial] using
+    (Multiset.prod_X_sub_C_coeff spectrum hk)
+
 /-- The kth power sum, counting every occurrence in the finite spectrum. -/
 noncomputable def spectrumPowerSum (spectrum : FiniteSpectrum) (k : ℕ) : ℝ :=
   (spectrum.map fun γ => γ ^ k).sum

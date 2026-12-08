@@ -43,3 +43,5 @@ import VLMath.Core.BinaryAffineCertificate
 import VLMath.Examples.BinaryAffineCertificate
 import VLMath.Core.FiniteAffineCertificate
 import VLMath.Examples.FiniteAffineCertificate
+import VLMath.Core.FiniteSpectrum
+import VLMath.Examples.FiniteSpectrum

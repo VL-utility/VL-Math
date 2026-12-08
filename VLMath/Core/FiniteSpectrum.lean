@@ -79,7 +79,7 @@ theorem finiteSpectrumRepresentation_faithful :
 The monic polynomial whose roots are the frequencies, with multiplicity.
 This is a finite coefficient encoding of the spectrum.
 -/
-def spectrumPolynomial (spectrum : FiniteSpectrum) : Polynomial ℝ :=
+noncomputable def spectrumPolynomial (spectrum : FiniteSpectrum) : Polynomial ℝ :=
   (spectrum.map fun frequency => Polynomial.X - Polynomial.C frequency).prod
 
 /-- The roots of the spectrum polynomial recover the complete multiset. -/

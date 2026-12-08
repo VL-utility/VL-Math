@@ -43,7 +43,10 @@ theorem sumCollision_has_different_polynomials :
   have hRoots := congrArg Polynomial.roots h
   have hSpectra : sumCollisionLeft = sumCollisionRight := by
     simpa only [spectrumPolynomial_roots] using hRoots
-  norm_num [sumCollisionLeft, sumCollisionRight] at hSpectra
+  have hAtZero := congrArg (fun spectrum : FiniteSpectrum =>
+    spectrumMultiplicity spectrum 0) hSpectra
+  norm_num [spectrumMultiplicity, sumCollisionLeft,
+    sumCollisionRight] at hAtZero
 
 /-- The coefficient-level polynomial representation is faithful. -/
 theorem finiteSpectrumPolynomial_is_faithful :

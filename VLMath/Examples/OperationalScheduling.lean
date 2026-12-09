@@ -50,7 +50,11 @@ theorem collapsedObserverHasNoSafePolicy :
   · rfl
   · intro hCommon
     rcases hCommon with ⟨action, hTrue, hFalse⟩
-    cases action <;> simp_all
+    change true = action at hTrue
+    change false = action at hFalse
+    cases action with
+    | false => cases hTrue
+    | true => cases hFalse
 
 /--
 Once the observer distinguishes the two states, each observed fiber has a
@@ -65,7 +69,7 @@ theorem stateObserverHasSafePolicy :
   intro state hView
   change state = view.val
   have hValues := congrArg Subtype.val hView
-  simpa [Observer.observedView, Observer.view, StateObserver,
-    SchedulerEncoding] using hValues
+  simpa [SchedulerWorld, Observer.observedView, Observer.view,
+    StateObserver, SchedulerEncoding] using hValues
 
 end VLMath.Examples.OperationalScheduling

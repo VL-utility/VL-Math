@@ -69,7 +69,7 @@ theorem stateObserverHasSafePolicy :
   intro state hView
   change state = view.val
   have hValues := congrArg Subtype.val hView
-  simpa [SchedulerWorld, Observer.observedView, Observer.view,
+  simpa [id, SchedulerWorld, Observer.observedView, Observer.view,
     StateObserver, SchedulerEncoding] using hValues
 
 end VLMath.Examples.OperationalScheduling

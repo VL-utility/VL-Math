@@ -21,6 +21,8 @@ def hilbertValue (D : KleinDegrees) (t : ℚ) : ℚ :=
 /-- The total denominator degree exceeds the numerator degree by two. -/
 theorem coxeterIndex_add_two (D : KleinDegrees) :
     coxeterIndex D + 2 = D.d1 + D.d2 := by
+  have hd1 := D.d1_pos
+  have hd2 := D.d2_pos
   unfold coxeterIndex
   omega
 
@@ -55,13 +57,25 @@ theorem hilbertValue_gorenstein
   rw [one_add_inv_pow t (coxeterIndex D) ht,
     one_sub_inv_pow t D.d1 ht,
     one_sub_inv_pow t D.d2 ht]
-  have hDegree := coxeterIndex_add_two D
   have hp1 : t ^ D.d1 ≠ 0 := pow_ne_zero _ ht
   have hp2 : t ^ D.d2 ≠ 0 := pow_ne_zero _ ht
   have hph : t ^ coxeterIndex D ≠ 0 := pow_ne_zero _ ht
   field_simp [hp1, hp2, hph, h1, h2]
-  rw [← pow_add, ← pow_add, hDegree]
-  <;> ring
+  have hPow : t ^ D.d1 * t ^ D.d2 =
+      t ^ coxeterIndex D * t ^ 2 := by
+    calc
+      t ^ D.d1 * t ^ D.d2 = t ^ (D.d1 + D.d2) := by
+        rw [← pow_add]
+      _ = t ^ (coxeterIndex D + 2) := by
+        rw [coxeterIndex_add_two]
+      _ = t ^ coxeterIndex D * t ^ 2 := by
+        rw [pow_add]
+  calc
+    (1 + t ^ coxeterIndex D) * t ^ D.d1 * t ^ D.d2 =
+        (1 + t ^ coxeterIndex D) * (t ^ D.d1 * t ^ D.d2) := by ring
+    _ = (1 + t ^ coxeterIndex D) *
+        (t ^ coxeterIndex D * t ^ 2) := by rw [hPow]
+    _ = t ^ coxeterIndex D * (1 + t ^ coxeterIndex D) * t ^ 2 := by ring
 
 /-- The rescaled Hilbert function t*P(t) is invariant under t ↦ t⁻¹. -/
 theorem rescaledHilbertValue_invariant

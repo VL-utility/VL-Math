@@ -24,6 +24,21 @@ def conflict : Evidence := ⟨true, true⟩
 /-- Embed classical Boolean truth without changing its two classical cases. -/
 def ofBool (b : Bool) : Evidence := ⟨b, !b⟩
 
+/-- The four possible combinations of support and refutation. -/
+inductive Status where
+  | neither
+  | supportOnly
+  | refutationOnly
+  | conflict
+  deriving DecidableEq, Repr
+
+/-- Classify the evidence pair without collapsing absence and conflict. -/
+def status (e : Evidence) : Status :=
+  if e.supports && e.refutes then .conflict
+  else if e.supports then .supportOnly
+  else if e.refutes then .refutationOnly
+  else .neither
+
 /-- Negation exchanges support and refutation. -/
 def complement (e : Evidence) : Evidence := ⟨e.refutes, e.supports⟩
 
@@ -43,35 +58,13 @@ def knowledgeJoin (a b : Evidence) : Evidence :=
 def knowledgeMeet (a b : Evidence) : Evidence :=
   ⟨a.supports && b.supports, a.refutes && b.refutes⟩
 
-/-- The explicit result of attempting to admit an operation. -/
-inductive AdmissionDisposition where
-  | allow
-  | deny
-  | defer
-  deriving DecidableEq, Repr
-
 /--
-Only unopposed support allows an operation. Unopposed refutation denies it.
-Neither evidence and contradictory evidence both defer, but remain distinct
-Evidence values for subsequent observation and audit.
--/
-def admission (e : Evidence) : AdmissionDisposition :=
-  if e.supports && !e.refutes then
-    .allow
-  else if !e.supports && e.refutes then
-    .deny
-  else
-    .defer
-
-/--
-An explicit, conservative projection for a legacy Boolean-only interface.
-Only an admitted operation is projected to true.
--/
+An explicit lossy truth projection for legacy Boolean-only interfaces.
+It is not an authorization decision: only the proposition's positive truth
+view is projected, with every non-classical evidence state mapped to false.
+-/ 
 def legacyProjection (e : Evidence) : Bool :=
-  match admission e with
-  | .allow => true
-  | .deny => false
-  | .defer => false
+  e.supports && !e.refutes
 
 /-- The Boolean embedding commutes with negation. -/
 theorem complement_ofBool (b : Bool) :
@@ -128,6 +121,18 @@ theorem knowledgeJoin_idem (a : Evidence) :
   cases a with
   | mk ap ar =>
     cases ap <;> cases ar <;> rfl
+
+/-- Absence of evidence has its own status. -/
+theorem noEvidence_status : status noEvidence = .neither := by
+  rfl
+
+/-- Contradictory evidence has its own status. -/
+theorem conflict_status : status conflict = .conflict := by
+  rfl
+
+/-- Absence of evidence and conflict are different states. -/
+theorem conflict_ne_noEvidence : conflict ≠ noEvidence := by
+  decide
 
 end Evidence
 

@@ -45,18 +45,16 @@ Independent evidence is accumulated by the knowledge join:
 
 Lean proves that this join is commutative, associative, and idempotent. In particular, merging positive support and refutation produces conflict instead of silently replacing either observation.
 
-## Operational projection
+## Explicit legacy projection
 
-The admission rule is deliberately fail-closed:
+| Evidence state | Legacy Boolean view |
+|---|---:|
+| Support only | true |
+| Refutation only | false |
+| Neither | false |
+| Conflict | false |
 
-| Evidence state | Admission | Legacy Boolean |
-|---|---|---:|
-| Support only | Allow | true |
-| Refutation only | Deny | false |
-| Neither | Defer | false |
-| Conflict | Defer | false |
-
-Unknown and conflict therefore share a conservative Boolean result without becoming the same internal state.
+This is a lossy truth projection only. It is not an access-control decision or authorization token.
 
 ## Resource invariant
 

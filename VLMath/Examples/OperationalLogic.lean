@@ -5,12 +5,12 @@ namespace VLMath.Examples
 open VLMath
 open VLMath.Evidence
 
-theorem noEvidenceDefers :
-    Evidence.admission Evidence.noEvidence = Evidence.AdmissionDisposition.defer := by
+theorem noEvidenceHasNeitherStatus :
+    Evidence.status Evidence.noEvidence = Evidence.Status.neither := by
   rfl
 
-theorem conflictingEvidenceDefers :
-    Evidence.admission Evidence.conflict = Evidence.AdmissionDisposition.defer := by
+theorem conflictHasConflictStatus :
+    Evidence.status Evidence.conflict = Evidence.Status.conflict := by
   rfl
 
 theorem conflictIsNotNoEvidence :

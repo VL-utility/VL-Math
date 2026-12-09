@@ -96,8 +96,9 @@ theorem legacyProjection_ofBool (b : Bool) :
 /-- The classical embedding is injective. -/
 theorem ofBool_injective : Function.Injective ofBool := by
   intro a b h
-  have hProjection := congrArg legacyProjection h
-  simpa using hProjection
+  have hs : (ofBool a).supports = (ofBool b).supports :=
+    congrArg Evidence.supports h
+  simpa [ofBool] using hs
 
 /-- Accumulating evidence is commutative. -/
 theorem knowledgeJoin_comm (a b : Evidence) :

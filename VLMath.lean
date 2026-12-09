@@ -49,3 +49,6 @@ import VLMath.Core.SphericalInvariant
 import VLMath.Examples.SphericalInvariant
 import VLMath.Core.SphericalGorenstein
 import VLMath.Examples.SphericalGorenstein
+
+import VLMath.Core.OperationalLogic
+import VLMath.Examples.OperationalLogic

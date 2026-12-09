@@ -47,3 +47,5 @@ import VLMath.Core.FiniteSpectrum
 import VLMath.Examples.FiniteSpectrum
 import VLMath.Core.SphericalInvariant
 import VLMath.Examples.SphericalInvariant
+import VLMath.Core.SphericalGorenstein
+import VLMath.Examples.SphericalGorenstein

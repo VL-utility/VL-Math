@@ -378,6 +378,18 @@ The new indexed representation-family result is documented in [REPRESENTATION_FA
 The existence constructions for perfect predictors, policies, and quotient representatives use classical choice; factor maps and their algebraic laws are verified separately. These results do not claim computable learning, cost-optimality, sensor authenticity, or receiver authorization.
 
 
+**Research contribution — ADE spherical invariant kernel.** The new
+`VLMath.Core.SphericalInvariant` development packages the two Klein degrees
+into an exact rational Laurent kernel, gives a finite lattice-point
+specification for Molien coefficients, and defines exact rational evaluators
+for the proposed spin expressions. Exceptional ADE Laurent triples and
+selected Poincare-sphere reductions are checked in Lean examples. The
+companion Python implementation is dependency-free and is tested against
+an independent coefficient specification across 15 ADE degree pairs and
+half-integer spins from 0 through 10. The remaining spectral reconstruction
+target is documented in [the spherical invariant kernel note]
+(docs/SPHERICAL_INVARIANT_KERNEL.md).
+
 ## 12. Working standard
 
 We should be willing to investigate ideas that initially seem too large, too strange, or too difficult to fit into existing mathematical language. But no idea receives protection from scrutiny because it is ambitious.

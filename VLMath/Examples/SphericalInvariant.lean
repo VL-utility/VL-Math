@@ -77,7 +77,7 @@ theorem poincare_spin_one_expression :
     spinParameter, molienCoefficient, partitionCount, icosahedralDegrees,
     coxeterIndex, residue, constantTerm, quadraticTerm, groupOrder,
     sinhSecondTerm, sinhFourthTerm, normalizedSecondTerm,
-    normalizedFourthTerm]
+    normalizedFourthTerm, Finset.sum_range_succ]
 
 theorem poincare_dirac_eta_expression :
     etaZeroExpression icosahedralDegrees 1 = -(1079 : ℚ) / 720 := by

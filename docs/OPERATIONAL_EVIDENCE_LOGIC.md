@@ -4,18 +4,17 @@
 
 An evidence value is a pair of Boolean coordinates:
 
-[
-E(p)=(s,r)inmathbb{B}	imesmathbb{B}
-]
+\[
+E(p)=(s,r)\in\mathbb{B}\times\mathbb{B}
+\]
 
 The coordinates record support for and refutation of a proposition independently. This creates four distinct states: neither, support only, refutation only, and conflict.
 
 The classical embedding is:
 
-[
-iota(b)=(b,
-eg b)
-]
+\[
+\iota(b)=(b,\neg b)
+\]
 
 The formalization proves that this embedding commutes with negation, conjunction, and disjunction. It also proves that the explicit legacy projection round-trips on the embedded Boolean fragment. The result is a conservative extension of the Boolean truth operations at the evidence-algebra level. Full machine-execution observational equivalence remains a subsequent theorem.
 
@@ -23,27 +22,26 @@ The formalization proves that this embedding commutes with negation, conjunction
 
 The truth-order operations are:
 
-[
+\[
+\neg(s,r)=(r,s)
+\]
 
-eg(s,r)=(r,s)
-]
+\[
+(s_1,r_1)\land(s_2,r_2)
+=(s_1\land s_2,r_1\lor r_2)
+\]
 
-[
-(s_1,r_1)land(s_2,r_2)
-=(s_1land s_2,r_1lor r_2)
-]
-
-[
-(s_1,r_1)lor(s_2,r_2)
-=(s_1lor s_2,r_1land r_2)
-]
+\[
+(s_1,r_1)\lor(s_2,r_2)
+=(s_1\lor s_2,r_1\land r_2)
+\]
 
 Independent evidence is accumulated by the knowledge join:
 
-[
-(s_1,r_1)sqcup_k(s_2,r_2)
-=(s_1lor s_2,r_1lor r_2)
-]
+\[
+(s_1,r_1)\sqcup_k(s_2,r_2)
+=(s_1\lor s_2,r_1\lor r_2)
+\]
 
 Lean proves that this join is commutative, associative, and idempotent. In particular, merging positive support and refutation produces conflict instead of silently replacing either observation.
 
@@ -64,9 +62,9 @@ Unknown and conflict therefore share a conservative Boolean result without becom
 
 The initial machine-state example contains allocated capacity and total capacity. Its allocator returns a new state only when the requested allocation fits. Lean proves that every successful allocation preserves:
 
-[
-operatorname{used}(s)leqoperatorname{capacity}(s)
-]
+\[
+\operatorname{used}(s)\leq\operatorname{capacity}(s)
+\]
 
 This is a deliberately small kernel theorem. It does not yet claim to verify a full process scheduler, physical memory manager, or operating-system implementation.
 

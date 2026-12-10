@@ -108,6 +108,15 @@ These are distinct modalities, not two names for ordinary transition
 reachability. One successful branch establishes a may-property. A single
 unsuccessful or task-violating branch defeats the corresponding must-property.
 
+The Lean theorems make the relationship exact:
+
+- mustSatisfy_implies_maySatisfy uses trace_exists to prove that must
+  satisfaction cannot hold vacuously over an empty branch set;
+- maySatisfy_not_must_of_incomplete_branch proves that a task may be
+  achievable while the corresponding must claim fails whenever another
+  possible branch does not complete.
+
+
 The relations mayEquivalent and mustEquivalent compare all finite action
 words and all trace tasks under their respective modalities.
 mayMustEquivalent packages both conditions without identifying them.

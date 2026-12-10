@@ -138,13 +138,17 @@ receiver committed*.
   for pure operations. Its content-addressed result artifact and journal
   recovery instantiate the result/receipt/replay side of this contract.
 - **The Virtual Layer:** its authority path requires intent persistence
-  before effect and receipt commitment after effect. Receiver-owned
-  admission, effect ledgers, and CAS epochs supply the concrete authority
-  that verifies the abstract effect witness.
-- **E-CPU:** durable seed-commit journals bind request identity, fingerprint,
-  result, and host snapshot in a hash-chained fsynced record. Receiver-only
-  recovery tests exercise replay after a committed effect without re-entering
-  the replacement backend.
+  before effect and receipt commitment after effect. `EffectLedger` separates
+  the outer request journal from the effect owner's durable receipt. Its
+  `effect_intent_builder` maps pipeline input and source/target Ground
+  fingerprints into the effect owner's typed payload.
+- **E-CPU:** in addition to hash-chained seed-commit journals, the
+  `FencedGroundEffectReceiver` now implements the structural
+  `execute_or_replay` / `verify_receipt` contract. It recomputes the
+  outer `vl.wal-intent.v1` digest, checks the typed `PublishedGroundEffect`
+  claim against the installed receiver fence, and atomically persists the
+  intent binding, effect log, register mutation, and protocol receipt in one
+  SQLite transaction.
 - **VL-Math nondeterministic operational quotient:** supplies the allowed
   successor relation from which the request's allowed-result predicate can
   be instantiated.
@@ -156,6 +160,27 @@ receiver committed*.
 The formal specification does not assert that these repositories already
 share one wire format or transaction implementation. It provides a common
 mathematical contract for an eventual adapter layer.
+
+### Two identities, one bound request
+
+A pipeline's outer operation ID and the resource owner's semantic effect ID
+need not be equal. Let (i) be the outer request identity and (e) the
+semantic identity of the resource claim. The request descriptor carries the
+claim, and the outer intent digest binds both (i) and the complete descriptor.
+The resource owner then deduplicates the actual effect under (e):
+
+[
+D = H_{\text{intent}}(i, \text{descriptor}(r)),
+\qquad
+R_{\text{resource}} = H_{\text{effect}}(e, \text{claim}).
+]
+
+The outer commit receipt binds (i), (D), the selected result, and the
+resource effect receipt. This prevents an outer retry from changing its
+request while allowing the resource to retain its own stable operation
+identity. E-CPU's adapter implements this split; the Virtual Layer's stage
+intent builder supplies the complete descriptor payload.
+
 
 ## 6. Exact scope and remaining obligations
 

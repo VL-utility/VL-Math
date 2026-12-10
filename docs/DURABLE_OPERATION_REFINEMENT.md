@@ -111,6 +111,17 @@ land
 Delta(s,a,s').
 ]
 
+The module provides the adapter predicate
+`NondeterministicDurableBridge.admittedSuccessorResult` for this case:
+
+\[
+\operatorname{Allowed}(s,a,s')
+\iff
+\operatorname{Admits}(P(s,a))
+\land
+\Delta(s,a,s').
+\]
+
 A receiver may select one such successor as the operation result. The
 durable lifecycle then binds that selected result to a receipt. This does not
 collapse the specification's other possible successors: the nondeterministic

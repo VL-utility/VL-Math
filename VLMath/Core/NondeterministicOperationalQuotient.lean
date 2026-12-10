@@ -195,7 +195,7 @@ theorem invariant_preserved_by_every_successful_branch
       intro initial final hInitial hExecution
       cases hExecution with
       | step next final hAdmitted hSuccessor hContinuation =>
-          apply ih next final
+          apply ih (initial := next) (final := final)
           · exact I.transition_preserves initial action next
               hInitial hAdmitted hSuccessor
           · exact hContinuation

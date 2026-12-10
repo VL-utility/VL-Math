@@ -71,8 +71,8 @@ inductive trace
         ∀ next, ¬ M.transition state action next) :
       trace M (action :: rest) state
         (.unavailable (M.observe state) (M.permission state action))
-  | performed {state next : State} {action : Action} {rest : List Action}
-      {continuation : OperationalTrace View}
+  | performed {state : State} {action : Action} {rest : List Action}
+      (next : State) (continuation : OperationalTrace View)
       (hAdmitted :
         Evidence.admitsOperation (M.permission state action) = true)
       (hSuccessor : M.transition state action next)
@@ -95,7 +95,7 @@ theorem trace_exists
   induction actions with
   | nil =>
       intro state
-      exact ⟨.terminal (M.observe state), trace.terminal M state⟩
+      exact ⟨.terminal (M.observe state), trace.terminal state⟩
   | cons action rest ih =>
       intro state
       let permission := M.permission state action
@@ -104,15 +104,15 @@ theorem trace_exists
         · obtain ⟨next, hSuccessor⟩ := hHasSuccessor
           obtain ⟨continuation, hContinuation⟩ := ih next
           exact ⟨.performed (M.observe state) permission continuation,
-            trace.performed M hAdmitted hSuccessor hContinuation⟩
+            trace.performed next continuation hAdmitted hSuccessor hContinuation⟩
         · have hNoSuccessor :
               ∀ next, ¬ M.transition state action next := by
             intro next hNext
             exact hHasSuccessor ⟨next, hNext⟩
           exact ⟨.unavailable (M.observe state) permission,
-            trace.unavailable M hAdmitted hNoSuccessor⟩
+            trace.unavailable hAdmitted hNoSuccessor⟩
       · exact ⟨.refused (M.observe state) permission,
-          trace.refused M hAdmitted⟩
+          trace.refused hAdmitted⟩
 
 /--
 May satisfaction: at least one possible execution completes and satisfies
@@ -196,7 +196,7 @@ structure OperationalBisimulationCertificate
 
 namespace OperationalBisimulationCertificate
 
-variable (M : NondeterministicPartialOperationalSystem State Action View)
+variable {M : NondeterministicPartialOperationalSystem State Action View}
 variable (Q : OperationalBisimulationCertificate M)
 
 /-- The quotient state space certified by Q. -/
@@ -224,7 +224,7 @@ theorem trace_matches
       cases hTrace
       obtain ⟨hObserve, _⟩ := Q.bisimulation left right hRelated
       exact ⟨.terminal (M.observe right),
-        trace.terminal M right,
+        trace.terminal right,
         by simp [hObserve]⟩
   | cons action rest ih =>
       intro left right hRelated leftTrace hTrace
@@ -237,7 +237,7 @@ theorem trace_matches
               Evidence.admitsOperation (M.permission right action) ≠ true := by
             simpa [hPermission] using hRefused
           exact ⟨.refused (M.observe right) (M.permission right action),
-            trace.refused M hRefusedRight,
+            trace.refused hRefusedRight,
             by simp [hObserve, hPermission]⟩
       | unavailable hAdmitted hNoSuccessor =>
           obtain ⟨hObserve, hActions⟩ :=
@@ -254,9 +254,9 @@ theorem trace_matches
               hBackward nextRight hNextRight
             exact hNoSuccessor nextLeft hNextLeft
           exact ⟨.unavailable (M.observe right) (M.permission right action),
-            trace.unavailable M hAdmittedRight hNoSuccessorRight,
+            trace.unavailable hAdmittedRight hNoSuccessorRight,
             by simp [hObserve, hPermission]⟩
-      | performed nextLeft hAdmitted hSuccessor hContinuation =>
+      | performed nextLeft leftContinuation hAdmitted hSuccessor hContinuation =>
           obtain ⟨hObserve, hActions⟩ :=
             Q.bisimulation left right hRelated
           obtain ⟨hPermission, hMatch⟩ := hActions action
@@ -267,10 +267,10 @@ theorem trace_matches
           obtain ⟨nextRight, hSuccessorRight, hRelatedNext⟩ :=
             hForward nextLeft hSuccessor
           obtain ⟨rightContinuation, hRightContinuation, hContinuationEq⟩ :=
-            ih nextLeft nextRight hRelatedNext _ hContinuation
+            ih nextLeft nextRight hRelatedNext leftContinuation hContinuation
           exact ⟨.performed (M.observe right) (M.permission right action)
               rightContinuation,
-            trace.performed M hAdmittedRight hSuccessorRight hRightContinuation,
+            trace.performed nextRight rightContinuation hAdmittedRight hSuccessorRight hRightContinuation,
             by simp [hObserve, hPermission, hContinuationEq]⟩
 
 /-- Bisimulation preserves all may-satisfaction queries. -/

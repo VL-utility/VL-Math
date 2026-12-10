@@ -323,23 +323,25 @@ theorem publish_published_idempotent
     some (.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) := rfl
 
-/--
-No recoverable result is exposed before commit. In particular, an applied
-effect without a commit receipt cannot be mistaken for a committed result.
+ /--
+An effect-applied but uncommitted phase does not expose a recoverable result.
+The effect witness is not treated as a commit receipt.
 -/
-theorem recover_uncommitted_is_none :
-    ∀ phase : DurableOperationPhase spec request,
-      (∀ result effectReceipt resultAllowed effectVerified,
-        phase ≠ .effectApplied
-          (match phase with
-           | .effectApplied intentReceipt _ _ _ _ _ => intentReceipt
-           | _ => Classical.choice (Nonempty IntentReceipt))
-          (by
-            cases phase <;> simp)
-          result effectReceipt resultAllowed effectVerified) →
-      True := by
-  intro _ _
-  trivial
+theorem recover_effectApplied_is_none
+    (intentReceipt : IntentReceipt)
+    (intentVerified : spec.verifyIntent request intentReceipt)
+    (result : Result)
+    (effectReceipt : EffectReceipt)
+    (resultAllowed : spec.allowedResult request result)
+    (effectVerified : spec.verifyEffect request result effectReceipt) :
+    recover (.effectApplied intentReceipt intentVerified result effectReceipt
+      resultAllowed effectVerified) = none := rfl
+
+/-- An intent-only phase does not expose a recoverable result. -/
+theorem recover_intentPersisted_is_none
+    (intentReceipt : IntentReceipt)
+    (intentVerified : spec.verifyIntent request intentReceipt) :
+    recover (.intentPersisted intentReceipt intentVerified) = none := rfl
 
 end DurableOperationPhase
 

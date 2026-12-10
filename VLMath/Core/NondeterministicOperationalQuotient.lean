@@ -267,7 +267,7 @@ theorem trace_matches
           obtain ⟨nextRight, hSuccessorRight, hRelatedNext⟩ :=
             hForward nextLeft hSuccessor
           obtain ⟨rightContinuation, hRightContinuation, hContinuationEq⟩ :=
-            ih nextLeft nextRight hRelatedNext leftContinuation hContinuation
+            @ih nextLeft nextRight hRelatedNext leftContinuation hContinuation
           exact ⟨.performed (M.observe right) (M.permission right action)
               rightContinuation,
             trace.performed nextRight rightContinuation hAdmittedRight hSuccessorRight hRightContinuation,

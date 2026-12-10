@@ -238,7 +238,7 @@ theorem quotientAction_respects
   have hPermission :=
     M.permission_eq_of_futureEquivalent h action
   by_cases hAdmit :
-      Evidence.admitsOperation (M.permission left action)
+      Evidence.admitsOperation (M.permission left action) = true
   · have hAdmitRight :
         Evidence.admitsOperation (M.permission right action) = true := by
       rw [← hPermission]
@@ -264,7 +264,7 @@ theorem quotientAction_respects
         simp [hPermission, hAdmit, hAdmitRight,
           hLeft, hRight, hQuotient]
   · have hNotAdmitRight :
-        ¬ Evidence.admitsOperation (M.permission right action) = true := by
+        Evidence.admitsOperation (M.permission right action) ≠ true := by
       simpa [hPermission] using hAdmit
     simp [hPermission, hAdmit, hNotAdmitRight]
 
@@ -362,7 +362,7 @@ theorem invariant_preserved_by_run
       exact hInitial
   | cons action rest ih =>
       by_cases hAdmit :
-          Evidence.admitsOperation (M.permission initial action)
+          Evidence.admitsOperation (M.permission initial action) = true
       · cases hStep : M.transition initial action with
         | none =>
             simp [runState, hAdmit, hStep] at hRun

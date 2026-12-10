@@ -199,7 +199,7 @@ theorem successor_equivalent_of_futureEquivalent
   cases hRight : M.transition right action with
   | none =>
       have hTrace := h [action]
-      simp [trace, hPermission, hAdmit, hAdmitRight, hLeft, hRight] at hTrace
+      simp [trace, hPermission, hAdmitRight, hLeft, hRight] at hTrace
   | some nextRight =>
       refine ⟨nextRight, rfl, ?_⟩
       intro word
@@ -250,9 +250,9 @@ theorem quotientAction_respects
           | none => rfl
           | some nextRight =>
               have hTrace := h [action]
-              simp [trace, hPermission, hAdmit, hAdmitRight,
+              simp [trace, hPermission, hAdmitRight,
                 hLeft, hStepRight] at hTrace
-        simp [hPermission, hAdmit, hAdmitRight, hLeft, hRight]
+        simp [hPermission, hAdmitRight, hRight]
     | some nextLeft =>
         obtain ⟨nextRight, hRight, hFuture⟩ :=
           M.successor_equivalent_of_futureEquivalent
@@ -261,12 +261,12 @@ theorem quotientAction_respects
             Quotient.mk M.futureSetoid nextLeft =
               Quotient.mk M.futureSetoid nextRight :=
           Quotient.sound hFuture
-        simp [hPermission, hAdmit, hAdmitRight,
-          hLeft, hRight, hQuotient]
+        simp [hPermission, hAdmitRight,
+          hRight, hQuotient]
   · have hNotAdmitRight :
         Evidence.admitsOperation (M.permission right action) ≠ true := by
       simpa [hPermission] using hAdmit
-    simp [hPermission, hAdmit, hNotAdmitRight]
+    simp [hPermission, hNotAdmitRight]
 
 /--
 The quotient state space identifies precisely those states with the same

@@ -112,7 +112,27 @@ The relations mayEquivalent and mustEquivalent compare all finite action
 words and all trace tasks under their respective modalities.
 mayMustEquivalent packages both conditions without identifying them.
 
-## 4. Why trace equivalence alone is insufficient for a quotient
+## 4. Invariants across every successful branch
+
+The new relation executes records a successful path from an initial state to
+a final state. Its derivations branch over every successor admitted by the
+transition relation.
+
+An OperationalInvariant supplies a preservation obligation for each
+admitted successor. The theorem
+invariant_preserved_by_every_successful_branch proves that every final state
+reachable by any successful finite branch satisfies the invariant whenever
+the initial state does.
+
+This is stronger than checking one selected path. The final state is
+universally quantified by the execution relation, so no nondeterministic
+successor can be omitted from the preservation argument.
+
+Refused and unavailable branches do not produce a successful final state.
+Their failure remains visible in the operational trace and defeats a must
+completion task.
+
+## 5. Why trace equivalence alone is insufficient for a quotient
 
 For nondeterministic transitions, matching one successful trace is not enough
 to define a quotient transition. The quotient must preserve the entire
@@ -136,7 +156,7 @@ supply an equivalence relation and prove that the actual transition relation
 respects it. A merely observationally plausible partition is not accepted as
 a quotient.
 
-## 5. Trace preservation
+## 6. Trace preservation
 
 OperationalBisimulationCertificate.trace_matches proves that every
 possible finite trace from one representative has an exactly equal trace from
@@ -154,7 +174,7 @@ From this result, the development proves:
 - bisimulation_preserves_must: every certified equivalence class preserves
   the complete must-future task semantics.
 
-## 6. The branching quotient action
+## 7. The branching quotient action
 
 For a certified equivalence \(R\), the successor-class set for state \(x\)
 and action \(a\) is:
@@ -188,7 +208,7 @@ This is the main branching quotient result: a candidate state compression is
 accepted only when it preserves the observable state, the operation evidence,
 and the complete set of possible successor classes.
 
-## 7. Cross-repository connection
+## 8. Cross-repository connection
 
 - **VL-Math:** the existing deterministic partial quotient remains the
   deterministic foundation. This module supplies the relational transition
@@ -214,7 +234,7 @@ and the complete set of possible successor classes.
   candidates or transition models. The Setoid and bisimulation certificate
   give an independent mathematical acceptance condition.
 
-## 8. Scope and unresolved mathematics
+## 9. Scope and unresolved mathematics
 
 The present formalization assumes:
 

@@ -415,4 +415,129 @@ theorem descriptor_eq_of_same_identity_and_compatible
 
 end DurableRequest
 
+
+/--
+A durable pipeline operation can refer to a receiver-owned semantic effect.
+
+The caller identity answers "which request is being retried?" The effect
+identity answers "which resource mutation is being deduplicated?" They need
+not be equal: two pipeline requests can legitimately converge on the same
+published resource effect. The effect descriptor is the immutable meaning
+bound to that resource identity.
+-/
+structure DurableEffectBinding
+    (OperationIdentity : Type v)
+    (EffectIdentity : Type w)
+    (OperationDescriptor : Type x)
+    (EffectDescriptor : Type y) where
+  operationId : OperationIdentity
+  effectId : EffectIdentity
+  operationDescriptor : OperationDescriptor
+  effectDescriptor : EffectDescriptor
+
+namespace DurableEffectBinding
+
+variable
+    {OperationIdentity : Type v}
+    {EffectIdentity : Type w}
+    {OperationDescriptor : Type x}
+    {EffectDescriptor : Type y}
+
+/--
+Two durable bindings may coexist exactly when neither identity is
+reinterpreted:
+
+* reusing an operation identity preserves its complete request/effect binding;
+* reusing an effect identity preserves the receiver-side effect descriptor.
+
+Different operation identities may share one effect identity when the
+receiver-side descriptor is equal.
+-/
+def compatible
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor) : Prop :=
+  (left.operationId ≠ right.operationId ∨
+    (left.effectId = right.effectId ∧
+      left.operationDescriptor = right.operationDescriptor ∧
+      left.effectDescriptor = right.effectDescriptor)) ∧
+  (left.effectId ≠ right.effectId ∨
+    left.effectDescriptor = right.effectDescriptor)
+
+/-- Reusing one caller identity forces the same effect key and both descriptors. -/
+theorem same_operation_preserves_binding
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (sameOperation : left.operationId = right.operationId)
+    (valid : compatible left right) :
+    left.effectId = right.effectId ∧
+      left.operationDescriptor = right.operationDescriptor ∧
+      left.effectDescriptor = right.effectDescriptor := by
+  rcases valid with ⟨operationCompatible, _⟩
+  rcases operationCompatible with different | same
+  · exact False.elim (different sameOperation)
+  · exact same
+
+/-- Reusing one resource effect identity forces the exact same effect descriptor. -/
+theorem same_effect_preserves_descriptor
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (sameEffect : left.effectId = right.effectId)
+    (valid : compatible left right) :
+    left.effectDescriptor = right.effectDescriptor := by
+  rcases valid with ⟨_, effectCompatible⟩
+  rcases effectCompatible with different | same
+  · exact False.elim (different sameEffect)
+  · exact same
+
+/--
+Different pipeline operation IDs may share the same semantic receiver effect.
+The caller descriptors may differ; the resource effect descriptor may not.
+-/
+theorem distinct_operations_may_share_effect
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (differentOperations : left.operationId ≠ right.operationId)
+    (sameEffect : left.effectId = right.effectId)
+    (sameEffectDescriptor :
+      left.effectDescriptor = right.effectDescriptor) :
+    compatible left right := by
+  constructor
+  · exact Or.inl differentOperations
+  · exact Or.inr sameEffectDescriptor
+
+/-- One caller identity cannot be rebound to a different resource effect identity. -/
+theorem operation_identity_cannot_change_effect
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (sameOperation : left.operationId = right.operationId)
+    (differentEffects : left.effectId ≠ right.effectId) :
+    ¬ compatible left right := by
+  intro valid
+  rcases valid with ⟨operationCompatible, _⟩
+  rcases operationCompatible with different | same
+  · exact different sameOperation
+  · exact differentEffects same.1
+
+/-- A semantic effect identity cannot be rebound to a different effect descriptor. -/
+theorem effect_identity_cannot_change_descriptor
+    (left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (sameEffect : left.effectId = right.effectId)
+    (differentDescriptors :
+      left.effectDescriptor ≠ right.effectDescriptor) :
+    ¬ compatible left right := by
+  intro valid
+  rcases valid with ⟨_, effectCompatible⟩
+  rcases effectCompatible with different | same
+  · exact different sameEffect
+  · exact differentDescriptors same
+
+end DurableEffectBinding
+
 end VLMath

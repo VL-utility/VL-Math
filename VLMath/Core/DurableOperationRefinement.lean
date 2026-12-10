@@ -299,7 +299,7 @@ def publish :
       resultAllowed effectVerified commitReceipt receiptBound =>
       some (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
         resultAllowed effectVerified commitReceipt receiptBound)
-  | .published intentReceipt intentVerified result effectReceipt
+  | DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound =>
       some (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
         resultAllowed effectVerified commitReceipt receiptBound)

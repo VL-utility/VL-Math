@@ -52,3 +52,5 @@ import VLMath.Examples.SphericalGorenstein
 
 import VLMath.Core.OperationalLogic
 import VLMath.Examples.OperationalLogic
+
+import VLMath.Core.OperationalQuotient

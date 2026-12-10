@@ -11,15 +11,15 @@ An operation is admitted by this evidence policy only when support is present
 and refutation is absent. This is a fail-closed policy over the four evidence
 states; it does not authenticate the source of evidence or grant host authority.
 -/
-def admitsOperation (e : Evidence) : Prop :=
-  e.supports = true ∧ e.refutes = false
+def admitsOperation (e : Evidence) : Bool :=
+  e.supports && !e.refutes
 
 /-- Exactly the support-only evidence state is admitted by this policy. -/
 theorem admitsOperation_iff_supportOnly (e : Evidence) :
-    admitsOperation e ↔ status e = Status.supportOnly := by
+    admitsOperation e = true ↔ status e = Status.supportOnly := by
   cases e with
   | mk supports refutes =>
-      cases supports <;> cases refutes <;> rfl
+      cases supports <;> cases refutes <;> decide
 
 end Evidence
 
@@ -97,7 +97,7 @@ def trace (M : PartialOperationalSystem State Action View) :
   | [], state => .terminal (M.observe state)
   | action :: rest, state =>
       let permission := M.permission state action
-      if Evidence.admitsOperation permission then
+      if Evidence.admitsOperation permission = true then
         match M.transition state action with
         | none => .unavailable (M.observe state) permission
         | some next =>
@@ -119,7 +119,7 @@ theorem initialPermission_trace_singleton
     (state : State) (action : Action) :
     (M.trace [action] state).initialPermission =
       some (M.permission state action) := by
-  by_cases hAdmit : Evidence.admitsOperation (M.permission state action)
+  by_cases hAdmit : Evidence.admitsOperation (M.permission state action) = true
   · cases hStep : M.transition state action <;>
       simp [trace, hAdmit, hStep, OperationalTrace.initialPermission]
   · simp [trace, hAdmit, OperationalTrace.initialPermission]
@@ -185,7 +185,7 @@ theorem successor_equivalent_of_futureEquivalent
     {left right nextLeft : State}
     (h : M.futureEquivalent left right)
     (action : Action)
-    (hAdmit : Evidence.admitsOperation (M.permission left action))
+    (hAdmit : Evidence.admitsOperation (M.permission left action) = true)
     (hLeft : M.transition left action = some nextLeft) :
     ∃ nextRight,
       M.transition right action = some nextRight ∧
@@ -193,7 +193,7 @@ theorem successor_equivalent_of_futureEquivalent
   have hPermission :=
     M.permission_eq_of_futureEquivalent h action
   have hAdmitRight :
-      Evidence.admitsOperation (M.permission right action) := by
+      Evidence.admitsOperation (M.permission right action) = true := by
     rw [← hPermission]
     exact hAdmit
   cases hRight : M.transition right action with
@@ -226,12 +226,12 @@ theorem quotientAction_respects
     {left right : State}
     (h : M.futureEquivalent left right) :
     (M.permission left action,
-      if Evidence.admitsOperation (M.permission left action) then
+      if Evidence.admitsOperation (M.permission left action) = true then
         Option.map (Quotient.mk M.futureSetoid)
           (M.transition left action)
       else none) =
     (M.permission right action,
-      if Evidence.admitsOperation (M.permission right action) then
+      if Evidence.admitsOperation (M.permission right action) = true then
         Option.map (Quotient.mk M.futureSetoid)
           (M.transition right action)
       else none) := by
@@ -240,7 +240,7 @@ theorem quotientAction_respects
   by_cases hAdmit :
       Evidence.admitsOperation (M.permission left action)
   · have hAdmitRight :
-        Evidence.admitsOperation (M.permission right action) := by
+        Evidence.admitsOperation (M.permission right action) = true := by
       rw [← hPermission]
       exact hAdmit
     cases hLeft : M.transition left action with
@@ -264,7 +264,7 @@ theorem quotientAction_respects
         simp [hPermission, hAdmit, hAdmitRight,
           hLeft, hRight, hQuotient]
   · have hNotAdmitRight :
-        ¬ Evidence.admitsOperation (M.permission right action) := by
+        ¬ Evidence.admitsOperation (M.permission right action) = true := by
       simpa [hPermission] using hAdmit
     simp [hPermission, hAdmit, hNotAdmitRight]
 
@@ -290,7 +290,7 @@ def quotientAction
     (fun state =>
       let permission := M.permission state action
       (permission,
-        if Evidence.admitsOperation permission then
+        if Evidence.admitsOperation permission = true then
           Option.map (Quotient.mk M.futureSetoid)
             (M.transition state action)
         else none))
@@ -304,7 +304,7 @@ def quotientAction
     (action : Action) (state : State) :
     M.quotientAction action (Quotient.mk M.futureSetoid state) =
       (M.permission state action,
-        if Evidence.admitsOperation (M.permission state action) then
+        if Evidence.admitsOperation (M.permission state action) = true then
           Option.map (Quotient.mk M.futureSetoid)
             (M.transition state action)
         else none) := by
@@ -318,7 +318,7 @@ def runState (M : PartialOperationalSystem State Action View) :
     List Action → State → Option State
   | [], state => some state
   | action :: rest, state =>
-      if Evidence.admitsOperation (M.permission state action) then
+      if Evidence.admitsOperation (M.permission state action) = true then
         match M.transition state action with
         | none => none
         | some next => runState M rest next
@@ -336,7 +336,7 @@ structure OperationalInvariant
   transition_preserves :
     ∀ state action next,
       holds state →
-      Evidence.admitsOperation (M.permission state action) →
+      Evidence.admitsOperation (M.permission state action) = true →
       M.transition state action = some next →
       holds next
 

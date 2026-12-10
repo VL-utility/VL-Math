@@ -504,10 +504,12 @@ theorem distinct_operations_may_share_effect
     (sameEffect : left.effectId = right.effectId)
     (sameEffectDescriptor :
       left.effectDescriptor = right.effectDescriptor) :
-    compatible left right := by
+    compatible left right ∧ left.effectId = right.effectId := by
   constructor
-  · exact Or.inl differentOperations
-  · exact Or.inr sameEffectDescriptor
+  · constructor
+    · exact Or.inl differentOperations
+    · exact Or.inr sameEffectDescriptor
+  · exact sameEffect
 
 /-- Every binding is compatible with itself. -/
 theorem compatible_reflexive

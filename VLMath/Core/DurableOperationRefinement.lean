@@ -253,9 +253,9 @@ variable
     {IntentReceipt : Type y}
     {EffectReceipt : Type z}
     {CommitReceipt : Type q}
-    (spec : DurableOperationSpec Request Identity Descriptor Result
-      IntentReceipt EffectReceipt CommitReceipt)
-    (request : Request)
+    {spec : DurableOperationSpec Request Identity Descriptor Result
+      IntentReceipt EffectReceipt CommitReceipt}
+    {request : Request}
 
 /--
 Recovery exposes a result only after its commit receipt exists.

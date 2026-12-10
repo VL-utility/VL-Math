@@ -299,7 +299,10 @@ def publish :
       resultAllowed effectVerified commitReceipt receiptBound =>
       some (.published intentReceipt intentVerified result effectReceipt
         resultAllowed effectVerified commitReceipt receiptBound)
-  | phase@(.published _ _ _ _ _ _ _ _) => some phase
+  | .published intentReceipt intentVerified result effectReceipt
+      resultAllowed effectVerified commitReceipt receiptBound =>
+      some (.published intentReceipt intentVerified result effectReceipt
+        resultAllowed effectVerified commitReceipt receiptBound)
   | _ => none
 
 /-- A committed phase is recoverable with its exact chosen result and receipt. -/
@@ -358,7 +361,7 @@ theorem publish_published_idempotent
     some (.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) := rfl
 
- /--
+/--
 An effect-applied but uncommitted phase does not expose a recoverable result.
 The effect witness is not treated as a commit receipt.
 -/

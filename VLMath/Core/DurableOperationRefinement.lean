@@ -267,10 +267,10 @@ effect-applied-but-uncommitted phase does not publish a recoverable result.
 def recover :
     DurableOperationPhase spec request →
       Option (RecoveredDurableOperation spec request)
-  | .unprepared => none
-  | .intentPersisted _ _ => none
-  | .effectApplied _ _ _ _ _ _ => none
-  | .committed _ _ result effectReceipt _ _ commitReceipt _ =>
+  | DurableOperationPhase.unprepared => none
+  | DurableOperationPhase.intentPersisted _ _ => none
+  | DurableOperationPhase.effectApplied _ _ _ _ _ _ => none
+  | DurableOperationPhase.committed _ _ result effectReceipt _ _ commitReceipt _ =>
       some {
         operationId := spec.identity request
         descriptor := spec.descriptor request
@@ -278,7 +278,7 @@ def recover :
         effectReceipt := effectReceipt
         commitReceipt := commitReceipt
       }
-  | .published _ _ result effectReceipt _ _ commitReceipt _ =>
+  | DurableOperationPhase.published _ _ result effectReceipt _ _ commitReceipt _ =>
       some {
         operationId := spec.identity request
         descriptor := spec.descriptor request
@@ -295,13 +295,13 @@ publication idempotent without reapplying the effect.
 def publish :
     DurableOperationPhase spec request →
       Option (DurableOperationPhase spec request)
-  | .committed intentReceipt intentVerified result effectReceipt
+  | DurableOperationPhase.committed intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound =>
-      some (.published intentReceipt intentVerified result effectReceipt
+      some (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
         resultAllowed effectVerified commitReceipt receiptBound)
   | .published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound =>
-      some (.published intentReceipt intentVerified result effectReceipt
+      some (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
         resultAllowed effectVerified commitReceipt receiptBound)
   | _ => none
 
@@ -317,7 +317,7 @@ theorem recover_committed
     (receiptBound :
       commitReceipt =
         spec.commitReceipt request intentReceipt result effectReceipt) :
-    recover (.committed intentReceipt intentVerified result effectReceipt
+    recover (DurableOperationPhase.committed intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) =
     some {
       operationId := spec.identity request
@@ -339,9 +339,9 @@ theorem recover_published_eq_committed
     (receiptBound :
       commitReceipt =
         spec.commitReceipt request intentReceipt result effectReceipt) :
-    recover (.published intentReceipt intentVerified result effectReceipt
+    recover (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) =
-    recover (.committed intentReceipt intentVerified result effectReceipt
+    recover (DurableOperationPhase.committed intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) := rfl
 
 /-- Publishing an already-published phase is an idempotent replay. -/
@@ -356,9 +356,9 @@ theorem publish_published_idempotent
     (receiptBound :
       commitReceipt =
         spec.commitReceipt request intentReceipt result effectReceipt) :
-    publish (.published intentReceipt intentVerified result effectReceipt
+    publish (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) =
-    some (.published intentReceipt intentVerified result effectReceipt
+    some (DurableOperationPhase.published intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified commitReceipt receiptBound) := rfl
 
 /--
@@ -372,14 +372,14 @@ theorem recover_effectApplied_is_none
     (effectReceipt : EffectReceipt)
     (resultAllowed : spec.allowedResult request result)
     (effectVerified : spec.verifyEffect request result effectReceipt) :
-    recover (.effectApplied intentReceipt intentVerified result effectReceipt
+    recover (DurableOperationPhase.effectApplied intentReceipt intentVerified result effectReceipt
       resultAllowed effectVerified) = none := rfl
 
 /-- An intent-only phase does not expose a recoverable result. -/
 theorem recover_intentPersisted_is_none
     (intentReceipt : IntentReceipt)
     (intentVerified : spec.verifyIntent request intentReceipt) :
-    recover (.intentPersisted intentReceipt intentVerified) = none := rfl
+    recover (DurableOperationPhase.intentPersisted intentReceipt intentVerified) = none := rfl
 
 end DurableOperationPhase
 

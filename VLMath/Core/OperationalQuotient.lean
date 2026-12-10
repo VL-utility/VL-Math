@@ -201,7 +201,7 @@ theorem successor_equivalent_of_futureEquivalent
       have hTrace := h [action]
       simp [trace, hPermission, hAdmit, hAdmitRight, hLeft, hRight] at hTrace
   | some nextRight =>
-      refine ⟨nextRight, hRight, ?_⟩
+      refine ⟨nextRight, rfl, ?_⟩
       intro word
       have hTrace := h (action :: word)
       have hContinuation :=

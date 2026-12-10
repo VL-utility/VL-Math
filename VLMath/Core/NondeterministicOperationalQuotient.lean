@@ -136,6 +136,70 @@ def mustSatisfy
     (task : OperationalTrace View → Prop) : Prop :=
   ∀ result, M.trace actions state result → result.satisfies task
 
+
+
+/--
+A successful execution branch for a finite action word.
+
+Unlike trace, executes records only branches in which every operation was
+admitted and every selected transition has a successor. Nondeterministic
+branching is represented by the multiple possible derivations of this relation.
+-/
+inductive executes
+    (M : NondeterministicPartialOperationalSystem State Action View) :
+    List Action → State → State → Prop where
+  | nil (state : State) :
+      executes M [] state state
+  | step {state : State} {action : Action} {rest : List Action}
+      (next final : State)
+      (hAdmitted :
+        Evidence.admitsOperation (M.permission state action) = true)
+      (hSuccessor : M.transition state action next)
+      (hContinuation : executes M rest next final) :
+      executes M (action :: rest) state final
+
+/--
+An operational invariant is preserved by every admitted successor, not only
+by one selected deterministic transition.
+-/
+structure OperationalInvariant
+    (M : NondeterministicPartialOperationalSystem State Action View) where
+  holds : State → Prop
+  transition_preserves :
+    ∀ state action next,
+      holds state →
+      Evidence.admitsOperation (M.permission state action) = true →
+      M.transition state action next →
+      holds next
+
+/--
+Every successful branch of every finite action word preserves the invariant.
+
+The final state is universally quantified by the execution relation: the
+theorem applies independently to every possible nondeterministic path.
+-/
+theorem invariant_preserved_by_every_successful_branch
+    (M : NondeterministicPartialOperationalSystem State Action View)
+    (I : M.OperationalInvariant) :
+    ∀ {actions initial final},
+      I.holds initial →
+      M.executes actions initial final →
+      I.holds final := by
+  intro actions
+  induction actions with
+  | nil =>
+      intro initial final hInitial hExecution
+      cases hExecution
+      exact hInitial
+  | cons action rest ih =>
+      intro initial final hInitial hExecution
+      cases hExecution with
+      | step next final hAdmitted hSuccessor hContinuation =>
+          apply ih next final
+          · exact I.transition_preserves initial action next
+              hInitial hAdmitted hSuccessor
+          · exact hContinuation
+
 /-- May future equivalence: the same tasks are achievable on at least one branch. -/
 def mayEquivalent
     (M : NondeterministicPartialOperationalSystem State Action View)

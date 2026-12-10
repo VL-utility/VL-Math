@@ -509,6 +509,93 @@ theorem distinct_operations_may_share_effect
   · exact Or.inl differentOperations
   · exact Or.inr sameEffectDescriptor
 
+/-- Every binding is compatible with itself. -/
+theorem compatible_reflexive
+    (binding :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor) :
+    compatible binding binding := by
+  constructor
+  · exact Or.inr ⟨rfl, rfl, rfl⟩
+  · exact Or.inr rfl
+
+/-- Compatibility is symmetric, so registry order does not change admission. -/
+theorem compatible_symmetric
+    {left right :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor}
+    (valid : compatible left right) :
+    compatible right left := by
+  constructor
+  · rcases valid.1 with different | same
+    · exact Or.inl (fun reverse => different reverse.symm)
+    · exact Or.inr ⟨same.1.symm, same.2.1.symm, same.2.2.symm⟩
+  · rcases valid.2 with different | same
+    · exact Or.inl (fun reverse => different reverse.symm)
+    · exact Or.inr same.symm
+
+/-- A registry is well-formed when no pair reinterprets either identity. -/
+def wellFormed
+    (registry :
+      List (DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)) : Prop :=
+  ∀ left, left ∈ registry →
+    ∀ right, right ∈ registry →
+      compatible left right
+
+/-- The candidate is safe to append when it agrees with every existing binding. -/
+def admits
+    (registry :
+      List (DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor))
+    (candidate :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor) : Prop :=
+  ∀ existing, existing ∈ registry → compatible candidate existing
+
+/--
+Checking a candidate against the existing registry is sufficient to preserve
+the global identity invariant when the binding is appended.
+-/
+theorem append_preserves_wellFormed
+    (registry :
+      List (DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor))
+    (candidate :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (registryValid : wellFormed registry)
+    (candidateAdmitted : admits registry candidate) :
+    wellFormed (candidate :: registry) := by
+  intro left leftMember right rightMember
+  simp only [List.mem_cons] at leftMember rightMember
+  rcases leftMember with leftIsCandidate | leftExisting
+  · subst left
+    rcases rightMember with rightIsCandidate | rightExisting
+    · subst right
+      exact compatible_reflexive candidate
+    · exact candidateAdmitted right rightExisting
+  · rcases rightMember with rightIsCandidate | rightExisting
+    · subst right
+      exact compatible_symmetric (candidateAdmitted left leftExisting)
+    · exact registryValid left leftExisting right rightExisting
+
+/-- A conflicting candidate cannot be admitted into a well-formed registry. -/
+theorem conflicting_operation_binding_not_admitted
+    (registry :
+      List (DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor))
+    (candidate existing :
+      DurableEffectBinding OperationIdentity EffectIdentity
+        OperationDescriptor EffectDescriptor)
+    (existingMember : existing ∈ registry)
+    (sameOperation : candidate.operationId = existing.operationId)
+    (differentEffects : candidate.effectId ≠ existing.effectId) :
+    ¬ admits registry candidate := by
+  intro admitted
+  exact operation_identity_cannot_change_effect candidate existing
+    sameOperation (admitted existing existingMember)
+
 /-- One caller identity cannot be rebound to a different resource effect identity. -/
 theorem operation_identity_cannot_change_effect
     (left right :

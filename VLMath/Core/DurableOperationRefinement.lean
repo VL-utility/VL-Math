@@ -593,8 +593,12 @@ theorem conflicting_operation_binding_not_admitted
     (differentEffects : candidate.effectId ≠ existing.effectId) :
     ¬ admits registry candidate := by
   intro admitted
-  exact operation_identity_cannot_change_effect candidate existing
-    sameOperation (admitted existing existingMember)
+  have bindingCompatible : compatible candidate existing :=
+    admitted existing existingMember
+  rcases bindingCompatible with ⟨operationCompatible, _⟩
+  rcases operationCompatible with different | same
+  · exact different sameOperation
+  · exact differentEffects same.1
 
 /-- One caller identity cannot be rebound to a different resource effect identity. -/
 theorem operation_identity_cannot_change_effect

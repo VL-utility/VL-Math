@@ -200,6 +200,42 @@ theorem invariant_preserved_by_every_successful_branch
               hInitial hAdmitted hSuccessor
           · exact hContinuation
 
+
+
+/--
+Must satisfaction implies may satisfaction.
+
+The proof uses trace_exists to rule out an empty set of possible branches.
+This is the formal non-vacuity bridge between the universal and existential
+modalities.
+-/
+theorem mustSatisfy_implies_maySatisfy
+    (M : NondeterministicPartialOperationalSystem State Action View)
+    (actions : List Action) (state : State)
+    (task : OperationalTrace View → Prop)
+    (hMust : M.mustSatisfy actions state task) :
+    M.maySatisfy actions state task := by
+  obtain ⟨result, hTrace⟩ := M.trace_exists actions state
+  exact ⟨result, hTrace, hMust result hTrace⟩
+
+/--
+A may-task can hold while its must-task fails when another possible branch
+does not complete. This establishes a general separation of the modalities.
+-/
+theorem maySatisfy_not_must_of_incomplete_branch
+    (M : NondeterministicPartialOperationalSystem State Action View)
+    (actions : List Action) (state : State)
+    (task : OperationalTrace View → Prop)
+    (hMay : M.maySatisfy actions state task)
+    {blocked : OperationalTrace View}
+    (hBlocked : M.trace actions state blocked)
+    (hIncomplete : ¬ OperationalTrace.completes blocked) :
+    M.maySatisfy actions state task ∧
+      ¬ M.mustSatisfy actions state task := by
+  refine ⟨hMay, ?_⟩
+  intro hMust
+  exact hIncomplete (hMust blocked hBlocked).1
+
 /-- May future equivalence: the same tasks are achievable on at least one branch. -/
 def mayEquivalent
     (M : NondeterministicPartialOperationalSystem State Action View)

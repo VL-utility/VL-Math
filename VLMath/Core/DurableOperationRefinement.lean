@@ -4,6 +4,41 @@ universe u v w x y z q
 
 namespace VLMath
 
+namespace NondeterministicDurableBridge
+
+/--
+The default allowed-result relation when a durable request commits one
+successor of a nondeterministic operational action.
+
+The relation retains both operation admission and the selected transition.
+It is a convenient specialization of DurableOperationSpec when the durable
+result is the successor state itself.
+-/
+def admittedSuccessorResult
+    {State : Type u} {Action : Type v} {View : Type w}
+    (system :
+      NondeterministicPartialOperationalSystem State Action View)
+    (source : State) (action : Action) (successor : State) : Prop :=
+  Evidence.admitsOperation (system.permission source action) = true ∧
+    system.transition source action successor
+
+/--
+Every result admitted by the default bridge is a successor that is permitted
+by the exact operation evidence for the source/action pair.
+-/
+theorem admittedSuccessorResult_spec
+    {State : Type u} {Action : Type v} {View : Type w}
+    (system :
+      NondeterministicPartialOperationalSystem State Action View)
+    (source : State) (action : Action) (successor : State)
+    (allowed :
+      admittedSuccessorResult system source action successor) :
+    Evidence.admitsOperation (system.permission source action) = true ∧
+      system.transition source action successor :=
+  allowed
+
+end NondeterministicDurableBridge
+
 /--
 A durable operation specification binds one request to an identity, a
 descriptor, an allowed-result relation, a verifiable effect witness, and a
